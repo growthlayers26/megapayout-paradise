@@ -1027,6 +1027,17 @@
       if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, val);
     } catch (e) { return null; }
   }
+  // Stable random ID for this browser (one-way hashed on the server). Kept in storage and a cookie,
+  // so clearing one doesn't reset it. Used only to stop the same device claiming Free Play twice.
+  function deviceId() {
+    var k = "mpp_device", v = null;
+    try { v = localStorage.getItem(k); } catch (e) {}
+    if (!v) { var m = document.cookie.match(new RegExp("(?:^|; )" + k + "=([a-z0-9]{32})")); if (m) v = m[1]; }
+    if (!v) { var b = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(b); v = Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
+    try { localStorage.setItem(k, v); } catch (e) {}
+    document.cookie = k + "=" + v + "; max-age=63072000; path=/; SameSite=Lax; Secure";
+    return v;
+  }
   function getIdentity() {
     try { return JSON.parse(store(true, ID_KEY) || "null"); } catch (e) { return null; }
   }
@@ -1121,7 +1132,7 @@
     fetch(AUTH_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ credential: resp.credential, marketing: !!(document.querySelector("[data-optin]") || {}).checked })
+      body: JSON.stringify({ credential: resp.credential, marketing: !!(document.querySelector("[data-optin]") || {}).checked, device: deviceId() })
     })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (id) {
@@ -1564,7 +1575,7 @@
     fetch(CHAT_URL + "/mpp-auth/claim", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ identifier: id.identifier, identifier_hash: id.identifier_hash, kind: kind,
-                             referred_by: ref })
+                             referred_by: ref, device: deviceId() })
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {
         if (res.ok) {
