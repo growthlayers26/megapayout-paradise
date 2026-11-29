@@ -520,6 +520,11 @@
   .spin-card.is-locked .spin-wheel { filter: grayscale(.55) brightness(.75); }
   .spin-card.is-ready .spin-wheel { animation: spinGlow 1.6s ease-in-out infinite; }
   @keyframes spinGlow { 50% { box-shadow: 0 0 0 6px var(--gold), 0 0 60px rgba(244,193,60,.55); } }
+  .spin-count { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 12px; }
+  .spin-count div { text-align: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 4px; }
+  .spin-count b { display: block; font: 700 22px/1.1 Poppins, sans-serif; color: var(--gold); }
+  .spin-count small { font-size: 11px; color: var(--muted); }
+  .spin-count .is-hot { border-color: var(--gold); background: rgba(244,193,60,.14); }
   .spin-odds { font-size: 12px; color: var(--muted); margin-top: 10px; }
   .spin-win { font: 600 20px Poppins, sans-serif; color: var(--gold); }
   @media (prefers-reduced-motion: reduce) { .spin-card.is-ready .spin-wheel { animation: none; } }
@@ -756,6 +761,11 @@
             <span class="promo-tag">Lucky spin</span>
             <h3>Every 5 deposits, spin for Free Play</h3>
             <p>Every slice wins. Every <strong>5 deposits</strong> you make earns <strong>1 free spin</strong> for <strong>$1 to $20</strong> in Free Play. No time limit.</p>
+            <div class="spin-count" data-spin-count hidden>
+              <div><b data-spin-avail>0</b><small>Spins to use</small></div>
+              <div><b data-spin-prog>0/5</b><small>Toward next spin</small></div>
+              <div><b data-spin-earned>0</b><small>Spins collected</small></div>
+            </div>
             <p class="streak-status" data-spin-status>Sign in to see your spin.</p>
             <div class="cta-row"><button class="btn btn-primary btn-sm" type="button" data-spin-go>Sign in to spin</button></div>
             <p class="spin-odds" data-spin-odds></p>
@@ -1587,6 +1597,11 @@
       .then(function (j) {
         if (!j) { status.textContent = "Couldn't load your spin right now. Try again in a minute."; return; }
         var need = j.spin_every || 5, done = j.spin_progress || 0, spins = j.spins || 0;
+        var cnt = card.querySelector("[data-spin-count]"); cnt.hidden = false;
+        card.querySelector("[data-spin-avail]").textContent = spins;
+        card.querySelector("[data-spin-prog]").textContent = done + "/" + need;
+        card.querySelector("[data-spin-earned]").textContent = j.spins_earned || 0;
+        card.querySelector("[data-spin-avail]").parentNode.classList.toggle("is-hot", spins > 0);
         if (j.prizes && j.odds) {
           var tot = j.odds.reduce(function (a, b) { return a + b; }, 0);
           card.querySelector("[data-spin-odds]").textContent = "Odds: " + j.prizes.map(function (p, i) { return "$" + p + " " + Math.round(100 * j.odds[i] / tot) + "%"; }).join(" · ") + ". 1 spin per 5 deposits. 18+";
@@ -1619,6 +1634,7 @@
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (res) {
           if (!res.ok || !res.j.prize) { spinBusy = false; status.textContent = (res.j && res.j.error) || "Something went wrong. Message us and we'll sort it out."; renderSpin(); return; }
+          var av = card.querySelector("[data-spin-avail]"); if (av && !res.j.already) av.textContent = Math.max(0, (+av.textContent || 1) - 1);
           var prize = res.j.prize, hits = [];
           SPIN_ORDER.forEach(function (v, i) { if (v === prize) hits.push(i); });
           var idx = hits.length ? hits[Math.floor(Math.random() * hits.length)] : -1;
