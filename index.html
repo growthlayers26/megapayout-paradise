@@ -528,6 +528,7 @@
   .spin-odds { font-size: 12px; color: var(--muted); margin-top: 10px; }
   .spin-win { font: 600 20px Poppins, sans-serif; color: var(--gold); }
   @media (prefers-reduced-motion: reduce) { .spin-card.is-ready .spin-wheel { animation: none; } }
+  .fix-chat { background: none; border: 0; padding: 0; margin: 14px auto 0; display: block; color: var(--muted); font: 500 13px Inter, sans-serif; text-decoration: underline; cursor: pointer; }
 </style>
 </head>
 <body id="top">
@@ -650,6 +651,7 @@
       <a class="btn btn-primary" data-message href="#">Open my chat</a>
       <button class="btn btn-ghost" type="button" data-signout>Sign out</button>
     </div>
+    <button class="fix-chat" type="button" data-fix-chat>Chat not working? Tap to fix it</button>
   </div>
   <p class="signin-msg" role="status" aria-live="polite"></p>
   <p class="topup-note">18+ only. Signing in adds you to our bonus and reminder emails. Unsubscribe anytime.</p>
@@ -1287,6 +1289,20 @@
   signin.addEventListener("click", function (e) { if (e.target === signin) signin.close(); });
   signin.addEventListener("close", function () { openChatAfterSignin = false; if (getIdentity() === null) { claimAfterSignin = null; window.topupAfterSignin = false; } });
   signin.querySelectorAll("[data-message]").forEach(function (a) { a.addEventListener("click", function () { signin.close(); }); });
+  // One-tap repair for "I can't send a message": resets the chat connection and refreshes the app's
+  // saved copy of the site (the usual cause on installed phone apps), keeps the player signed in.
+  signin.querySelector("[data-fix-chat]").addEventListener("click", function () {
+    var b = this; b.disabled = true; b.textContent = "Fixing…";
+    try { if (window.$chatwoot) window.$chatwoot.reset(); } catch (e) {}
+    var jobs = [];
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+    if (window.caches && caches.keys) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+    Promise.all(jobs).catch(function () {}).then(function () {
+      try { sessionStorage.setItem("reopen_chat_after_fix", "1"); } catch (e) {}
+      location.reload();
+    });
+  });
+  try { if (sessionStorage.getItem("reopen_chat_after_fix")) { sessionStorage.removeItem("reopen_chat_after_fix"); setTimeout(function () { toast("All fixed. Opening your chat…"); openChat(); }, 1500); } } catch (e) {}
   signin.querySelector("[data-signout]").addEventListener("click", function () {
     store(false, ID_KEY, null);
     identityApplied = false;
