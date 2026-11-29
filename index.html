@@ -1547,16 +1547,16 @@
 
   // ===== Lucky spin: every 5 deposits = 1 spin. The server picks the prize; the wheel just shows it. =====
   var spinWheelObj = null, spinBusy = false;
-  var SPIN_ORDER = [1, 10, 2, 5, 3, 20];            // how slices sit around the wheel (all real prizes)
+  var SPIN_ORDER = [1, 10, 2, 5, 3, 20, 1, 2, 5, 3, 10, 2, 1, 3];   // 14 slices, all real prizes; odds come from the server
   function spinBuild() {
     var host = document.querySelector("[data-spin-wheel]");
     if (spinWheelObj || !host || !window.spinWheel) return;
     var cs = getComputedStyle(document.documentElement);
     var gold = (cs.getPropertyValue("--gold") || "#f4c13c").trim(), dark = (cs.getPropertyValue("--surface-2") || "#131c45").trim();
     spinWheelObj = new spinWheel.Wheel(host, {
-      items: SPIN_ORDER.map(function (v, i) { return { label: "$" + v, backgroundColor: i % 2 ? gold : dark, labelColor: i % 2 ? "#1a1305" : gold }; }),
+      items: SPIN_ORDER.map(function (v, i) { return { label: "$" + v, backgroundColor: i % 2 ? gold : dark, labelColor: i % 2 ? "#1a1305" : gold, label: "$" + v }; }),
       isInteractive: false, pointerAngle: 0, radius: 0.98, itemLabelRadius: 0.9, itemLabelRadiusMax: 0.35,
-      itemLabelFont: "Poppins, sans-serif", itemLabelFontSizeMax: 34, lineWidth: 2, lineColor: gold, borderWidth: 0, rotation: 15
+      itemLabelFont: "Poppins, sans-serif", itemLabelFontSizeMax: 26, lineWidth: 2, lineColor: gold, borderWidth: 0, rotation: 0
     });
   }
   function renderSpin() {
@@ -1604,7 +1604,9 @@
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (res) {
           if (!res.ok || !res.j.prize) { spinBusy = false; status.textContent = (res.j && res.j.error) || "Something went wrong. Message us and we'll sort it out."; renderSpin(); return; }
-          var prize = res.j.prize, idx = SPIN_ORDER.indexOf(prize);
+          var prize = res.j.prize, hits = [];
+          SPIN_ORDER.forEach(function (v, i) { if (v === prize) hits.push(i); });
+          var idx = hits.length ? hits[Math.floor(Math.random() * hits.length)] : -1;
           var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
           var finish = function () {
             spinBusy = false;
