@@ -566,14 +566,14 @@
   <div class="ticker-track">
     <ul>
       <li><span>🎁 100% bonus</span> on your first deposit</li>
-      <li><span>🎮 $3 Free Play</span> for new players</li>
+      <li><span>🎮 1 free spin</span> for new players</li>
       <li><span>🤝 Refer a friend</span>: get $20</li>
       <li><span>🔥 7-day streak</span>: $5 for 7 days in a row</li>
       <li><span>⚡ Fast cashouts</span>: up to $500 paid within 24 hours</li>
     </ul>
     <ul aria-hidden="true">
       <li><span>🎁 100% bonus</span> on your first deposit</li>
-      <li><span>🎮 $3 Free Play</span> for new players</li>
+      <li><span>🎮 1 free spin</span> for new players</li>
       <li><span>🤝 Refer a friend</span>: get $20</li>
       <li><span>🔥 7-day streak</span>: $5 for 7 days in a row</li>
       <li><span>⚡ Fast cashouts</span>: up to $500 paid within 24 hours</li>
@@ -661,7 +661,7 @@
     <div class="wrap hero-grid">
       <div>
         <p class="eyebrow">Mega Payout Paradise · 18+</p>
-        <a class="hero-offer" href="#promotions"><b>NEW</b> $3 Free Play + 100% on your first deposit →</a>
+        <a class="hero-offer" href="#promotions"><b>NEW</b> Free welcome spin + 100% on your first deposit →</a>
         <h1>Where winning feels like <em>paradise.</em></h1>
         <p class="lead">Daily games, fast cashouts and a real team that answers. One message and you're in.</p>
         <div class="cta-row">
@@ -708,10 +708,10 @@
 
         <article class="promo">
           <span class="promo-tag">Welcome gift</span>
-          <h3>$3 Free Play</h3>
-          <p>Try any game on us. Win with it and cash out up to <strong>$10</strong>. No deposit needed.</p>
+          <h3>1 free spin</h3>
+          <p>Spin our wheel on us. Every slice wins <strong>$1 to $20</strong> in Free Play. No deposit needed.</p>
           <input class="ref-inline" type="text" maxlength="60" autocomplete="off" data-ref-inline placeholder="Referred by a friend? Their name or code (optional)" aria-label="Who referred you (optional)">
-          <div class="cta-row"><button class="btn btn-primary btn-sm" type="button" data-claim="free-play">Claim $3 Free Play</button></div>
+          <div class="cta-row"><button class="btn btn-primary btn-sm" type="button" data-claim="free-play">Claim my free spin</button></div>
         </article>
 
         <article class="promo">
@@ -760,7 +760,7 @@
           <div>
             <span class="promo-tag">Lucky spin</span>
             <h3>Every 5 deposits, spin for Free Play</h3>
-            <p>Every slice wins. Every <strong>5 deposits</strong> you make earns <strong>1 free spin</strong> for <strong>$1 to $20</strong> in Free Play. No time limit.</p>
+            <p>Every slice wins <strong>$1 to $20</strong> in Free Play. New players get <strong>1 free spin</strong>, then every <strong>5 deposits</strong> earns another, plus bonus spins at 10, 25, 50 and 100 deposits. Spins never expire.</p>
             <div class="spin-count" data-spin-count hidden>
               <div><b data-spin-avail>0</b><small>Spins to use</small></div>
               <div><b data-spin-prog>0/5</b><small>Toward next spin</small></div>
@@ -913,10 +913,10 @@
           <h3>Bonuses</h3>
           <ul>
             <li>100% match on your first deposit, one per player; not available for referred players</li>
-            <li>$3 Free Play for new players; its winnings cash out up to $10</li>
+            <li>Welcome gift: 1 free spin for new players (one per player); every slice wins $1 to $20 Free Play</li>
             <li>Refer a friend: $20 when their first deposit is $20 or more</li>
             <li>7-day streak: deposit 7 days in a row, claim $5 once every 7 days</li>
-            <li>Lucky spin: 1 spin for every 5 deposits; every slice wins $1 to $20 Free Play</li>
+            <li>Lucky spin: 1 spin for every 5 deposits, plus bonus spins at 10, 25, 50 and 100 deposits; every slice wins $1 to $20 Free Play</li>
             <li>Claim in chat and our team adds every bonus by hand</li>
           </ul>
         </div>
@@ -958,7 +958,7 @@
       </details>
       <details>
         <summary>How does the Lucky Spin work?</summary>
-        <p>Every <strong>5 deposits</strong> earns you 1 spin on the wheel in Promotions. Every slice wins Free Play, from <strong>$1 to $20</strong>, and our team loads it for you. Spins never expire, and Free Play doesn't count as a deposit.</p>
+        <p>New players get <strong>1 free spin</strong>, then every <strong>5 deposits</strong> earns 1 more spin on the wheel in Promotions, with bonus spins at your 10th, 25th, 50th and 100th deposit. Every slice wins Free Play, from <strong>$1 to $20</strong>, and our team loads it for you. Spins never expire, and Free Play doesn't count as a deposit.</p>
       </details>
       <details>
         <summary>Do I need to be 18?</summary>
@@ -1534,7 +1534,7 @@
   // team sees what's being claimed (contact attribute "claim_request" + a conversation label).
   var CLAIMS = {
     "first-deposit-bonus": "100% first-deposit bonus",
-    "free-play": "$3 Free Play",
+    "free-play": "welcome spin",
     "daily-reward": "7-day streak reward ($5)",
     "referral-bonus": "Referral $20"
   };
@@ -1809,7 +1809,12 @@
                              referred_by: ref, device: deviceId() })
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {
-        if (res.ok) {
+        if (res.ok && res.j.spin) {   // welcome gift: the spin is ready right now, take them to the wheel
+          toast("Your free spin is ready! Tap Spin the wheel.");
+          var sc = document.querySelector("[data-spin]");
+          if (sc) sc.scrollIntoView({ behavior: "smooth", block: "start" });
+          renderSpin();
+        } else if (res.ok) {
           toast(res.j.already ? "Your " + res.j.title + " request is already with our team. Opening your chat."
                               : "Request sent! Make your deposit in chat and our team will load your " + res.j.title + ".");
           openChat();
