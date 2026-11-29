@@ -972,6 +972,11 @@
     <li><span aria-hidden="true">💬</span> Your host is right there whenever you need them</li>
     <li><span aria-hidden="true">🔥</span> Never miss a day of your <b>$5 streak</b></li>
   </ul>
+  <ol class="install-steps" data-install-steps-android hidden>
+    <li>Tap the <b>⋮</b> menu at the top right of Chrome</li>
+    <li>Tap <b>Install app</b> or <b>Add to Home screen</b></li>
+    <li>Tap <b>Install</b> and you're done!</li>
+  </ol>
   <ol class="install-steps" data-install-steps hidden>
     <li>Tap <b>Share</b> <svg class="share-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg> at the bottom of Safari</li>
     <li>Scroll down and tap <b>Add to Home Screen</b></li>
@@ -1304,18 +1309,30 @@
       } else if (!on && el) { el.remove(); }
     }
     goBtn.addEventListener("click", function () {
-      if (deferred) {
-        var d = deferred; deferred = null;
-        d.prompt();
-        d.userChoice.then(function (r) { if (r.outcome === "accepted") hide(false); else labelGo(); });
+      if (deferred) {   // Android: the phone's own install popup
+        var d = deferred, answered = false; deferred = null;
+        // If the browser silently refuses (it sometimes does), fall straight back to the steps
+        // so the tap never "does nothing".
+        var fallback = setTimeout(function () { if (!answered) showSteps(); }, 1500);
+        try {
+          var p = d.prompt();
+          if (p && p.catch) p.catch(function () { clearTimeout(fallback); showSteps(); });
+          d.userChoice.then(function (r) {
+            answered = true; clearTimeout(fallback);
+            if (r.outcome === "accepted") hide(false); else labelGo();
+          });
+        } catch (err) { clearTimeout(fallback); showSteps(); }
         return;
       }
       if (goBtn.dataset.step === "shown") { iosArrow(false); hide(true); return; }
-      box.querySelector("[data-install-steps]").hidden = false;
+      showSteps();
+    });
+    function showSteps() {
+      box.querySelector(isIOS ? "[data-install-steps]" : "[data-install-steps-android]").hidden = false;
       var perks = box.querySelector(".install-perks"); if (perks) perks.hidden = true;
       if (isIOS) iosArrow(true);
       goBtn.dataset.step = "shown"; goBtn.textContent = "Done";
-    });
+    }
     box.querySelectorAll("[data-install-close]").forEach(function (b) { b.addEventListener("click", function () { iosArrow(false); }); });
     window.addEventListener("appinstalled", function () {
       hide(false); store(false, KEY, String(Date.now()));
