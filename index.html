@@ -754,8 +754,8 @@
         <article class="promo wide spin-card" data-spin>
           <div>
             <span class="promo-tag">Lucky spin</span>
-            <h3>Deposit 5 days in a row, spin for Free Play</h3>
-            <p>Every slice wins. Hit 5 deposit days in a row and you get <strong>1 free spin</strong> per streak, for <strong>$1 to $20</strong> in Free Play.</p>
+            <h3>Every 5 deposits, spin for Free Play</h3>
+            <p>Every slice wins. Every <strong>5 deposits</strong> you make earns <strong>1 free spin</strong> for <strong>$1 to $20</strong> in Free Play. No time limit.</p>
             <p class="streak-status" data-spin-status>Sign in to see your spin.</p>
             <div class="cta-row"><button class="btn btn-primary btn-sm" type="button" data-spin-go>Sign in to spin</button></div>
             <p class="spin-odds" data-spin-odds></p>
@@ -1545,7 +1545,7 @@
   }
 
 
-  // ===== Lucky spin: 5 deposit days in a row = 1 spin. The server picks the prize; the wheel just shows it. =====
+  // ===== Lucky spin: every 5 deposits = 1 spin. The server picks the prize; the wheel just shows it. =====
   var spinWheelObj = null, spinBusy = false;
   var SPIN_ORDER = [1, 10, 2, 5, 3, 20];            // how slices sit around the wheel (all real prizes)
   function spinBuild() {
@@ -1571,21 +1571,21 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j) { status.textContent = "Couldn't load your spin right now. Try again in a minute."; return; }
-        var need = j.spin_days || 5, days = Math.min(j.days || 0, need);
+        var need = j.spin_every || 5, done = j.spin_progress || 0, spins = j.spins || 0;
         if (j.prizes && j.odds) {
           var tot = j.odds.reduce(function (a, b) { return a + b; }, 0);
-          card.querySelector("[data-spin-odds]").textContent = "Odds: " + j.prizes.map(function (p, i) { return "$" + p + " " + Math.round(100 * j.odds[i] / tot) + "%"; }).join(" · ") + ". One spin per streak. 18+";
+          card.querySelector("[data-spin-odds]").textContent = "Odds: " + j.prizes.map(function (p, i) { return "$" + p + " " + Math.round(100 * j.odds[i] / tot) + "%"; }).join(" · ") + ". 1 spin per 5 deposits. 18+";
         }
-        if (j.spin_prize) {
-          status.innerHTML = "You won <span class=\"spin-win\">$" + j.spin_prize + " Free Play</span>. Our team has it and is loading it for you.";
-          btn.textContent = "Open chat"; btn.disabled = false; btn.dataset.mode = "chat"; card.classList.remove("is-locked");
-        } else if (j.can_spin) {
-          status.textContent = need + " deposit days in a row. Your spin is ready!";
+        if (j.can_spin) {
+          status.textContent = (spins > 1 ? "You have " + spins + " spins ready!" : "Your spin is ready!") + " Tap to spin.";
           btn.textContent = "Spin the wheel"; btn.disabled = false; btn.dataset.mode = "spin";
           card.classList.remove("is-locked"); card.classList.add("is-ready");
         } else {
-          status.textContent = "Day " + days + " of " + need + ". " + (days === 0 ? "Make a deposit today to start." : (j.deposited_today ? "Today counted! Come back tomorrow." : "Deposit today to keep it going."));
-          btn.textContent = (need - days) + " more day" + (need - days === 1 ? "" : "s") + " to unlock"; btn.disabled = true; btn.dataset.mode = "";
+          var left = need - done;
+          status.innerHTML = (j.spin_prize ? "Last spin: you won <span class=\"spin-win\">$" + j.spin_prize + " Free Play</span>. Our team is loading it. " : "") +
+            "Deposits toward your next spin: <b>" + done + " of " + need + "</b>.";
+          if (j.spin_prize) { btn.textContent = "Open chat"; btn.disabled = false; btn.dataset.mode = "chat"; card.classList.remove("is-locked"); }
+          else { btn.textContent = left + " more deposit" + (left === 1 ? "" : "s") + " to unlock"; btn.disabled = true; btn.dataset.mode = ""; }
         }
       }).catch(function () { status.textContent = "Couldn't load your spin right now. Try again in a minute."; });
   }
@@ -1610,6 +1610,7 @@
             spinBusy = false;
             status.innerHTML = "🎉 You won <span class=\"spin-win\">$" + prize + " Free Play</span>! Our team just got it and will load it for you.";
             btn.textContent = "Open chat"; btn.disabled = false; btn.dataset.mode = "chat";
+            setTimeout(renderSpin, 6000);   // shows the next spin if they have more saved up
             toast("You won $" + prize + " Free Play! We're loading it now.");
           };
           if (spinWheelObj && idx >= 0 && !reduce) {
