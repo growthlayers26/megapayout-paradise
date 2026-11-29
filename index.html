@@ -709,7 +709,7 @@
         <article class="promo">
           <span class="promo-tag">Welcome gift</span>
           <h3>1 free spin</h3>
-          <p>Spin our wheel on us and win <strong>$1 or $2</strong> in Free Play. No deposit needed.</p>
+          <p>Spin our wheel on us and win <strong>up to $20</strong> in Free Play. No deposit needed.</p>
           <input class="ref-inline" type="text" maxlength="60" autocomplete="off" data-ref-inline placeholder="Referred by a friend? Their name or code (optional)" aria-label="Who referred you (optional)">
           <div class="cta-row"><button class="btn btn-primary btn-sm" type="button" data-claim="free-play">Claim my free spin</button></div>
         </article>
@@ -760,7 +760,7 @@
           <div>
             <span class="promo-tag">Lucky spin</span>
             <h3>Every 5 deposits, spin for Free Play</h3>
-            <p>Every slice wins <strong>$1 to $20</strong> in Free Play once you've deposited (before your first deposit, spins pay $1 or $2). New players get <strong>1 free spin</strong>, then every <strong>5 deposits</strong> earns another, plus bonus spins at 10, 25, 50 and 100 deposits. Spins never expire.</p>
+            <p>Every slice wins <strong>$1 to $20</strong> in Free Play (odds are shown under the wheel). New players get <strong>1 free spin</strong>, then every <strong>5 deposits</strong> earns another, plus bonus spins at 10, 25, 50 and 100 deposits. Spins never expire.</p>
             <div class="spin-count" data-spin-count hidden>
               <div><b data-spin-avail>0</b><small>Spins to use</small></div>
               <div><b data-spin-prog>0/5</b><small>Toward next spin</small></div>
@@ -913,7 +913,7 @@
           <h3>Bonuses</h3>
           <ul>
             <li>100% match on your first deposit, one per player; not available for referred players</li>
-            <li>Welcome gift: 1 free spin for new players (one per player), wins $1 or $2 Free Play. Until your first deposit, any spin pays $1 or $2</li>
+            <li>Welcome gift: 1 free spin for new players (one per player), wins up to $20 Free Play. Spins before your first deposit use new-player odds, shown under the wheel</li>
             <li>Refer a friend: $20 when their first deposit is $20 or more</li>
             <li>7-day streak: deposit 7 days in a row, claim $5 once every 7 days</li>
             <li>Lucky spin: 1 spin for every 5 deposits, plus bonus spins at 10, 25, 50 and 100 deposits; every slice wins $1 to $20 Free Play</li>
@@ -958,7 +958,7 @@
       </details>
       <details>
         <summary>How does the Lucky Spin work?</summary>
-        <p>New players get <strong>1 free spin</strong>, then every <strong>5 deposits</strong> earns 1 more spin on the wheel in Promotions, with bonus spins at your 10th, 25th, 50th and 100th deposit. Before your first deposit, spins pay $1 or $2. Every slice wins Free Play, from <strong>$1 to $20</strong>, and our team loads it for you. Spins never expire, and Free Play doesn't count as a deposit.</p>
+        <p>New players get <strong>1 free spin</strong>, then every <strong>5 deposits</strong> earns 1 more spin on the wheel in Promotions, with bonus spins at your 10th, 25th, 50th and 100th deposit. Spins before your first deposit use new-player odds, shown under the wheel. Every slice wins Free Play, from <strong>$1 to $20</strong>, and our team loads it for you. Spins never expire, and Free Play doesn't count as a deposit.</p>
       </details>
       <details>
         <summary>Do I need to be 18?</summary>
@@ -1605,7 +1605,7 @@
         if (j.welcome_next && j.welcome_prizes) { j = Object.assign({}, j, { prizes: j.welcome_prizes, odds: j.welcome_odds }); }
         if (j.prizes && j.odds) {
           var tot = j.odds.reduce(function (a, b) { return a + b; }, 0);
-          card.querySelector("[data-spin-odds]").textContent = "Odds: " + j.prizes.map(function (p, i) { return "$" + p + " " + Math.round(100 * j.odds[i] / tot) + "%"; }).join(" · ") + (j.welcome_next ? ". Spins before your first deposit pay $1 or $2. 18+" : ". 1 spin per 5 deposits. 18+");
+          card.querySelector("[data-spin-odds]").textContent = "Odds: " + j.prizes.map(function (p, i) { return "$" + p + " " + Math.round(100 * j.odds[i] / tot) + "%"; }).join(" · ") + (j.welcome_next ? ". New-player odds until your first deposit. 18+" : ". 1 spin per 5 deposits. 18+");
         }
         if (j.can_spin) {
           status.textContent = (spins > 1 ? "You have " + spins + " spins ready!" : "Your spin is ready!") + " Tap to spin.";
