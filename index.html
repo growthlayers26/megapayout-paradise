@@ -471,6 +471,18 @@
   @media (min-width: 761px) { .optin-nudge { left: auto; right: 24px; bottom: 24px; } }
   .optin { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 14px; font-size: 14px; color: var(--muted); cursor: pointer; text-align: left; }
   .optin input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--gold); }
+  /* live streak tracker: neutral until reached */
+  .streak li:not(.done):not(.next):not(.reached) { background: var(--surface-2) !important; border-color: var(--line) !important; box-shadow: none !important; transform: none !important; }
+  .streak li:not(.done):not(.next):not(.reached) b { color: var(--text) !important; }
+  .streak li.top:not(.reached) { background: var(--surface-2) !important; border: 1px solid var(--line) !important; box-shadow: none !important; transform: none !important; }
+  .streak li.top:not(.reached) b { color: var(--gold) !important; }
+  .streak li.top:not(.reached) small { color: var(--muted) !important; }
+  .streak li.done { border-color: var(--gold) !important; background: rgba(233,196,106,.20) !important; }
+  .streak li.done b { color: var(--gold) !important; }
+  .streak li.next { border: 2px dashed var(--gold) !important; background: transparent !important; }
+  .streak li.next b { color: var(--gold) !important; font-size: 12px; }
+  .streak li.reached { background: linear-gradient(160deg, #f7dc8f, #e3b04b) !important; border-color: var(--gold) !important; }
+  .streak li.reached b, .streak li.reached small { color: #1a1305 !important; }
 </style>
 </head>
 <body id="top">
@@ -1407,22 +1419,40 @@
   function renderStreak() {
     var id = getIdentity(), status = document.querySelector("[data-streak-status]");
     var items = document.querySelectorAll("[data-streak] li"), btn = document.querySelector('[data-claim="daily-reward"]');
-    items.forEach(function (li) { li.classList.remove("done"); });
-    if (!id || !CHAT_URL) { status.hidden = true; btn.textContent = "Claim weekly reward"; return; }
+    if (!btn || !items.length) return;
+    // Reset every cell to its neutral look (Day 7 only lights up when it is actually reached).
+    items.forEach(function (li, i) {
+      var b = li.querySelector("b");
+      if (!li.dataset.orig) li.dataset.orig = b.textContent;
+      b.textContent = li.dataset.orig; li.classList.remove("done", "next", "reached");
+    });
+    status.hidden = false;
+    if (!id || !CHAT_URL) {
+      status.textContent = "Sign in to see your streak. Every deposit our team loads counts as a day.";
+      btn.textContent = "Sign in to track my streak";
+      return;
+    }
+    status.textContent = "Checking your streak…";
     fetch(CHAT_URL + "/mpp-auth/streak", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ identifier: id.identifier, identifier_hash: id.identifier_hash }) })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
-        if (!j) return;
-        for (var i = 0; i < j.days && i < items.length; i++) items[i].classList.add("done");
-        status.hidden = false;
-        if (j.can_claim) { status.textContent = "Streak complete! Claim your $5."; btn.textContent = "Claim $5 now"; }
-        else {
-          status.textContent = "Your streak: day " + j.days + " of 7" + (j.deposited_today ? " (today counted)" : j.days ? ". Deposit today to keep it going." : ". Make a deposit to start.");
-          btn.textContent = "Day " + j.days + " of 7";
+        if (!j) { status.textContent = "Couldn't load your streak right now. Try again in a minute."; return; }
+        var days = Math.min(j.days || 0, 7);
+        for (var i = 0; i < days; i++) { items[i].classList.add("done"); items[i].querySelector("b").textContent = i === 6 ? "$5" : "✓"; }
+        if (days >= 7) {
+          items[6].classList.add("reached");
+          status.textContent = "Streak complete! Claim your $5."; btn.textContent = "Claim $5 now";
+        } else {
+          var nxt = items[days]; nxt.classList.add("next");
+          nxt.querySelector("b").textContent = j.deposited_today ? "Next" : "Today";
+          status.textContent = days === 0 ? "Day 0 of 7. Make a deposit today to start your streak."
+            : "Day " + days + " of 7. " + (j.deposited_today ? "Today counted! Come back tomorrow." : "Deposit today to keep it going.");
+          btn.textContent = "Day " + days + " of 7";
         }
-      }).catch(function () {});
+      }).catch(function () { status.textContent = "Couldn't load your streak right now. Try again in a minute."; });
   }
+
 
   // Email opt-in switch in the account panel
   function renderPrefs() {
