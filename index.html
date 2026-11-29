@@ -1051,7 +1051,7 @@
     identityApplied = true;
     window.$chatwoot.setUser(id.identifier, {
       name: id.name || undefined,
-      email: id.email || undefined,
+      // email deliberately NOT sent to the chat system: agents must never see player emails
       avatar_url: id.avatar_url || undefined,
       identifier_hash: id.identifier_hash
     });
@@ -1575,6 +1575,10 @@
     };
     window.addEventListener("chatwoot:ready", function () {
       window.chatReady = true;
+      if (/[?&]chat=1/.test(location.search)) {
+        try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+        window.openChatWhenReady = true;
+      }
       applyIdentity();
       if (window.openChatWhenReady) { window.openChatWhenReady = false; openChat(); }
     });
