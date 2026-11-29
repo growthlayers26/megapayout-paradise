@@ -483,6 +483,7 @@
   .streak li.next b { color: var(--gold) !important; font-size: 12px; }
   .streak li.reached { background: linear-gradient(160deg, #f7dc8f, #e3b04b) !important; border-color: var(--gold) !important; }
   .streak li.reached b, .streak li.reached small { color: #1a1305 !important; }
+  .optin-note { font-size: 13px; color: var(--muted); margin: 4px 0 14px; text-align: left; }
 </style>
 </head>
 <body id="top">
@@ -591,7 +592,7 @@
       <p style="margin:14px 0 8px">Or message us on Messenger instead:</p>
       <a class="btn btn-primary btn-sm" data-messenger href="#" target="_blank" rel="noopener noreferrer">Message us on Messenger</a>
     </div>
-    <label class="optin"><input type="checkbox" data-optin> <span>Email me bonuses, streak reminders and promos. Unsubscribe anytime.</span></label>
+    <p class="optin-note">By signing in you'll get bonus alerts, streak reminders and promos by email. Unsubscribe anytime from any email or your account.</p>
     <div class="gsi-box" id="gsi-button"></div>
   </div>
   <div class="signin-state" hidden>
@@ -601,14 +602,14 @@
       <img alt="" data-acct-img hidden>
       <div><strong data-acct-name></strong><small data-acct-email></small></div>
     </div>
-    <label class="optin"><input type="checkbox" data-optin-acct> <span>Email me bonuses, streak reminders and promos</span></label>
+    <label class="optin"><input type="checkbox" data-optin-acct> <span>Email me bonuses, streak reminders and promos (untick to unsubscribe)</span></label>
     <div class="signin-actions">
       <a class="btn btn-primary" data-message href="#">Open my chat</a>
       <button class="btn btn-ghost" type="button" data-signout>Sign out</button>
     </div>
   </div>
   <p class="signin-msg" role="status" aria-live="polite"></p>
-  <p class="topup-note">18+ only. We use your Google name and email to keep your chat history, send our team's replies when you're offline, and, only if you opt in, to email you promos.</p>
+  <p class="topup-note">18+ only. We use your Google name and email to keep your chat history, send our team's replies when you're offline, and to email you bonuses and reminders (unsubscribe anytime).</p>
 </dialog>
 
 <main>
@@ -1132,7 +1133,7 @@
     fetch(AUTH_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ credential: resp.credential, marketing: !!(document.querySelector("[data-optin]") || {}).checked, device: deviceId() })
+      body: JSON.stringify({ credential: resp.credential, device: deviceId() })
     })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (id) {
@@ -1472,7 +1473,7 @@
     fetch(CHAT_URL + "/mpp-auth/prefs", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ identifier: id.identifier, identifier_hash: id.identifier_hash }) })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j) { box.checked = !!j.marketing; if (!j.marketing) showOptinNudge(); } }).catch(function () {});
+      .then(function (j) { if (j) { box.checked = !!j.marketing; } }).catch(function () {});
   }
   // Gentle one-tap opt-in prompt for signed-in players who haven't turned email on (at most every 3 days)
   var nudgeShown = false;
