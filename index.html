@@ -1410,7 +1410,7 @@
   function loadReviews() {
     fetch(REVIEWS_URL).then(function (r) { return r.json(); }).then(function (data) {
       allReviews = data.reviews || [];
-      if (data.count >= 5) {   // a star average from one or two reviews says little
+      if (data.count) {
         document.querySelector("[data-rev-avg]").textContent = data.average.toFixed(1);
         document.querySelector("[data-rev-stars]").textContent = starText(Math.round(data.average));
         document.querySelector("[data-rev-total]").textContent = "from " + data.count + " verified player" + (data.count === 1 ? "" : "s");
