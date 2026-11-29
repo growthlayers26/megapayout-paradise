@@ -989,7 +989,14 @@
     document.querySelector("[data-inapp-pay]").hidden = false;
   }
   document.querySelectorAll("[data-topup]").forEach(function (b) {
-    b.addEventListener("click", function () { topup.showModal(); });
+    b.addEventListener("click", function (e) {
+      if (e) e.preventDefault();
+      // Top up is for signed-in players only: sign in with Google first, then Top up opens by itself.
+      if (typeof SIGNIN_ON !== "undefined" && SIGNIN_ON && !getIdentity()) {
+        window.topupAfterSignin = true; openChatAfterSignin = false; openSignin(); return;
+      }
+      topup.showModal();
+    });
   });
   topup.addEventListener("click", function (e) { if (e.target === topup) topup.close(); });
   // Opening the chat from inside the panel closes the panel first.
@@ -1145,7 +1152,11 @@
         sendReferral(true);
         say("");
         applyIdentity();
-        if (claimAfterSignin) {
+        if (window.topupAfterSignin) {
+          window.topupAfterSignin = false;
+          signin.close();
+          topup.showModal();
+        } else if (claimAfterSignin) {
           var k = claimAfterSignin; claimAfterSignin = null;
           signin.close();
           sendClaim(k, claimBtnAfterSignin);
@@ -1158,8 +1169,20 @@
       .catch(function () { say("We couldn't sign you in. Please try again, or message us on Facebook.", true); });
   }
 
+  // The sign-in window explains itself: when it opens from Top up it says why, then returns to normal.
+  function signinContext() {
+    var h = signin.querySelector("h2"), lead = signin.querySelector(".topup-lead");
+    if (!h || !lead) return;
+    if (!h.dataset.orig) { h.dataset.orig = h.textContent; lead.dataset.orig = lead.textContent; }
+    if (window.topupAfterSignin) {
+      h.textContent = "Sign in to top up";
+      lead.textContent = "Quick one-tap Google sign-in keeps your deposits, bonuses and streak on your account. Top up opens right after.";
+    } else { h.textContent = h.dataset.orig; lead.textContent = lead.dataset.orig; }
+  }
+
   function openSignin() {
     say("");
+    signinContext();
     renderAccount();
     var inApp = isInAppBrowser() && !getIdentity();
     signin.querySelector(".inapp").hidden = !inApp;
@@ -1172,7 +1195,7 @@
     b.addEventListener("click", function (e) { e.preventDefault(); openChatAfterSignin = false; openSignin(); });
   });
   signin.addEventListener("click", function (e) { if (e.target === signin) signin.close(); });
-  signin.addEventListener("close", function () { openChatAfterSignin = false; if (getIdentity() === null) claimAfterSignin = null; });
+  signin.addEventListener("close", function () { openChatAfterSignin = false; if (getIdentity() === null) { claimAfterSignin = null; window.topupAfterSignin = false; } });
   signin.querySelectorAll("[data-message]").forEach(function (a) { a.addEventListener("click", function () { signin.close(); }); });
   signin.querySelector("[data-signout]").addEventListener("click", function () {
     store(false, ID_KEY, null);
