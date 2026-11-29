@@ -916,7 +916,7 @@
             <li>Welcome gift: 1 free spin for new players (one per player), wins up to $20 Free Play. Spins before your first deposit use new-player odds, shown under the wheel</li>
             <li>Refer a friend: $20 when their first deposit is $20 or more</li>
             <li>7-day streak: deposit 7 days in a row, claim $5 once every 7 days</li>
-            <li>Lucky spin: 1 spin for every 5 deposits, plus bonus spins at 10, 25, 50 and 100 deposits; every slice wins $1 to $20 Free Play</li>
+            <li>Lucky spin: 1 spin for every 5 deposits, plus bonus spins at 10, 25, 50 and 100 deposits; every slice wins $1 to $20 Free Play. Better odds with $200+ (Gold) or $500+ (VIP) deposited in the last 30 days</li>
             <li>Claim in chat and our team adds every bonus by hand</li>
           </ul>
         </div>
@@ -1605,7 +1605,11 @@
         if (j.welcome_next && j.welcome_prizes) { j = Object.assign({}, j, { prizes: j.welcome_prizes, odds: j.welcome_odds }); }
         if (j.prizes && j.odds) {
           var tot = j.odds.reduce(function (a, b) { return a + b; }, 0);
-          card.querySelector("[data-spin-odds]").textContent = "Odds: " + j.prizes.map(function (p, i) { return "$" + p + " " + Math.round(100 * j.odds[i] / tot) + "%"; }).join(" · ") + (j.welcome_next ? ". New-player odds until your first deposit. 18+" : ". 1 spin per 5 deposits. 18+");
+          var tierTxt = j.tier === "VIP" ? "⭐ VIP odds: " : j.tier === "Gold" ? "🥇 Gold odds: " : j.tier === "New player" ? "New-player odds: " : "Odds: ";
+          card.querySelector("[data-spin-odds]").textContent = tierTxt + j.prizes.map(function (p, i) { var v = 100 * j.odds[i] / tot; return "$" + p + " " + (v < 2 ? +v.toFixed(1) : Math.round(v)) + "%"; }).join(" · ") + (j.tier === "New player" ? ". Better odds after your first deposit. 18+"
+            : j.tier === "VIP" ? ". 18+"
+            : j.tier === "Gold" ? ". Deposit $500 in 30 days for VIP odds. 18+"
+            : ". Deposit $200 in 30 days for Gold odds, $500 for VIP. 18+");
         }
         if (j.can_spin) {
           status.textContent = (spins > 1 ? "You have " + spins + " spins ready!" : "Your spin is ready!") + " Tap to spin.";
