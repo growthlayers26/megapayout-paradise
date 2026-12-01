@@ -528,6 +528,52 @@
   .spin-odds { font-size: 12px; color: var(--muted); margin-top: 10px; }
   .spin-win { font: 600 20px Poppins, sans-serif; color: var(--gold); }
   @media (prefers-reduced-motion: reduce) { .spin-card.is-ready .spin-wheel { animation: none; } }
+  /* ===== Hero Lucky Spin: the wheel is the hook ===== */
+  .hero { overflow-x: clip; }
+  .hero-spin { position: relative; justify-self: center; width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; text-align: center; scroll-margin-top: 90px; }
+  .hero-spin::before { content: ""; position: absolute; left: 50%; top: 36%; width: 125%; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;
+    background: radial-gradient(circle, rgba(244,193,60,.30), rgba(244,193,60,.06) 52%, transparent 68%); filter: blur(8px); animation: heroSpinGlow 4s ease-in-out infinite; }
+  @keyframes heroSpinGlow { 50% { opacity: .65; transform: translate(-50%, -50%) scale(1.07); } }
+  .hero-spin [hidden] { display: none !important; }
+  .spin-kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: rgba(244,193,60,.08); color: var(--gold); font: 600 12px Poppins, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+  .spin-title { font-size: clamp(22px, 3vw, 30px); line-height: 1.15; margin: 4px 0 44px; }
+  .spin-stage.hero-stage { --s: min(380px, 80vw); width: var(--s); margin: 0 auto 30px; }
+  .hero-stage::before { content: ""; position: absolute; inset: -22px; border-radius: 50%;
+    background: conic-gradient(from 20deg, #8a5d12, #ffe08a, #b5801f, #fff0b8, #8a5d12, #ffe08a, #b5801f, #fff0b8, #8a5d12);
+    box-shadow: 0 18px 50px rgba(0,0,0,.55), inset 0 0 0 3px rgba(0,0,0,.35); }
+  .hero-stage .spin-wheel { box-shadow: 0 0 0 5px #5b3d0c, inset 0 0 22px rgba(0,0,0,.45); }
+  .spin-bulbs { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .spin-bulbs i { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: #fffbe8;
+    box-shadow: 0 0 9px 3px rgba(255,214,102,.95); transform: rotate(calc(var(--i) * 15deg)) translateY(calc(var(--s) / -2 - 11px)); animation: spinBulb 1.3s steps(2, end) infinite; }
+  .spin-bulbs i:nth-child(even) { animation-delay: .65s; }
+  @keyframes spinBulb { 50% { opacity: .3; box-shadow: 0 0 3px 1px rgba(255,214,102,.5); } }
+  .hero-stage .spin-pointer { top: -34px; border-left-width: 17px; border-right-width: 17px; border-top-width: 38px; z-index: 4; }
+  .hero-stage .spin-hub { width: 30%; padding: 0; overflow: hidden; border: 4px solid var(--gold); background: #060914; z-index: 3; }
+  .hero-stage .spin-hub img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+  .spin-panel { width: 100%; max-width: 430px; }
+  .spin-panel .spin-count { margin: 0 0 12px; }
+  .spin-panel .streak-status { margin: 0 0 12px; min-height: 1.4em; }
+  .spin-cta { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .spin-cta .btn { min-width: 190px; justify-content: center; }
+  .hero-spin.is-ready [data-spin-go] { animation: spinCta 1.8s ease-in-out infinite; }
+  @keyframes spinCta { 50% { transform: scale(1.045); box-shadow: 0 8px 30px rgba(244,193,60,.55); } }
+  .spin-sell { margin: 14px 0 0; font-size: 15px; color: var(--text); }
+  .spin-sell b { color: var(--gold); }
+  .spin-sell a { color: var(--gold); }
+  .spin-steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 0; padding: 0; }
+  .spin-steps li { font-size: 12px; line-height: 1.3; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 6px; }
+  .spin-steps b { display: grid; place-items: center; width: 22px; height: 22px; margin: 0 auto 5px; border-radius: 50%; background: var(--gold); color: var(--gold-ink); font: 700 12px Poppins, sans-serif; }
+  .hero-spin .spin-odds { margin-top: 14px; font-size: 11.5px; }
+  .spin-conf { position: absolute; left: 50%; top: 50%; width: 9px; height: 14px; border-radius: 2px; z-index: 6; pointer-events: none; }
+  .spin-info .cta-row { margin-top: 14px; }
+  @media (max-width: 760px) {
+    .hero-spin { order: -1; max-width: 420px; }
+    .spin-stage.hero-stage { --s: min(284px, 76vw); margin-bottom: 26px; }
+    .spin-title { margin-bottom: 40px; }
+    .spin-cta .btn { min-width: 0; flex: 1 1 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hero-spin::before, .spin-bulbs i, .hero-spin.is-ready [data-spin-go] { animation: none; } }
+
   .fix-chat { background: none; border: 0; padding: 0; margin: 14px auto 0; display: block; color: var(--muted); font: 500 13px Inter, sans-serif; text-decoration: underline; cursor: pointer; }
 </style>
 </head>
@@ -671,11 +717,34 @@
           <button class="btn btn-ghost" type="button" data-topup>Top up</button>
         </div>
       </div>
-      <div class="hero-art">
-        <picture>
-          <source type="image/webp" srcset="assets/hero-900.webp 900w, assets/hero-1600.webp 1600w" sizes="(max-width: 760px) 100vw, 50vw">
-          <img src="assets/hero.jpg" alt="Mega Payout Paradise: where winning feels like paradise. Pay with Cash App, PayPal, Chime, Visa and Venmo." width="1600" height="893" fetchpriority="high">
-        </picture>
+      <div class="hero-spin spin-card is-locked" id="spin" data-spin>
+        <p class="spin-kicker"><span aria-hidden="true">🎁</span> Free welcome gift</p>
+        <h2 class="spin-title" data-spin-title>Spin the wheel. It's on us.</h2>
+        <div class="spin-stage hero-stage">
+          <div class="spin-bulbs" data-spin-bulbs aria-hidden="true"></div>
+          <div class="spin-wheel" data-spin-wheel aria-hidden="true"></div>
+          <div class="spin-pointer" aria-hidden="true"></div>
+          <div class="spin-hub" aria-hidden="true"><img src="assets/logo.png" alt="" width="256" height="256"></div>
+        </div>
+        <div class="spin-panel">
+          <div class="spin-count" data-spin-count hidden>
+            <div><b data-spin-avail>0</b><small>Spins to use</small></div>
+            <div><b data-spin-prog>0/5</b><small>Toward next spin</small></div>
+            <div><b data-spin-earned>0</b><small>Spins collected</small></div>
+          </div>
+          <p class="streak-status" data-spin-status>Sign in with Google to claim your free spin.</p>
+          <div class="cta-row spin-cta">
+            <button class="btn btn-primary" type="button" data-spin-go>Claim my free spin</button>
+            <button class="btn btn-ghost" type="button" data-topup data-spin-topup hidden>Top up</button>
+          </div>
+          <p class="spin-sell" data-spin-sell>Then your first deposit is matched <b>100%</b>. <a href="#policies">Terms apply</a>.</p>
+          <ol class="spin-steps" aria-label="How it works">
+            <li><b>1</b>Spin free</li>
+            <li><b>2</b>Deposit, we match 100%</li>
+            <li><b>3</b>Every 5 deposits, another spin</li>
+          </ol>
+          <p class="spin-odds" data-spin-odds></p>
+        </div>
       </div>
     </div>
   </section>
@@ -758,24 +827,12 @@
           </ol>
         </article>
 
-        <article class="promo wide spin-card" data-spin>
+        <article class="promo wide spin-info" id="lucky-spin">
           <div>
             <span class="promo-tag">Lucky spin</span>
             <h3>Every 5 deposits, spin for Free Play</h3>
-            <p>Every slice wins <strong>$1 to $20</strong> in Free Play (odds are shown under the wheel). New players get <strong>1 free spin</strong>, then every <strong>5 deposits</strong> earns another, plus bonus spins at 10, 25, 50 and 100 deposits. Spins never expire.</p>
-            <div class="spin-count" data-spin-count hidden>
-              <div><b data-spin-avail>0</b><small>Spins to use</small></div>
-              <div><b data-spin-prog>0/5</b><small>Toward next spin</small></div>
-              <div><b data-spin-earned>0</b><small>Spins collected</small></div>
-            </div>
-            <p class="streak-status" data-spin-status>Sign in to see your spin.</p>
-            <div class="cta-row"><button class="btn btn-primary btn-sm" type="button" data-spin-go>Sign in to spin</button></div>
-            <p class="spin-odds" data-spin-odds></p>
-          </div>
-          <div class="spin-stage">
-            <div class="spin-wheel" data-spin-wheel aria-hidden="true"></div>
-            <div class="spin-pointer" aria-hidden="true"></div>
-            <div class="spin-hub" aria-hidden="true">SPIN</div>
+            <p>Every slice wins <strong>$1 to $20</strong> in Free Play (your odds are shown under the wheel at the top of the page). New players get <strong>1 free spin</strong>, then every <strong>5 deposits</strong> earns another, plus bonus spins at 10, 25, 50 and 100 deposits. Spins never expire.</p>
+            <div class="cta-row"><a class="btn btn-primary btn-sm" href="#spin">Go to the wheel ↑</a><button class="btn btn-ghost btn-sm" type="button" data-topup>Top up</button></div>
           </div>
         </article>
       </div>
@@ -1589,11 +1646,56 @@
   // ===== Lucky spin: every 5 deposits = 1 spin. The server picks the prize; the wheel just shows it. =====
   var spinWheelObj = null, spinBusy = false;
   var SPIN_ORDER = [1, 10, 2, 7, 3, 15, 4, 8, 5, 20, 6, 12];   // 12 slices, each amount once; odds come from the server
+
+  // Sales layer for the hero wheel: every state points the visitor at the next step (spin, first deposit, next spin).
+  var WELCOME_FALLBACK = { prizes: [1, 2, 3, 5, 10, 20], odds: [120, 68, 6, 3, 2, 1] };   // mirrors the server's WELCOME_PRIZES; signed-in players get the server's live odds
+  function oddsLine(prizes, odds) {
+    var tot = odds.reduce(function (a, b) { return a + b; }, 0);
+    return prizes.map(function (p, i) { var v = 100 * odds[i] / tot; return "$" + p + " " + (v < 2 ? +v.toFixed(1) : Math.round(v)) + "%"; }).join(" · ");
+  }
+  function spinSell(card, state, o) {
+    o = o || {};
+    var sell = card.querySelector("[data-spin-sell]"), title = card.querySelector("[data-spin-title]"), tp = card.querySelector("[data-spin-topup]");
+    var terms = ' <a href="#policies">Terms apply</a>.';
+    var match = o.welcome ? "Make your first deposit and we match it <b>100%</b>." + terms : "Every deposit counts toward your next spin.";
+    if (state === "out") { title.textContent = "Spin the wheel. It's on us."; sell.innerHTML = "Then your first deposit is matched <b>100%</b>." + terms; tp.hidden = true; }
+    else if (state === "ready") { title.textContent = o.welcome ? "Your free spin is ready" : "Your spin is ready"; sell.innerHTML = o.welcome ? "After you spin, double your first deposit: we match it <b>100%</b>." + terms : "Every slice wins Free Play. Tap spin!"; tp.hidden = true; }
+    else if (state === "won") { title.textContent = "You won $" + o.prize + " Free Play!"; sell.innerHTML = o.welcome ? "Now double your first deposit: we match it <b>100%</b>." + terms : "Deposit 5 times for your next spin."; tp.textContent = o.welcome ? "Top up with 100% match" : "Top up"; tp.hidden = false; }
+    else { title.textContent = o.left + " deposit" + (o.left === 1 ? "" : "s") + " to your next spin"; sell.innerHTML = match; tp.textContent = o.welcome ? "Top up with 100% match" : "Top up"; tp.hidden = false; }
+  }
+  // Marquee bulbs around the wheel rim, a slow idle turn so the wheel feels alive, and a confetti burst on a win.
+  var spinReduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var spinIdleOn = !spinReduce, spinInView = true;
+  function spinBulbs() {
+    var host = document.querySelector("[data-spin-bulbs]"); if (!host || host.firstChild) return;
+    for (var i = 0; i < 24; i++) { var b = document.createElement("i"); b.style.setProperty("--i", i); host.appendChild(b); }
+  }
+  function spinIdle() {
+    if (spinWheelObj && spinIdleOn && spinInView && !spinBusy && !document.hidden) spinWheelObj.rotation = (spinWheelObj.rotation + 0.12) % 360;
+    requestAnimationFrame(spinIdle);
+  }
+  (function () {
+    var st = document.querySelector(".hero-stage");
+    if (st && "IntersectionObserver" in window) new IntersectionObserver(function (e) { spinInView = e[0].isIntersecting; }).observe(st);
+    if (!spinReduce) requestAnimationFrame(spinIdle);
+  })();
+  function spinBurst() {
+    var st = document.querySelector(".hero-stage"); if (!st || spinReduce || !st.animate) return;
+    var cols = ["#ffd45e", "#fff6d6", "#f4c13c", "#ffffff", "#ff8fb1", "#7fe3d0"];
+    for (var i = 0; i < 36; i++) {
+      var p = document.createElement("span"); p.className = "spin-conf"; p.style.background = cols[i % cols.length]; st.appendChild(p);
+      var a = Math.random() * Math.PI * 2, d = 110 + Math.random() * 170;
+      p.animate([{ transform: "translate(-50%,-50%) rotate(0deg)", opacity: 1 },
+                 { transform: "translate(" + (Math.cos(a) * d - 4) + "px," + (Math.sin(a) * d + 60) + "px) rotate(" + (Math.random() * 900 - 450) + "deg)", opacity: 0 }],
+                { duration: 1300 + Math.random() * 900, easing: "cubic-bezier(.15,.8,.3,1)" }).onfinish = (function (el) { return function () { el.remove(); }; })(p);
+    }
+  }
   function spinBuild() {
     var host = document.querySelector("[data-spin-wheel]");
     if (spinWheelObj || !host || !window.spinWheel) return;
     var cs = getComputedStyle(document.documentElement);
     var gold = (cs.getPropertyValue("--gold") || "#f4c13c").trim(), dark = (cs.getPropertyValue("--surface-2") || "#131c45").trim();
+    spinBulbs();
     spinWheelObj = new spinWheel.Wheel(host, {
       items: SPIN_ORDER.map(function (v, i) { return { label: "$" + v, backgroundColor: i % 2 ? gold : dark, labelColor: i % 2 ? "#1a1305" : gold, label: "$" + v }; }),
       isInteractive: false, pointerAngle: 0, radius: 0.98, itemLabelRadius: 0.9, itemLabelRadiusMax: 0.35,
@@ -1606,7 +1708,8 @@
     spinBuild();
     card.classList.remove("is-ready"); card.classList.add("is-locked");
     var id = getIdentity();
-    if (!id || !CHAT_URL) { status.textContent = "Sign in to see your spin."; btn.textContent = "Sign in to spin"; btn.disabled = false; return; }
+    if (!id || !CHAT_URL) { status.textContent = "Sign in with Google to claim your free spin."; btn.textContent = "Claim my free spin"; btn.disabled = false; btn.dataset.mode = "";
+      spinSell(card, "out"); card.querySelector("[data-spin-odds]").textContent = "New-player odds: " + oddsLine(WELCOME_FALLBACK.prizes, WELCOME_FALLBACK.odds) + ". Better odds after your first deposit. 18+"; return; }
     fetch(CHAT_URL + "/mpp-auth/streak", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ identifier: id.identifier, identifier_hash: id.identifier_hash }) })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -1627,12 +1730,15 @@
             : j.tier === "Gold" ? ". Deposit $500 in 30 days for VIP odds. 18+"
             : ". Deposit $200 in 30 days for Gold odds, $500 for VIP. 18+");
         }
+        var isNew = !!j.welcome_next; card.dataset.welcome = isNew ? "1" : "";
         if (j.can_spin) {
+          spinSell(card, "ready", { welcome: isNew });
           status.textContent = (spins > 1 ? "You have " + spins + " spins ready!" : "Your spin is ready!") + " Tap to spin.";
           btn.textContent = "Spin the wheel"; btn.disabled = false; btn.dataset.mode = "spin";
           card.classList.remove("is-locked"); card.classList.add("is-ready");
         } else {
           var left = need - done;
+          if (j.spin_prize) spinSell(card, "won", { welcome: isNew, prize: j.spin_prize }); else spinSell(card, "wait", { welcome: isNew, left: left });
           status.innerHTML = (j.spin_prize ? "Last spin: you won <span class=\"spin-win\">$" + j.spin_prize + " Free Play</span>. Our team is loading it. " : "") +
             "Deposits toward your next spin: <b>" + done + " of " + need + "</b>.";
           if (j.spin_prize) { btn.textContent = "Open chat"; btn.disabled = false; btn.dataset.mode = "chat"; card.classList.remove("is-locked"); }
@@ -1650,7 +1756,7 @@
       if (!id) { openSignin(); return; }
       if (btn.dataset.mode === "chat") { openChat(); return; }
       if (btn.dataset.mode !== "spin" || spinBusy) return;
-      spinBusy = true; btn.disabled = true; btn.textContent = "Spinning…"; card.classList.remove("is-ready");
+      spinBusy = true; spinIdleOn = false; btn.disabled = true; btn.textContent = "Spinning…"; card.classList.remove("is-ready");
       spinBuild();
       fetch(CHAT_URL + "/mpp-auth/spin", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ identifier: id.identifier, identifier_hash: id.identifier_hash }) })
@@ -1666,6 +1772,7 @@
             spinBusy = false;
             status.innerHTML = "🎉 You won <span class=\"spin-win\">$" + prize + " Free Play</span>! Our team just got it and will load it for you.";
             btn.textContent = "Open chat"; btn.disabled = false; btn.dataset.mode = "chat";
+            spinSell(card, "won", { welcome: card.dataset.welcome === "1", prize: prize }); spinBurst();
             setTimeout(renderSpin, 6000);   // shows the next spin if they have more saved up
             toast("You won $" + prize + " Free Play! We're loading it now.");
           };
