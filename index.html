@@ -48,7 +48,7 @@
   }
   img { max-width: 100%; display: block; }
   a { color: inherit; }
-  h1, h2, h3 { font-family: Poppins, Inter, sans-serif; line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
+  h1, h2, h3, .spin-title { font-family: Poppins, Inter, sans-serif; line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
   .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
   .eyebrow {
     font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
@@ -557,13 +557,14 @@
   .spin-cta .btn { min-width: 190px; justify-content: center; }
   .hero-spin.is-ready [data-spin-go] { animation: spinCta 1.8s ease-in-out infinite; }
   @keyframes spinCta { 50% { transform: scale(1.045); box-shadow: 0 8px 30px rgba(244,193,60,.55); } }
+  .spin-hint { margin: 12px 0 0; font-size: 13.5px; color: var(--gold); font-weight: 600; }
   .spin-sell { margin: 14px 0 0; font-size: 15px; color: var(--text); }
   .spin-sell b { color: var(--gold); }
   .spin-sell a { color: var(--gold); }
   .spin-steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 0; padding: 0; }
-  .spin-steps li { font-size: 12px; line-height: 1.3; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 6px; }
+  .spin-steps li { font-size: 13px; line-height: 1.3; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 6px; }
   .spin-steps b { display: grid; place-items: center; width: 22px; height: 22px; margin: 0 auto 5px; border-radius: 50%; background: var(--gold); color: var(--gold-ink); font: 700 12px Poppins, sans-serif; }
-  .hero-spin .spin-odds { margin-top: 14px; font-size: 11.5px; }
+  .hero-spin .spin-odds { margin-top: 14px; font-size: 12.5px; line-height: 1.5; }
   .spin-conf { position: absolute; left: 50%; top: 50%; width: 9px; height: 14px; border-radius: 2px; z-index: 6; pointer-events: none; }
   .spin-info .cta-row { margin-top: 14px; }
   @media (max-width: 760px) {
@@ -718,8 +719,7 @@
         </div>
       </div>
       <div class="hero-spin spin-card is-locked" id="spin" data-spin>
-        <p class="spin-kicker"><span aria-hidden="true">🎁</span> Free welcome gift</p>
-        <h2 class="spin-title" data-spin-title>Spin the wheel. It's on us.</h2>
+        <p class="spin-title" data-spin-title>Spin the wheel. It's on us.</p>
         <div class="spin-stage hero-stage">
           <div class="spin-bulbs" data-spin-bulbs aria-hidden="true"></div>
           <div class="spin-wheel" data-spin-wheel aria-hidden="true"></div>
@@ -732,11 +732,12 @@
             <div><b data-spin-prog>0/5</b><small>Toward next spin</small></div>
             <div><b data-spin-earned>0</b><small>Spins collected</small></div>
           </div>
-          <p class="streak-status" data-spin-status>Sign in with Google to claim your free spin.</p>
+          <p class="streak-status" data-spin-status role="status" aria-live="polite">Sign in with Google to claim your free spin.</p>
           <div class="cta-row spin-cta">
             <button class="btn btn-primary" type="button" data-spin-go>Claim my free spin</button>
             <button class="btn btn-ghost" type="button" data-topup data-spin-topup hidden>Top up</button>
           </div>
+          <p class="spin-hint" data-spin-hint hidden>Most new-player spins win $1 to $2. Full odds below.</p>
           <p class="spin-sell" data-spin-sell>Then your first deposit is matched <b>100%</b>. <a href="#policies">Terms apply</a>.</p>
           <ol class="spin-steps" aria-label="How it works">
             <li><b>1</b>Spin free</li>
@@ -1656,6 +1657,7 @@
   function spinSell(card, state, o) {
     o = o || {};
     var sell = card.querySelector("[data-spin-sell]"), title = card.querySelector("[data-spin-title]"), tp = card.querySelector("[data-spin-topup]");
+    var hint = card.querySelector("[data-spin-hint]"); if (hint) hint.hidden = !(state === "out" || (o.welcome && state !== "won"));
     var terms = ' <a href="#policies">Terms apply</a>.';
     var match = o.welcome ? "Make your first deposit and we match it <b>100%</b>." + terms : "Every deposit counts toward your next spin.";
     if (state === "out") { title.textContent = "Spin the wheel. It's on us."; sell.innerHTML = "Then your first deposit is matched <b>100%</b>." + terms; tp.hidden = true; }
