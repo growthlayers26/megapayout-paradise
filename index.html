@@ -613,14 +613,14 @@
 <div class="ticker" aria-label="Current promotions">
   <div class="ticker-track">
     <ul>
-      <li><span>🎁 100% bonus</span> on your first deposit</li>
+      <li><span>🎁 100% bonus</span> on your first deposit, terms apply</li>
       <li><span>🎮 1 free spin</span> for new players</li>
       <li><span>🤝 Refer a friend</span>: get $20</li>
       <li><span>🔥 7-day streak</span>: $5 for 7 days in a row</li>
       <li><span>⚡ Fast cashouts</span>: up to $500 paid within 24 hours</li>
     </ul>
     <ul aria-hidden="true">
-      <li><span>🎁 100% bonus</span> on your first deposit</li>
+      <li><span>🎁 100% bonus</span> on your first deposit, terms apply</li>
       <li><span>🎮 1 free spin</span> for new players</li>
       <li><span>🤝 Refer a friend</span>: get $20</li>
       <li><span>🔥 7-day streak</span>: $5 for 7 days in a row</li>
@@ -710,7 +710,7 @@
     <div class="wrap hero-grid">
       <div>
         <p class="eyebrow">Mega Payout Paradise · 18+</p>
-        <a class="hero-offer" href="#promotions"><b>NEW</b> Free welcome spin + 100% on your first deposit →</a>
+        <a class="hero-offer" href="#promotions"><b>NEW</b> Free welcome spin + 100% first-deposit match, terms apply →</a>
         <h1>Where winning feels like <em>paradise.</em></h1>
         <p class="lead">Daily games, fast cashouts and a real team that answers. One message and you're in.</p>
         <div class="cta-row">
@@ -738,10 +738,10 @@
             <button class="btn btn-ghost" type="button" data-topup data-spin-topup hidden>Top up</button>
           </div>
           <p class="spin-hint" data-spin-hint hidden>Most new-player spins win $1 to $2. Full odds below.</p>
-          <p class="spin-sell" data-spin-sell>Then your first deposit is matched <b>100%</b>. <a href="#policies">Terms apply</a>.</p>
+          <p class="spin-sell" data-spin-sell>New players: your first deposit can be matched <b>100%</b>. Not available to referred players. <a href="#policies">Terms apply</a>.</p>
           <ol class="spin-steps" aria-label="How it works">
             <li><b>1</b>Spin free</li>
-            <li><b>2</b>Deposit, we match 100%</li>
+            <li><b>2</b>First deposit can be matched 100%</li>
             <li><b>3</b>Every 5 deposits, another spin</li>
           </ol>
           <p class="spin-odds" data-spin-odds></p>
@@ -1658,12 +1658,12 @@
     o = o || {};
     var sell = card.querySelector("[data-spin-sell]"), title = card.querySelector("[data-spin-title]"), tp = card.querySelector("[data-spin-topup]");
     var hint = card.querySelector("[data-spin-hint]"); if (hint) hint.hidden = !(state === "out" || (o.welcome && state !== "won"));
-    var terms = ' <a href="#policies">Terms apply</a>.';
-    var match = o.welcome ? "Make your first deposit and we match it <b>100%</b>." + terms : "Every deposit counts toward your next spin.";
-    if (state === "out") { title.textContent = "Spin the wheel. It's on us."; sell.innerHTML = "Then your first deposit is matched <b>100%</b>." + terms; tp.hidden = true; }
-    else if (state === "ready") { title.textContent = o.welcome ? "Your free spin is ready" : "Your spin is ready"; sell.innerHTML = o.welcome ? "After you spin, double your first deposit: we match it <b>100%</b>." + terms : "Every slice wins Free Play. Tap spin!"; tp.hidden = true; }
-    else if (state === "won") { title.textContent = "You won $" + o.prize + " Free Play!"; sell.innerHTML = o.welcome ? "Now double your first deposit: we match it <b>100%</b>." + terms : "Deposit 5 times for your next spin."; tp.textContent = o.welcome ? "Top up with 100% match" : "Top up"; tp.hidden = false; }
-    else { title.textContent = o.left + " deposit" + (o.left === 1 ? "" : "s") + " to your next spin"; sell.innerHTML = match; tp.textContent = o.welcome ? "Top up with 100% match" : "Top up"; tp.hidden = false; }
+    var terms = ' Not available to referred players. <a href="#policies">Terms apply</a>.';
+    var match = o.welcome ? "New players: your first deposit can be matched <b>100%</b>." + terms : "Every deposit counts toward your next spin.";
+    if (state === "out") { title.textContent = "Spin the wheel. It's on us."; sell.innerHTML = "New players: your first deposit can be matched <b>100%</b>." + terms; tp.hidden = true; }
+    else if (state === "ready") { title.textContent = o.welcome ? "Your free spin is ready" : "Your spin is ready"; sell.innerHTML = o.welcome ? "After you spin, your first deposit can be matched <b>100%</b>." + terms : "Every slice wins Free Play. Tap spin!"; tp.hidden = true; }
+    else if (state === "won") { title.textContent = "You won $" + o.prize + " Free Play!"; sell.innerHTML = o.welcome ? "Your first deposit can be matched <b>100%</b>." + terms : "Deposit 5 times for your next spin."; tp.textContent = "Top up"; tp.hidden = false; }
+    else { title.textContent = o.left + " deposit" + (o.left === 1 ? "" : "s") + " to your next spin"; sell.innerHTML = match; tp.textContent = "Top up"; tp.hidden = false; }
   }
   // Marquee bulbs around the wheel rim, a slow idle turn so the wheel feels alive, and a confetti burst on a win.
   var spinReduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
