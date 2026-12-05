@@ -739,7 +739,7 @@
     <div class="pay-pick" data-gv-pay hidden>
       <button class="btn btn-primary" type="submit" data-gv-provider="stripe" hidden>Pay by card</button>
       <button class="btn btn-paypal" type="submit" data-gv-provider="paypal" hidden>Pay with PayPal</button>
-      <p class="pay-fine">You pay on Stripe's or PayPal's secure page. It lands in your wallet by itself as soon as the payment clears.</p>
+      <p class="pay-fine">You pay on Stripe's or PayPal's own secure page (by card you type the amount there). As soon as the payment goes through, it's in your wallet by itself. Then pick any game and load what you like.</p>
       <button class="link-btn gv-reset" type="button" data-gv-other>Other ways to pay (Chime, Cash App)</button>
     </div>
   </form>
@@ -2213,7 +2213,7 @@
       if (kind === "deposit") {
         var dl = (st && st.deposit) || {};
         show("amount", "Add money", "Add money to your wallet");
-        dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". From " + money(dl.min || 10) + " to " + money(dl.max || 500) + ". It's in your wallet the moment the payment clears.";
+        dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". From " + money(dl.min || 10) + " to " + money(dl.max || 500) + " with PayPal. It's in your wallet the moment the payment goes through.";
         picks = [20, 50, 100, 200];
         payBox.querySelector('[data-gv-provider="stripe"]').hidden = !payOn.card;
         payBox.querySelector('[data-gv-provider="paypal"]').hidden = !payOn.paypal;
@@ -2274,11 +2274,12 @@
       e.preventDefault();
       if (busy) return;
       var amt = amountIn.value.trim(), path, extra = { amount: amt };
-      if (!/^\d+$/.test(amt) || +amt < 1) { note("Enter a whole-dollar amount.", "err"); return; }
+      var byCard = mode === "deposit" && ((e.submitter && e.submitter.getAttribute("data-gv-provider")) || provider) === "stripe";
+      if (!byCard && (!/^\d+$/.test(amt) || +amt < 1)) { note("Enter a whole-dollar amount.", "err"); return; }
       if (mode === "deposit") {
         var lim = (st && st.deposit) || {};
-        if (+amt < (lim.min || 10) || +amt > (lim.max || 500)) { note("Add from " + money(lim.min || 10) + " to " + money(lim.max || 500) + ".", "err"); return; }
         var pv = (e.submitter && e.submitter.getAttribute("data-gv-provider")) || provider || (payOn.card ? "stripe" : "paypal");
+        if (pv === "paypal" && (+amt < (lim.min || 10) || +amt > (lim.max || 500))) { note("Add from " + money(lim.min || 10) + " to " + money(lim.max || 500) + ".", "err"); return; }
         busy = true; payBox.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
         note(pv === "paypal" ? "Opening PayPal…" : "Opening secure checkout…");
         post("/wallet/deposit", { amount: +amt, provider: pv }).then(function (j) {
@@ -2340,11 +2341,11 @@
       try { start = parseFloat(sessionStorage.getItem("mpp_deposit_from")); sessionStorage.removeItem("mpp_deposit_from"); } catch (x) {}
       if (isNaN(start)) start = st ? st.balance : 0;
       var landed = function () { return st && st.balance > start; };
-      if (landed()) { toast("Your deposit is in your wallet: " + money(st.balance) + ". Tap Load on Game Vault to play."); return; }
+      if (landed()) { toast("Your deposit is in your wallet: " + money(st.balance) + ". Pick a game and load what you like."); return; }
       var t = setInterval(function () {
         tries++;
         refresh().then(function () {
-          if (landed()) { clearInterval(t); toast("Your deposit is in your wallet: " + money(st.balance) + ". Tap Load on Game Vault to play."); }
+          if (landed()) { clearInterval(t); toast("Your deposit is in your wallet: " + money(st.balance) + ". Pick a game and load what you like."); }
           else if (tries >= 20) clearInterval(t);
         });
       }, 3000);
