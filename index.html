@@ -169,6 +169,11 @@
   .cred code { font: 600 17px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .03em; word-break: break-all; }
   #gv .btn-primary { width: 100%; margin-top: 8px; }
   .gv-reset { display: block; margin: 14px auto 0; font-size: 13px; }
+  [data-gv-pay][hidden], [data-gv-provider][hidden] { display: none; }
+  .pay-pick .btn { width: 100%; margin-top: 8px; }
+  .btn-paypal { background: #ffc439; color: #111; border: 0; font-weight: 700; }
+  .btn-paypal:hover { background: #f2b52a; }
+  .pay-fine { font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
   .amt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .amt-chips button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font: 600 14px Inter, sans-serif; cursor: pointer; }
   .amt-chips button:hover { border-color: var(--gold); }
@@ -731,6 +736,12 @@
       <label class="field"><span>Your $Cashtag, $ChimeSign, email or phone</span><input type="text" maxlength="60" autocomplete="off" data-gv-handle></label>
     </div>
     <button class="btn btn-primary" type="submit" data-gv-go>Load</button>
+    <div class="pay-pick" data-gv-pay hidden>
+      <button class="btn btn-primary" type="submit" data-gv-provider="stripe" hidden>Pay by card</button>
+      <button class="btn btn-paypal" type="submit" data-gv-provider="paypal" hidden>Pay with PayPal</button>
+      <p class="pay-fine">You pay on Stripe's or PayPal's secure page. It lands in your wallet by itself as soon as the payment clears.</p>
+      <button class="link-btn gv-reset" type="button" data-gv-other>Other ways to pay (Chime, Cash App)</button>
+    </div>
   </form>
   <p class="signin-msg" data-gv-msg role="status" aria-live="polite"></p>
   <p class="topup-note">18+ only. Play within your limits.</p>
@@ -1233,6 +1244,7 @@
       if (typeof SIGNIN_ON !== "undefined" && SIGNIN_ON && !getIdentity()) {
         window.topupAfterSignin = true; openChatAfterSignin = false; openSignin(); return;
       }
+      if (window.walletDeposit && window.walletDeposit()) return;
       topup.showModal();
     });
   });
@@ -1398,7 +1410,7 @@
         } else if (window.topupAfterSignin) {
           window.topupAfterSignin = false;
           signin.close();
-          topup.showModal();
+          if (!(window.walletDeposit && window.walletDeposit())) topup.showModal();
         } else if (claimAfterSignin) {
           var k = claimAfterSignin; claimAfterSignin = null;
           signin.close();
@@ -2113,9 +2125,11 @@
     var live = card.querySelector("[data-game-live]"), dl = card.querySelector("[data-game-dl]");
     var msg = dlg.querySelector("[data-gv-msg]"), form = dlg.querySelector('[data-gv-view="amount"]');
     var amountIn = dlg.querySelector("[data-gv-amount]"), go = dlg.querySelector("[data-gv-go]");
-    var st = null, mode = null, busy = false, enabled = false;
+    var st = null, mode = null, busy = false, enabled = false, payOn = { card: false, paypal: false }, provider = null;
+    var payBox = dlg.querySelector("[data-gv-pay]");
     var LABELS = { deposit: "Added to wallet", bonus: "Bonus", promo: "Free credit", adjust: "Correction",
-                   "game-load": "Loaded to Game Vault", "game-cash": "Cashed back from Game Vault", cashout: "Withdrawal" };
+                   "game-load": "Loaded to Game Vault", "game-cash": "Cashed back from Game Vault", cashout: "Withdrawal",
+                   reversal: "Payment refunded or disputed" };
 
     function money(n) { return "$" + (Math.round((+n || 0) * 100) / 100).toFixed(2); }
     function note(text, kind) { msg.textContent = text || ""; msg.classList.toggle("is-error", kind === "err"); msg.classList.toggle("is-ok", kind === "ok"); }
@@ -2193,8 +2207,17 @@
       var lim = (st && st.limits) || {}, chips = dlg.querySelector("[data-gv-chips]"), g = gv();
       var wal = st ? st.balance : 0, picks;
       dlg.querySelector("[data-gv-payout]").hidden = kind !== "withdraw";
+      payBox.hidden = kind !== "deposit";
+      go.hidden = kind === "deposit";
       chips.innerHTML = "";
-      if (kind === "load") {
+      if (kind === "deposit") {
+        var dl = (st && st.deposit) || {};
+        show("amount", "Add money", "Add money to your wallet");
+        dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". From " + money(dl.min || 10) + " to " + money(dl.max || 500) + ". It's in your wallet the moment the payment clears.";
+        picks = [20, 50, 100, 200];
+        payBox.querySelector('[data-gv-provider="stripe"]').hidden = !payOn.card;
+        payBox.querySelector('[data-gv-provider="paypal"]').hidden = !payOn.paypal;
+      } else if (kind === "load") {
         show("amount", "Load Game Vault", "Load from your wallet");
         dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". Loads go straight into your Game Vault account.";
         picks = [10, 20, 50].filter(function (n) { return n <= wal; }); if (Math.floor(wal) >= (lim.load_min || 1)) picks.push(Math.min(Math.floor(wal), lim.load_max || 500));
@@ -2217,6 +2240,7 @@
         chips.appendChild(b);
       });
       amountIn.value = "";
+      if (kind === "deposit") amountIn.value = 20;
       if (kind === "withdraw" && Math.floor(wal) < (lim.cashout_min || 20)) note("Your wallet needs at least " + money(lim.cashout_min || 20) + " to withdraw.", "err");
       if (kind === "load" && wal < (lim.load_min || 1)) note("Your wallet is empty. Tap Add money first.", "err");
     }
@@ -2235,12 +2259,37 @@
       (st ? Promise.resolve() : refresh()).then(function () { amountForm(kind); });
     }
     window.walletAct = act;
+    // "Add money" / "Top up": the automatic card + PayPal form when the server has them on (signed-in players).
+    window.walletDeposit = function () {
+      if (!enabled || !(payOn.card || payOn.paypal) || !getIdentity()) return false;
+      act("deposit");
+      return true;
+    };
+    payBox.querySelectorAll("[data-gv-provider]").forEach(function (b) {
+      b.addEventListener("click", function () { provider = b.getAttribute("data-gv-provider"); });
+    });
+    dlg.querySelector("[data-gv-other]").addEventListener("click", function () { dlg.close(); topup.showModal(); });
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (busy) return;
       var amt = amountIn.value.trim(), path, extra = { amount: amt };
       if (!/^\d+$/.test(amt) || +amt < 1) { note("Enter a whole-dollar amount.", "err"); return; }
+      if (mode === "deposit") {
+        var lim = (st && st.deposit) || {};
+        if (+amt < (lim.min || 10) || +amt > (lim.max || 500)) { note("Add from " + money(lim.min || 10) + " to " + money(lim.max || 500) + ".", "err"); return; }
+        var pv = (e.submitter && e.submitter.getAttribute("data-gv-provider")) || provider || (payOn.card ? "stripe" : "paypal");
+        busy = true; payBox.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+        note(pv === "paypal" ? "Opening PayPal…" : "Opening secure checkout…");
+        post("/wallet/deposit", { amount: +amt, provider: pv }).then(function (j) {
+          try { sessionStorage.setItem("mpp_deposit_from", String(st ? st.balance : 0)); } catch (x) {}
+          window.location.href = j.url;
+        }).catch(function (err) {
+          note((err && err.error) || "Checkout didn't open. Please try again.", "err");
+          busy = false; payBox.querySelectorAll("button").forEach(function (b) { b.disabled = false; });
+        });
+        return;
+      }
       if (mode === "load") path = "/games/load";
       else if (mode === "cash") path = "/games/cashback";
       else {
@@ -2277,16 +2326,44 @@
     dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
     dlg.addEventListener("close", function () { mode = null; });
 
+    // Back from Stripe / PayPal: say what happened, and keep checking until the payment shows up.
+    function depositReturn() {
+      var m = /[?&]deposit=(ok|pending|cancel|failed|check)\b/.exec(location.search);
+      if (!m) return;
+      try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {}
+      var said = { ok: "Payment received. Adding it to your wallet…", pending: "Your payment is processing. It goes into your wallet as soon as it clears.",
+                   cancel: "No payment was taken. You can try again any time.", failed: "That payment was declined. Nothing was charged to your wallet.",
+                   check: "We're checking on your payment. If it doesn't show up in a few minutes, message us." }[m[1]];
+      toast(said);
+      if (m[1] !== "ok" && m[1] !== "pending" && m[1] !== "check") return;
+      var start = NaN, tries = 0;
+      try { start = parseFloat(sessionStorage.getItem("mpp_deposit_from")); sessionStorage.removeItem("mpp_deposit_from"); } catch (x) {}
+      if (isNaN(start)) start = st ? st.balance : 0;
+      var landed = function () { return st && st.balance > start; };
+      if (landed()) { toast("Your deposit is in your wallet: " + money(st.balance) + ". Tap Load on Game Vault to play."); return; }
+      var t = setInterval(function () {
+        tries++;
+        refresh().then(function () {
+          if (landed()) { clearInterval(t); toast("Your deposit is in your wallet: " + money(st.balance) + ". Tap Load on Game Vault to play."); }
+          else if (tries >= 20) clearInterval(t);
+        });
+      }, 3000);
+      var w = document.getElementById("games"); if (w) w.scrollIntoView();
+    }
+
     fetch(API + "/wallet/enabled").then(function (r) { return r.json(); }).then(function (j) {
       enabled = !!(j && j.enabled);
       if (!enabled) return;
+      payOn = { card: !!j.card, paypal: !!j.paypal };
       document.querySelector("[data-games-lead]").textContent = "Game Vault runs right from your wallet: tap Play for your login and load credits yourself. For the other games, download and message us.";
       var lead = topup.querySelector(".topup-lead");
-      if (lead) lead.textContent = "Pay with Stripe, PayPal or Chime, then message us. We'll add it to your wallet in minutes, and you load it into Game Vault yourself.";
+      if (lead) lead.textContent = (payOn.card || payOn.paypal)
+        ? "Pay with Chime or Cash App, then message us and we'll add it to your wallet. Card and PayPal go in by themselves: use Add money on your wallet."
+        : "Pay with Stripe, PayPal or Chime, then message us. We'll add it to your wallet in minutes, and you load it into Game Vault yourself.";
       var m = topup.querySelector(".topup-msg");
       if (m) m.textContent = "Paid? Message us to add it to your wallet";
       render();
-      refresh();
+      refresh().then(depositReturn);
       setInterval(function () { if (!document.hidden && getIdentity() && !dlg.open) refresh(); }, 30000);
     }).catch(function () {});
   })();
