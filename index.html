@@ -171,6 +171,7 @@
   .gv-reset { display: block; margin: 14px auto 0; font-size: 13px; }
   [data-gv-pay][hidden], [data-gv-provider][hidden] { display: none; }
   .pay-pick .btn { width: 100%; margin-top: 8px; }
+  [data-gv-view="send"] .btn-primary { margin-top: 14px; }
   .btn-paypal { background: #ffc439; color: #111; border: 0; font-weight: 700; }
   .btn-paypal:hover { background: #f2b52a; }
   .pay-fine { font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
@@ -739,10 +740,19 @@
     <div class="pay-pick" data-gv-pay hidden>
       <button class="btn btn-primary" type="submit" data-gv-provider="stripe" hidden>Pay by card</button>
       <button class="btn btn-paypal" type="submit" data-gv-provider="paypal" hidden>Pay with PayPal</button>
+      <button class="btn btn-ghost" type="submit" data-gv-provider="chime" hidden>Send with Chime</button>
+      <button class="btn btn-ghost" type="submit" data-gv-provider="paypal-send" hidden>Send from my PayPal app</button>
       <p class="pay-fine">You pay on Stripe's or PayPal's own secure page (by card you type the amount there). As soon as the payment goes through, it's in your wallet by itself. Then pick any game and load what you like.</p>
       <button class="link-btn gv-reset" type="button" data-gv-other>Other ways to pay (Chime, Cash App)</button>
     </div>
   </form>
+  <div data-gv-view="send" hidden>
+    <p class="topup-lead">Send <strong>exactly</strong> this amount, cents included. That's how we know it's you, so you don't need to add a note.</p>
+    <div class="cred"><span>Amount</span><code data-gv-send-amt></code><button type="button" class="link-btn" data-gv-copy="amt">Copy</button></div>
+    <div class="cred"><span data-gv-send-via>To</span><code data-gv-send-to></code><button type="button" class="link-btn" data-gv-copy="to">Copy</button></div>
+    <p class="pay-fine" data-gv-send-fine></p>
+    <button class="btn btn-primary" type="button" data-gv-send-done>Done, I sent it</button>
+  </div>
   <p class="signin-msg" data-gv-msg role="status" aria-live="polite"></p>
   <p class="topup-note">18+ only. Play within your limits.</p>
 </dialog>
@@ -2125,7 +2135,7 @@
     var live = card.querySelector("[data-game-live]"), dl = card.querySelector("[data-game-dl]");
     var msg = dlg.querySelector("[data-gv-msg]"), form = dlg.querySelector('[data-gv-view="amount"]');
     var amountIn = dlg.querySelector("[data-gv-amount]"), go = dlg.querySelector("[data-gv-go]");
-    var st = null, mode = null, busy = false, enabled = false, payOn = { card: false, paypal: false }, provider = null;
+    var st = null, mode = null, busy = false, enabled = false, payOn = { card: false, paypal: false, chime: false, paypal_send: false }, provider = null;
     var payBox = dlg.querySelector("[data-gv-pay]");
     var LABELS = { deposit: "Added to wallet", bonus: "Bonus", promo: "Free credit", adjust: "Correction",
                    "game-load": "Loaded to Game Vault", "game-cash": "Cashed back from Game Vault", cashout: "Withdrawal",
@@ -2158,7 +2168,10 @@
       if (!st || !signedIn) return;
       box.querySelector("[data-wallet-bal]").textContent = money(st.balance);
       var waiting = (st.history || []).filter(function (h) { return h.status === "held" || h.status === "check" || h.status === "pending"; });
-      box.querySelector("[data-wallet-sub]").textContent = waiting.length
+      var sends = (st.deposit && st.deposit.waiting) || [];
+      box.querySelector("[data-wallet-sub]").textContent = sends.length && !waiting.length
+        ? "Waiting for your " + sends.map(function (w) { return (w.provider === "chime" ? "Chime" : "PayPal") + " $" + w.amount; }).join(", ") + ". It lands here by itself."
+        : waiting.length
         ? waiting.length + " on hold: " + waiting.map(function (h) { return (LABELS[h.kind] || h.kind) + " " + money(Math.abs(h.amount)); }).join(", ")
         : "Add money, then load it into Game Vault below.";
       card.querySelector("[data-game-bal]").textContent = g.balance == null ? "…" : money(g.balance);
@@ -2217,6 +2230,8 @@
         picks = [20, 50, 100, 200];
         payBox.querySelector('[data-gv-provider="stripe"]').hidden = !payOn.card;
         payBox.querySelector('[data-gv-provider="paypal"]').hidden = !payOn.paypal;
+        payBox.querySelector('[data-gv-provider="chime"]').hidden = !payOn.chime;
+        payBox.querySelector('[data-gv-provider="paypal-send"]').hidden = !payOn.paypal_send;
       } else if (kind === "load") {
         show("amount", "Load Game Vault", "Load from your wallet");
         dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". Loads go straight into your Game Vault account.";
@@ -2259,9 +2274,35 @@
       (st ? Promise.resolve() : refresh()).then(function () { amountForm(kind); });
     }
     window.walletAct = act;
+
+    // Chime / PayPal app: the player sends an exact amount; the payment email confirms it by itself.
+    function showSend(j) {
+      var chime = j.provider === "chime";
+      dlg.querySelector("[data-gv-send-amt]").textContent = "$" + j.amount;
+      dlg.querySelector("[data-gv-send-via]").textContent = chime ? "Chime $ChimeSign" : "PayPal";
+      dlg.querySelector("[data-gv-send-to]").textContent = j.pay_to;
+      var hrs = Math.max(1, Math.round((j.expires - Date.now() / 1000) / 3600));
+      dlg.querySelector("[data-gv-send-fine]").textContent = "As soon as " + (chime ? "Chime" : "PayPal") +
+        " confirms it, $" + j.amount + " goes into your wallet by itself, usually within a couple of minutes. This amount is saved for you for the next " +
+        hrs + " hour" + (hrs === 1 ? "" : "s") + ". Then pick any game and load what you like.";
+      show("send", chime ? "Send with Chime" : "Send with PayPal", "Send $" + j.amount);
+      try { sessionStorage.setItem("mpp_deposit_from", String(st ? st.balance : 0)); } catch (x) {}
+    }
+    dlg.querySelector("[data-gv-send-done]").addEventListener("click", function () {
+      dlg.close();
+      toast("Thanks! We'll add it to your wallet as soon as it arrives.");
+      var start = st ? st.balance : 0, tries = 0;
+      var t = setInterval(function () {
+        tries++;
+        refresh().then(function () {
+          if (st && st.balance > start) { clearInterval(t); toast("Your deposit is in your wallet: " + money(st.balance) + ". Pick a game and load what you like."); }
+          else if (tries >= 60) clearInterval(t);
+        });
+      }, 5000);
+    });
     // "Add money" / "Top up": the automatic card + PayPal form when the server has them on (signed-in players).
     window.walletDeposit = function () {
-      if (!enabled || !(payOn.card || payOn.paypal) || !getIdentity()) return false;
+      if (!enabled || !(payOn.card || payOn.paypal || payOn.chime || payOn.paypal_send) || !getIdentity()) return false;
       act("deposit");
       return true;
     };
@@ -2283,6 +2324,10 @@
         busy = true; payBox.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
         note(pv === "paypal" ? "Opening PayPal…" : "Opening secure checkout…");
         post("/wallet/deposit", { amount: +amt, provider: pv }).then(function (j) {
+          if (j.manual) {
+            busy = false; payBox.querySelectorAll("button").forEach(function (b) { b.disabled = false; });
+            showSend(j); return;
+          }
           try { sessionStorage.setItem("mpp_deposit_from", String(st ? st.balance : 0)); } catch (x) {}
           window.location.href = j.url;
         }).catch(function (err) {
@@ -2320,7 +2365,9 @@
     });
     dlg.querySelectorAll("[data-gv-copy]").forEach(function (b) {
       b.addEventListener("click", function () {
-        var v = dlg.querySelector(b.getAttribute("data-gv-copy") === "user" ? "[data-gv-user]" : "[data-gv-pass]").textContent;
+        var which = b.getAttribute("data-gv-copy");
+        var v = dlg.querySelector({ user: "[data-gv-user]", pass: "[data-gv-pass]", amt: "[data-gv-send-amt]", to: "[data-gv-send-to]" }[which]).textContent;
+        if (which === "amt") v = v.replace("$", "");
         (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500); }, function () {});
       });
     });
@@ -2355,11 +2402,12 @@
     fetch(API + "/wallet/enabled").then(function (r) { return r.json(); }).then(function (j) {
       enabled = !!(j && j.enabled);
       if (!enabled) return;
-      payOn = { card: !!j.card, paypal: !!j.paypal };
+      payOn = { card: !!j.card, paypal: !!j.paypal, chime: !!j.chime, paypal_send: !!j.paypal_send };
       document.querySelector("[data-games-lead]").textContent = "Game Vault runs right from your wallet: tap Play for your login and load credits yourself. For the other games, download and message us.";
       var lead = topup.querySelector(".topup-lead");
-      if (lead) lead.textContent = (payOn.card || payOn.paypal)
-        ? "Pay with Chime or Cash App, then message us and we'll add it to your wallet. Card and PayPal go in by themselves: use Add money on your wallet."
+      if (lead) lead.textContent = (payOn.card || payOn.paypal || payOn.chime || payOn.paypal_send)
+        ? (payOn.chime ? "Paying with Cash App? Pay, then message us and we'll add it to your wallet. Card, PayPal and Chime go in by themselves: use Add money on your wallet."
+                       : "Pay with Chime or Cash App, then message us and we'll add it to your wallet. Card and PayPal go in by themselves: use Add money on your wallet.")
         : "Pay with Stripe, PayPal or Chime, then message us. We'll add it to your wallet in minutes, and you load it into Game Vault yourself.";
       var m = topup.querySelector(".topup-msg");
       if (m) m.textContent = "Paid? Message us to add it to your wallet";
