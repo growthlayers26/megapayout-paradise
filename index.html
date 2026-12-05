@@ -143,6 +143,44 @@
   .game p { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
   .game .btn { margin-top: auto; align-self: flex-start; }
   .fine { color: var(--muted); font-size: 14px; margin: 0 0 22px; }
+  /* Wallet + games played through the website */
+  .wallet {
+    display: grid; grid-template-columns: 1fr auto; gap: 14px 20px; align-items: center; margin-bottom: 20px;
+    padding: 18px 20px; border-radius: var(--radius); border: 1px solid rgba(227,176,75,.4);
+    background: linear-gradient(120deg, rgba(227,176,75,.12), rgba(47,181,165,.06));
+  }
+  .wallet[hidden], .game-live[hidden], [data-gv-view][hidden], [data-gv-payout][hidden], .wallet-hist[hidden] { display: none; }
+  .wallet-label { display: block; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+  .wallet-bal { display: block; font: 700 32px/1.1 Poppins, sans-serif; margin: 4px 0 2px; }
+  .wallet-sub { color: var(--muted); font-size: 13px; }
+  .wallet-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .wallet-hist { grid-column: 1 / -1; font-size: 14px; }
+  .wallet-hist summary { cursor: pointer; color: var(--muted); }
+  .wallet-hist ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+  .wallet-hist li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 10px; background: rgba(0,0,0,.18); }
+  .wallet-hist .plus { color: #7ee2a8; } .wallet-hist .wait { color: var(--gold); }
+  .game-live { margin-top: auto; }
+  .game-live .btn { margin-top: 0; }
+  .game-bal { margin: 0 0 12px !important; color: var(--text) !important; }
+  .game-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cred { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 10px;
+    border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-2); }
+  .cred span { color: var(--muted); font-size: 13px; }
+  .cred code { font: 600 17px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .03em; word-break: break-all; }
+  #gv .btn-primary { width: 100%; margin-top: 8px; }
+  .gv-reset { display: block; margin: 14px auto 0; font-size: 13px; }
+  .amt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .amt-chips button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font: 600 14px Inter, sans-serif; cursor: pointer; }
+  .amt-chips button:hover { border-color: var(--gold); }
+  .amt { display: flex; align-items: center; gap: 6px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-2); margin-bottom: 12px; }
+  .amt span { color: var(--gold); font: 700 22px Poppins, sans-serif; }
+  .amt input { flex: 1; min-width: 0; height: 52px; border: 0; background: transparent; color: var(--text); font: 700 22px Poppins, sans-serif; outline: none; }
+  .field { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
+  .field select, .field input { height: 46px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font: 500 15px Inter, sans-serif; }
+  #gv .signin-msg { margin-top: 12px; }
+  #gv .signin-msg:empty { display: none; }
+  #gv .signin-msg.is-ok { color: #7ee2a8; }
+  @media (max-width: 560px) { .wallet { grid-template-columns: 1fr; } .wallet-actions .btn { flex: 1; } }
 
   /* Policies */
   .policies { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
@@ -192,13 +230,13 @@
   .nav-actions .btn, .brand { white-space: nowrap; }
 
   /* Top up panel */
-  dialog#topup, dialog#signin {
+  dialog#topup, dialog#signin, dialog#gv {
     width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto;
     padding: 24px; border: 1px solid var(--line-strong); border-radius: 18px;
     background: var(--surface); color: var(--text);
   }
-  dialog#topup::backdrop, dialog#signin::backdrop { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(2px); }
-  dialog#topup h2, dialog#signin h2 { font-size: 24px; margin-bottom: 8px; }
+  dialog#topup::backdrop, dialog#signin::backdrop, dialog#gv::backdrop { background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(2px); }
+  dialog#topup h2, dialog#signin h2, dialog#gv h2 { font-size: 24px; margin-bottom: 8px; }
   .topup-close-row { display: flex; justify-content: flex-end; margin: -8px -8px 0 0; }
   .topup-x {
     width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: transparent;
@@ -670,6 +708,34 @@
   <p class="topup-note">18+ only. Play within your limits.</p>
 </dialog>
 
+<dialog id="gv" aria-labelledby="gv-title">
+  <form method="dialog" class="topup-close-row">
+    <button class="topup-x" aria-label="Close">×</button>
+  </form>
+  <p class="eyebrow" data-gv-eyebrow>Game Vault</p>
+  <h2 id="gv-title" data-gv-title>Your Game Vault login</h2>
+  <div data-gv-view="play" hidden>
+    <p class="topup-lead">Use this login in the Game Vault app. Credits you load from your wallet land here.</p>
+    <div class="cred"><span>Username</span><code data-gv-user></code><button type="button" class="link-btn" data-gv-copy="user">Copy</button></div>
+    <div class="cred"><span>Password</span><code data-gv-pass></code><button type="button" class="link-btn" data-gv-copy="pass">Copy</button></div>
+    <a class="btn btn-primary" data-gv-open href="#" target="_blank" rel="noopener noreferrer">Open Game Vault</a>
+    <button class="link-btn gv-reset" type="button" data-gv-reset>Forgot it? Get a new password</button>
+  </div>
+  <form data-gv-view="amount" hidden novalidate>
+    <p class="topup-lead" data-gv-lead></p>
+    <div class="amt-chips" data-gv-chips></div>
+    <label class="amt"><span>$</span><input type="number" inputmode="numeric" min="1" step="1" aria-label="Amount in dollars" data-gv-amount></label>
+    <div data-gv-payout hidden>
+      <label class="field"><span>Send it with</span>
+        <select data-gv-method><option>Cash App</option><option>Chime</option><option>PayPal</option><option>Venmo</option><option>Zelle</option></select></label>
+      <label class="field"><span>Your $Cashtag, $ChimeSign, email or phone</span><input type="text" maxlength="60" autocomplete="off" data-gv-handle></label>
+    </div>
+    <button class="btn btn-primary" type="submit" data-gv-go>Load</button>
+  </form>
+  <p class="signin-msg" data-gv-msg role="status" aria-live="polite"></p>
+  <p class="topup-note">18+ only. Play within your limits.</p>
+</dialog>
+
 <dialog id="signin" aria-labelledby="signin-title">
   <form method="dialog" class="topup-close-row">
     <button class="topup-x" aria-label="Close">×</button>
@@ -866,14 +932,34 @@
       <div class="sec-head">
         <p class="eyebrow">Games</p>
         <h2>Pick your floor</h2>
-        <p class="lead">Download whichever game you want to play, then message us and we'll have your account loaded in minutes.</p>
+        <p class="lead" data-games-lead>Download whichever game you want to play, then message us and we'll have your account loaded in minutes.</p>
+      </div>
+      <div class="wallet" data-wallet hidden>
+        <div>
+          <span class="wallet-label">Your wallet</span>
+          <strong class="wallet-bal" data-wallet-bal>$0.00</strong>
+          <small class="wallet-sub" data-wallet-sub>Add money, then load it into any game below.</small>
+        </div>
+        <div class="wallet-actions">
+          <button class="btn btn-primary btn-sm" type="button" data-topup>Add money</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-wallet-withdraw>Withdraw</button>
+        </div>
+        <details class="wallet-hist" data-wallet-hist hidden><summary>Recent activity</summary><ul data-wallet-list></ul></details>
       </div>
       <div class="games">
-        <article class="game">
+        <article class="game" data-api-game="gamevault">
           <div class="game-logo"><img src="assets/games/gamevault-logo.png" alt="Game Vault" loading="lazy"></div>
           <h3>Game Vault</h3>
           <p>The original vault floor: fish games and slots.</p>
-          <a class="btn btn-ghost btn-sm" href="https://download.gamevault999.com" target="_blank" rel="noopener noreferrer">Download</a>
+          <a class="btn btn-ghost btn-sm" data-game-dl href="https://download.gamevault999.com" target="_blank" rel="noopener noreferrer">Download</a>
+          <div class="game-live" data-game-live hidden>
+            <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
+            <div class="game-btns">
+              <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
+            </div>
+          </div>
         </article>
         <article class="game">
           <div class="game-logo"><img src="assets/games/juwa-logo.png" alt="Juwa" loading="lazy"></div>
@@ -1304,7 +1390,12 @@
         sendReferral(true);
         say("");
         applyIdentity();
-        if (window.topupAfterSignin) {
+        if (window.walletRefresh) window.walletRefresh();
+        if (window.gameAfterSignin) {
+          var act = window.gameAfterSignin; window.gameAfterSignin = null;
+          signin.close();
+          window.walletAct(act);
+        } else if (window.topupAfterSignin) {
           window.topupAfterSignin = false;
           signin.close();
           topup.showModal();
@@ -1326,7 +1417,10 @@
     var h = signin.querySelector("h2"), lead = signin.querySelector(".topup-lead");
     if (!h || !lead) return;
     if (!h.dataset.orig) { h.dataset.orig = h.textContent; lead.dataset.orig = lead.textContent; }
-    if (window.topupAfterSignin) {
+    if (window.gameAfterSignin) {
+      h.textContent = "Sign in to play";
+      lead.textContent = "Quick one-tap Google sign-in gives you your wallet and your own Game Vault login.";
+    } else if (window.topupAfterSignin) {
       h.textContent = "Sign in to top up";
       lead.textContent = "Quick one-tap Google sign-in keeps your deposits, bonuses and streak on your account. Top up opens right after.";
     } else { h.textContent = h.dataset.orig; lead.textContent = lead.dataset.orig; }
@@ -1347,7 +1441,7 @@
     b.addEventListener("click", function (e) { e.preventDefault(); openChatAfterSignin = false; openSignin(); });
   });
   signin.addEventListener("click", function (e) { if (e.target === signin) signin.close(); });
-  signin.addEventListener("close", function () { openChatAfterSignin = false; if (getIdentity() === null) { claimAfterSignin = null; window.topupAfterSignin = false; } });
+  signin.addEventListener("close", function () { openChatAfterSignin = false; if (getIdentity() === null) { claimAfterSignin = null; window.topupAfterSignin = false; window.gameAfterSignin = null; } });
   signin.querySelectorAll("[data-message]").forEach(function (a) { a.addEventListener("click", function () { signin.close(); }); });
   // One-tap repair for "I can't send a message": resets the chat connection and refreshes the app's
   // saved copy of the site (the usual cause on installed phone apps), keeps the player signed in.
@@ -1372,6 +1466,7 @@
     renderAccount();
     renderReferral();
     renderReviewForm();
+    if (window.walletRefresh) window.walletRefresh();
     say("You're signed out.");
     loadGoogle();
   });
@@ -2006,6 +2101,195 @@
     };
     document.body.appendChild(s);
   }
+  // ===== Wallet + Game Vault through the website =====
+  // The chat server holds the wallet and talks to Game Vault (its keys never reach the browser).
+  // If the server says the wallet is off, nothing here shows and the old download cards stay as they were.
+  (function () {
+    var API = CHAT_URL + "/mpp-auth";
+    var box = document.querySelector("[data-wallet]");
+    var card = document.querySelector('[data-api-game="gamevault"]');
+    var dlg = document.getElementById("gv");
+    if (!box || !card || !dlg || !SIGNIN_ON) return;
+    var live = card.querySelector("[data-game-live]"), dl = card.querySelector("[data-game-dl]");
+    var msg = dlg.querySelector("[data-gv-msg]"), form = dlg.querySelector('[data-gv-view="amount"]');
+    var amountIn = dlg.querySelector("[data-gv-amount]"), go = dlg.querySelector("[data-gv-go]");
+    var st = null, mode = null, busy = false, enabled = false;
+    var LABELS = { deposit: "Added to wallet", bonus: "Bonus", promo: "Free credit", adjust: "Correction",
+                   "game-load": "Loaded to Game Vault", "game-cash": "Cashed back from Game Vault", cashout: "Withdrawal" };
+
+    function money(n) { return "$" + (Math.round((+n || 0) * 100) / 100).toFixed(2); }
+    function note(text, kind) { msg.textContent = text || ""; msg.classList.toggle("is-error", kind === "err"); msg.classList.toggle("is-ok", kind === "ok"); }
+    function post(path, extra) {
+      var id = getIdentity();
+      if (!id) return Promise.reject({ error: "Please sign in first." });
+      var body = { identifier: id.identifier, identifier_hash: id.identifier_hash };
+      Object.keys(extra || {}).forEach(function (k) { body[k] = extra[k]; });
+      return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw j; return j; });
+        });
+    }
+    function gv() { return (st && st.games && st.games[0]) || {}; }
+
+    function render() {
+      var signedIn = !!getIdentity();
+      live.hidden = !enabled;
+      if (dl) dl.hidden = enabled;
+      box.hidden = !(enabled && signedIn && st);
+      var g = gv(), has = enabled && signedIn && st && g.has_account;
+      card.querySelector("[data-game-bal-row]").hidden = !has;
+      card.querySelector('[data-game-act="load"]').hidden = !has;
+      card.querySelector('[data-game-act="cash"]').hidden = !has;
+      card.querySelector('[data-game-act="play"]').textContent = has ? "Login" : "Play";
+      if (!st || !signedIn) return;
+      box.querySelector("[data-wallet-bal]").textContent = money(st.balance);
+      var waiting = (st.history || []).filter(function (h) { return h.status === "held" || h.status === "check" || h.status === "pending"; });
+      box.querySelector("[data-wallet-sub]").textContent = waiting.length
+        ? waiting.length + " on hold: " + waiting.map(function (h) { return (LABELS[h.kind] || h.kind) + " " + money(Math.abs(h.amount)); }).join(", ")
+        : "Add money, then load it into Game Vault below.";
+      card.querySelector("[data-game-bal]").textContent = g.balance == null ? "…" : money(g.balance);
+      var list = box.querySelector("[data-wallet-list]");
+      list.innerHTML = "";
+      (st.history || []).slice(0, 8).forEach(function (h) {
+        var li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span");
+        var label = LABELS[h.kind] || h.kind;
+        if (h.status === "held" || h.status === "check" || h.status === "pending") label += " (on hold)";
+        if (h.status === "rejected") label += " (returned)";
+        a.textContent = label + " · " + new Date(h.at * 1000).toLocaleDateString();
+        b.textContent = (h.amount > 0 ? "+" : "−") + money(Math.abs(h.amount));
+        b.className = h.status === "held" || h.status === "check" ? "wait" : (h.amount > 0 ? "plus" : "");
+        li.appendChild(a); li.appendChild(b); list.appendChild(li);
+      });
+      box.querySelector("[data-wallet-hist]").hidden = !(st.history || []).length;
+    }
+
+    function refresh() {
+      if (!enabled || !getIdentity()) { st = null; render(); return Promise.resolve(); }
+      return post("/wallet").then(function (j) {
+        if (j.enabled === false) { enabled = false; st = null; } else { st = j; }
+        render();
+      }).catch(function () { render(); });
+    }
+    window.walletRefresh = refresh;
+
+    function show(view, eyebrow, title) {
+      dlg.querySelectorAll("[data-gv-view]").forEach(function (v) { v.hidden = v.getAttribute("data-gv-view") !== view; });
+      dlg.querySelector("[data-gv-eyebrow]").textContent = eyebrow;
+      dlg.querySelector("[data-gv-title]").textContent = title;
+      note("");
+      if (!dlg.open) dlg.showModal();
+    }
+
+    function showLogin(j) {
+      dlg.querySelector("[data-gv-user]").textContent = j.account;
+      dlg.querySelector("[data-gv-pass]").textContent = j.password;
+      dlg.querySelector("[data-gv-open]").href = j.play_url || (gv().play_url || "#");
+      show("play", "Game Vault", j.created ? "Your Game Vault account is ready" : "Your Game Vault login");
+      if (j.created) note("Save this login. You can see it here any time.", "ok");
+    }
+
+    function amountForm(kind) {
+      mode = kind;
+      var lim = (st && st.limits) || {}, chips = dlg.querySelector("[data-gv-chips]"), g = gv();
+      var wal = st ? st.balance : 0, picks;
+      dlg.querySelector("[data-gv-payout]").hidden = kind !== "withdraw";
+      chips.innerHTML = "";
+      if (kind === "load") {
+        show("amount", "Load Game Vault", "Load from your wallet");
+        dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". Loads go straight into your Game Vault account.";
+        picks = [10, 20, 50].filter(function (n) { return n <= wal; }); if (Math.floor(wal) >= (lim.load_min || 1)) picks.push(Math.min(Math.floor(wal), lim.load_max || 500));
+        go.textContent = "Load";
+      } else if (kind === "cash") {
+        show("amount", "Cash back", "Move credits to your wallet");
+        dlg.querySelector("[data-gv-lead]").textContent = "Game Vault: " + (g.balance == null ? "…" : money(g.balance)) + ". Close the game fully first, then cash back.";
+        picks = g.balance >= 1 ? [Math.floor(g.balance)] : [];
+        go.textContent = "Cash back";
+      } else {
+        show("amount", "Withdraw", "Cash out your wallet");
+        dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". Our team sends it to you and lets you know in chat. Minimum " + money(lim.cashout_min || 20) + ".";
+        picks = Math.floor(wal) >= (lim.cashout_min || 20) ? [Math.min(Math.floor(wal), lim.cashout_max || 2000)] : [];
+        go.textContent = "Request withdrawal";
+      }
+      picks.filter(function (n, i, a) { return a.indexOf(n) === i; }).forEach(function (n, i, a) {
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = (i === a.length - 1 && n === Math.floor(kind === "cash" ? (g.balance || 0) : wal) ? "All " : "") + "$" + n;
+        b.addEventListener("click", function () { amountIn.value = n; amountIn.focus(); });
+        chips.appendChild(b);
+      });
+      amountIn.value = "";
+      if (kind === "withdraw" && Math.floor(wal) < (lim.cashout_min || 20)) note("Your wallet needs at least " + money(lim.cashout_min || 20) + " to withdraw.", "err");
+      if (kind === "load" && wal < (lim.load_min || 1)) note("Your wallet is empty. Tap Add money first.", "err");
+    }
+
+    function act(kind) {
+      if (!enabled) return;
+      if (!getIdentity()) { window.gameAfterSignin = kind; window.topupAfterSignin = false; openSignin(); return; }
+      if (kind === "play") {
+        show("play", "Game Vault", "Setting up your account…");
+        dlg.querySelectorAll("[data-gv-view]").forEach(function (v) { v.hidden = true; });
+        note("One moment…");
+        post("/games/account").then(function (j) { showLogin(j); refresh(); })
+          .catch(function (e) { note((e && e.error) || "We couldn't reach Game Vault. Please try again.", "err"); });
+        return;
+      }
+      (st ? Promise.resolve() : refresh()).then(function () { amountForm(kind); });
+    }
+    window.walletAct = act;
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (busy) return;
+      var amt = amountIn.value.trim(), path, extra = { amount: amt };
+      if (!/^\d+$/.test(amt) || +amt < 1) { note("Enter a whole-dollar amount.", "err"); return; }
+      if (mode === "load") path = "/games/load";
+      else if (mode === "cash") path = "/games/cashback";
+      else {
+        path = "/wallet/withdraw";
+        extra.method = dlg.querySelector("[data-gv-method]").value;
+        extra.handle = dlg.querySelector("[data-gv-handle]").value.trim();
+        if (extra.handle.length < 2) { note("Tell us where to send it.", "err"); return; }
+      }
+      busy = true; go.disabled = true; note("Working on it…");
+      post(path, extra).then(function (j) {
+        note(j.message || "Done.", "ok");
+        amountIn.value = "";
+        return refresh().then(function () { if (!j.pending) setTimeout(function () { if (dlg.open && mode) dlg.close(); toast(j.message || "Done."); }, 1200); });
+      }).catch(function (err) { note((err && err.error) || "That didn't go through. Please try again.", "err"); refresh(); })
+        .then(function () { busy = false; go.disabled = false; });
+    });
+
+    card.querySelectorAll("[data-game-act]").forEach(function (b) {
+      b.addEventListener("click", function () { act(b.getAttribute("data-game-act")); });
+    });
+    box.querySelector("[data-wallet-withdraw]").addEventListener("click", function () { act("withdraw"); });
+    dlg.querySelector("[data-gv-reset]").addEventListener("click", function () {
+      if (!confirm("Get a new Game Vault password? Your old one will stop working.")) return;
+      note("One moment…");
+      post("/games/password").then(function (j) { j.play_url = gv().play_url; showLogin(j); note("New password set. Save it.", "ok"); })
+        .catch(function (e) { note((e && e.error) || "Couldn't reset it. Please try again.", "err"); });
+    });
+    dlg.querySelectorAll("[data-gv-copy]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var v = dlg.querySelector(b.getAttribute("data-gv-copy") === "user" ? "[data-gv-user]" : "[data-gv-pass]").textContent;
+        (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500); }, function () {});
+      });
+    });
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", function () { mode = null; });
+
+    fetch(API + "/wallet/enabled").then(function (r) { return r.json(); }).then(function (j) {
+      enabled = !!(j && j.enabled);
+      if (!enabled) return;
+      document.querySelector("[data-games-lead]").textContent = "Game Vault runs right from your wallet: tap Play for your login and load credits yourself. For the other games, download and message us.";
+      var lead = topup.querySelector(".topup-lead");
+      if (lead) lead.textContent = "Pay with Stripe, PayPal or Chime, then message us. We'll add it to your wallet in minutes, and you load it into Game Vault yourself.";
+      var m = topup.querySelector(".topup-msg");
+      if (m) m.textContent = "Paid? Message us to add it to your wallet";
+      render();
+      refresh();
+      setInterval(function () { if (!document.hidden && getIdentity() && !dlg.open) refresh(); }, 30000);
+    }).catch(function () {});
+  })();
 </script>
 </body>
 </html>
