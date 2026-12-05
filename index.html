@@ -234,6 +234,32 @@
   [hidden] { display: none !important; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
   .nav-actions .btn, .brand { white-space: nowrap; }
+  /* Wallet balance beside Top up (signed-in players, when the wallet is on) */
+  .nav-bal {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 10px; border-radius: 999px;
+    border: 1px solid rgba(227,176,75,.55); background: linear-gradient(120deg, rgba(227,176,75,.16), rgba(227,176,75,.05));
+    color: var(--text); font: 600 14px Inter, sans-serif; cursor: pointer; white-space: nowrap; transition: border-color .2s, box-shadow .2s;
+  }
+  .nav-bal:hover { border-color: var(--gold); }
+  .nav-bal-ico { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--gold); color: var(--gold-ink); font-size: 13px; }
+  .nav-bal-label { color: var(--muted); font-weight: 500; }
+  .nav-bal strong { font: 700 15px Poppins, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+  .nav-bal.is-up { border-color: #7ee2a8; box-shadow: 0 0 0 4px rgba(126,226,168,.18); }
+  .nav-bal.is-up strong { color: #7ee2a8; }
+  /* Keep the top bar on one line once the balance is in it */
+  .nav:has(.nav-bal:not([hidden])) .nav-links { gap: 16px; }
+  .nav:has(.nav-bal:not([hidden])) .nav-links a { white-space: nowrap; }
+  @media (max-width: 1360px) { .nav-bal-label { display: none; } .nav-bal { padding: 0 12px 0 8px; } }
+  @media (min-width: 961px) and (max-width: 1100px) { .nav:has(.nav-bal:not([hidden])) .nav-msg { display: none; } }
+  @media (max-width: 760px) { .nav-bal { padding: 0 10px 0 6px; gap: 6px; } .nav-bal-label { display: none; } }
+  @media (max-width: 420px) {
+    .nav:has(.nav-bal:not([hidden])) { gap: 8px; }
+    .nav:has(.nav-bal:not([hidden])) .nav-actions { gap: 6px; }
+    .nav:has(.nav-bal:not([hidden])) .nav-actions .btn-sm { padding: 0 12px; }
+    .nav:has(.nav-bal:not([hidden])) .nav-actions { flex-shrink: 0; }
+    .nav:has(.nav-bal:not([hidden])) .brand { white-space: normal; min-width: 0; font-size: 14px; line-height: 1.15; }
+  }
+  @media (max-width: 380px) { .nav-bal-ico { display: none; } .nav-bal { padding: 0 10px; } }
 
   /* Top up panel */
   dialog#topup, dialog#signin, dialog#gv {
@@ -640,6 +666,9 @@
       <button class="btn btn-ghost btn-sm nav-msg" type="button" data-signin hidden>
         <span class="signin-label">Sign in</span>
         <span class="who"><img alt="" data-who-img hidden><span data-who-name></span></span>
+      </button>
+      <button class="nav-bal" type="button" data-nav-bal hidden aria-label="Your wallet balance">
+        <span class="nav-bal-ico" aria-hidden="true">$</span><span class="nav-bal-label">Wallet</span><strong data-nav-bal-amt>$0.00</strong>
       </button>
       <button class="btn btn-primary btn-sm" type="button" data-topup>Top up</button>
     </div>
@@ -2137,6 +2166,10 @@
     var amountIn = dlg.querySelector("[data-gv-amount]"), go = dlg.querySelector("[data-gv-go]");
     var st = null, mode = null, busy = false, enabled = false, payOn = { card: false, paypal: false, chime: false, paypal_send: false }, provider = null;
     var payBox = dlg.querySelector("[data-gv-pay]");
+    var navBal = document.querySelector("[data-nav-bal]"), navShown = null;
+    if (navBal) navBal.addEventListener("click", function () {
+      var w = document.getElementById("games"); if (w) w.scrollIntoView({ behavior: "smooth" });
+    });
     var LABELS = { deposit: "Added to wallet", bonus: "Bonus", promo: "Free credit", adjust: "Correction",
                    "game-load": "Loaded to Game Vault", "game-cash": "Cashed back from Game Vault", cashout: "Withdrawal",
                    reversal: "Payment refunded or disputed" };
@@ -2160,6 +2193,17 @@
       live.hidden = !enabled;
       if (dl) dl.hidden = enabled;
       box.hidden = !(enabled && signedIn && st);
+      if (navBal) {
+        navBal.hidden = box.hidden;
+        if (!box.hidden) {
+          navBal.querySelector("[data-nav-bal-amt]").textContent = money(st.balance);
+          navBal.setAttribute("aria-label", "Your wallet balance: " + money(st.balance));
+          if (navShown !== null && st.balance > navShown) {   // money just landed: a short glow
+            navBal.classList.add("is-up"); setTimeout(function () { navBal.classList.remove("is-up"); }, 2400);
+          }
+          navShown = st.balance;
+        } else navShown = null;
+      }
       var g = gv(), has = enabled && signedIn && st && g.has_account;
       card.querySelector("[data-game-bal-row]").hidden = !has;
       card.querySelector('[data-game-act="load"]').hidden = !has;
