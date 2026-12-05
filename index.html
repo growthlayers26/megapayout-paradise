@@ -2192,10 +2192,18 @@
       var signedIn = !!getIdentity();
       live.hidden = !enabled;
       if (dl) dl.hidden = enabled;
-      box.hidden = !(enabled && signedIn && st);
+      // The wallet card shows to everyone once the wallet is on; signed-out visitors get a sign-in prompt in it.
+      box.hidden = !enabled;
+      var mine = enabled && signedIn && st;
+      box.querySelector("[data-wallet-withdraw]").hidden = !mine;
+      if (!mine) {
+        box.querySelector("[data-wallet-bal]").textContent = signedIn ? "…" : "$0.00";
+        box.querySelector("[data-wallet-sub]").textContent = signedIn ? "Loading your wallet…" : "Sign in to see your balance, add money and play.";
+        box.querySelector("[data-wallet-hist]").hidden = true;
+      }
       if (navBal) {
-        navBal.hidden = box.hidden;
-        if (!box.hidden) {
+        navBal.hidden = !mine;
+        if (mine) {
           navBal.querySelector("[data-nav-bal-amt]").textContent = money(st.balance);
           navBal.setAttribute("aria-label", "Your wallet balance: " + money(st.balance));
           if (navShown !== null && st.balance > navShown) {   // money just landed: a short glow
