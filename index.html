@@ -1011,23 +1011,47 @@
             </div>
           </div>
         </article>
-        <article class="game">
+        <article class="game" data-api-game="juwa">
           <div class="game-logo"><img src="assets/games/juwa-logo.png" alt="Juwa" loading="lazy"></div>
           <h3>Juwa</h3>
           <p>A player favorite with a deep game library and smooth play.</p>
-          <a class="btn btn-ghost btn-sm" href="https://dl.juwa777.com/" target="_blank" rel="noopener noreferrer">Download</a>
+          <a class="btn btn-ghost btn-sm" data-game-dl href="https://dl.juwa777.com/" target="_blank" rel="noopener noreferrer">Download</a>
+          <div class="game-live" data-game-live hidden>
+            <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
+            <div class="game-btns">
+              <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
+            </div>
+          </div>
         </article>
-        <article class="game">
+        <article class="game" data-api-game="milkyway">
           <div class="game-logo"><img src="assets/games/milkyway-logo.png" alt="Milkyway" loading="lazy"></div>
           <h3>Milkyway</h3>
           <p>Big, bright, and easy to pick up for a first-timer.</p>
-          <a class="btn btn-ghost btn-sm" href="https://milkywayapp.xyz/" target="_blank" rel="noopener noreferrer">Download</a>
+          <a class="btn btn-ghost btn-sm" data-game-dl href="https://milkywayapp.xyz/" target="_blank" rel="noopener noreferrer">Download</a>
+          <div class="game-live" data-game-live hidden>
+            <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
+            <div class="game-btns">
+              <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
+            </div>
+          </div>
         </article>
-        <article class="game">
+        <article class="game" data-api-game="firekirin">
           <div class="game-logo"><img src="assets/games/firekirin-logo.png" alt="Fire Kirin" loading="lazy"></div>
           <h3>Fire Kirin</h3>
           <p>Fast-paced fish games with a big, bright floor.</p>
-          <a class="btn btn-ghost btn-sm" href="https://start.firekirin.xyz:8580/" target="_blank" rel="noopener noreferrer">Download</a>
+          <a class="btn btn-ghost btn-sm" data-game-dl href="https://start.firekirin.xyz:8580/" target="_blank" rel="noopener noreferrer">Download</a>
+          <div class="game-live" data-game-live hidden>
+            <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
+            <div class="game-btns">
+              <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
+            </div>
+          </div>
         </article>
         <article class="game">
           <div class="game-logo"><img src="assets/games/dragonfury-logo.png" alt="Dragon Fury" loading="lazy"></div>
@@ -1470,7 +1494,7 @@
     if (!h.dataset.orig) { h.dataset.orig = h.textContent; lead.dataset.orig = lead.textContent; }
     if (window.gameAfterSignin) {
       h.textContent = "Sign in to play";
-      lead.textContent = "Quick one-tap Google sign-in gives you your wallet and your own Game Vault login.";
+      lead.textContent = "Quick one-tap Google sign-in gives you your wallet and your own game logins.";
     } else if (window.topupAfterSignin) {
       h.textContent = "Sign in to top up";
       lead.textContent = "Quick one-tap Google sign-in keeps your deposits, bonuses and streak on your account. Top up opens right after.";
@@ -2158,10 +2182,13 @@
   (function () {
     var API = CHAT_URL + "/mpp-auth";
     var box = document.querySelector("[data-wallet]");
-    var card = document.querySelector('[data-api-game="gamevault"]');
+    // Every game card with data-api-game turns into Play / Load / Cash back once the server says that game is connected.
+    var cards = {};
+    document.querySelectorAll("[data-api-game]").forEach(function (c) { cards[c.getAttribute("data-api-game")] = c; });
     var dlg = document.getElementById("gv");
-    if (!box || !card || !dlg || !SIGNIN_ON) return;
-    var live = card.querySelector("[data-game-live]"), dl = card.querySelector("[data-game-dl]");
+    if (!box || !cards.gamevault || !dlg || !SIGNIN_ON) return;
+    var liveGames = [], cur = "gamevault";
+    var NAMES = { gamevault: "Game Vault", juwa: "Juwa", milkyway: "Milkyway", firekirin: "Fire Kirin" };
     var msg = dlg.querySelector("[data-gv-msg]"), form = dlg.querySelector('[data-gv-view="amount"]');
     var amountIn = dlg.querySelector("[data-gv-amount]"), go = dlg.querySelector("[data-gv-go]");
     var st = null, mode = null, busy = false, enabled = false, payOn = { card: false, paypal: false, chime: false, paypal_send: false }, provider = null;
@@ -2171,7 +2198,7 @@
       var w = document.getElementById("games"); if (w) w.scrollIntoView({ behavior: "smooth" });
     });
     var LABELS = { deposit: "Added to wallet", bonus: "Bonus", promo: "Free credit", adjust: "Correction",
-                   "game-load": "Loaded to Game Vault", "game-cash": "Cashed back from Game Vault", cashout: "Withdrawal",
+                   "game-load": "Loaded to a game", "game-cash": "Cashed back from a game", cashout: "Withdrawal",
                    reversal: "Payment refunded or disputed" };
 
     function money(n) { return "$" + (Math.round((+n || 0) * 100) / 100).toFixed(2); }
@@ -2186,12 +2213,24 @@
           return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw j; return j; });
         });
     }
-    function gv() { return (st && st.games && st.games[0]) || {}; }
+    function gv(key) {
+      key = key || cur;
+      return ((st && st.games) || []).filter(function (g) { return g.game === key; })[0] || {};
+    }
+    function gname(key) { return NAMES[key || cur] || "the game"; }
+    function label(h) {
+      if (h.kind === "game-load") return "Loaded to " + gname(h.game || "gamevault");
+      if (h.kind === "game-cash") return "Cashed back from " + gname(h.game || "gamevault");
+      return LABELS[h.kind] || h.kind;
+    }
 
     function render() {
       var signedIn = !!getIdentity();
-      live.hidden = !enabled;
-      if (dl) dl.hidden = enabled;
+      Object.keys(cards).forEach(function (k) {
+        var on = enabled && liveGames.indexOf(k) >= 0, c = cards[k], d = c.querySelector("[data-game-dl]");
+        c.querySelector("[data-game-live]").hidden = !on;
+        if (d) d.hidden = on;
+      });
       // The wallet card shows to everyone once the wallet is on; signed-out visitors get a sign-in prompt in it.
       box.hidden = !enabled;
       var mine = enabled && signedIn && st;
@@ -2212,11 +2251,15 @@
           navShown = st.balance;
         } else navShown = null;
       }
-      var g = gv(), has = enabled && signedIn && st && g.has_account;
-      card.querySelector("[data-game-bal-row]").hidden = !has;
-      card.querySelector('[data-game-act="load"]').hidden = !has;
-      card.querySelector('[data-game-act="cash"]').hidden = !has;
-      card.querySelector('[data-game-act="play"]').textContent = has ? "Login" : "Play";
+      liveGames.forEach(function (k) {
+        var c = cards[k]; if (!c) return;
+        var g = gv(k), has = enabled && signedIn && st && g.has_account;
+        c.querySelector("[data-game-bal-row]").hidden = !has;
+        c.querySelector('[data-game-act="load"]').hidden = !has;
+        c.querySelector('[data-game-act="cash"]').hidden = !has;
+        c.querySelector('[data-game-act="play"]').textContent = has ? "Login" : "Play";
+        if (has) c.querySelector("[data-game-bal]").textContent = g.balance == null ? "…" : money(g.balance);
+      });
       if (!st || !signedIn) return;
       box.querySelector("[data-wallet-bal]").textContent = money(st.balance);
       var waiting = (st.history || []).filter(function (h) { return h.status === "held" || h.status === "check" || h.status === "pending"; });
@@ -2224,17 +2267,16 @@
       box.querySelector("[data-wallet-sub]").textContent = sends.length && !waiting.length
         ? "Waiting for your " + sends.map(function (w) { return (w.provider === "chime" ? "Chime" : "PayPal") + " $" + w.amount; }).join(", ") + ". It lands here by itself."
         : waiting.length
-        ? waiting.length + " on hold: " + waiting.map(function (h) { return (LABELS[h.kind] || h.kind) + " " + money(Math.abs(h.amount)); }).join(", ")
-        : "Add money, then load it into Game Vault below.";
-      card.querySelector("[data-game-bal]").textContent = g.balance == null ? "…" : money(g.balance);
+        ? waiting.length + " on hold: " + waiting.map(function (h) { return label(h) + " " + money(Math.abs(h.amount)); }).join(", ")
+        : "Add money, then load it into any game below.";
       var list = box.querySelector("[data-wallet-list]");
       list.innerHTML = "";
       (st.history || []).slice(0, 8).forEach(function (h) {
         var li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span");
-        var label = LABELS[h.kind] || h.kind;
-        if (h.status === "held" || h.status === "check" || h.status === "pending") label += " (on hold)";
-        if (h.status === "rejected") label += " (returned)";
-        a.textContent = label + " · " + new Date(h.at * 1000).toLocaleDateString();
+        var text = label(h);
+        if (h.status === "held" || h.status === "check" || h.status === "pending") text += " (on hold)";
+        if (h.status === "rejected") text += " (returned)";
+        a.textContent = text + " · " + new Date(h.at * 1000).toLocaleDateString();
         b.textContent = (h.amount > 0 ? "+" : "−") + money(Math.abs(h.amount));
         b.className = h.status === "held" || h.status === "check" ? "wait" : (h.amount > 0 ? "plus" : "");
         li.appendChild(a); li.appendChild(b); list.appendChild(li);
@@ -2263,7 +2305,7 @@
       dlg.querySelector("[data-gv-user]").textContent = j.account;
       dlg.querySelector("[data-gv-pass]").textContent = j.password;
       dlg.querySelector("[data-gv-open]").href = j.play_url || (gv().play_url || "#");
-      show("play", "Game Vault", j.created ? "Your Game Vault account is ready" : "Your Game Vault login");
+      show("play", gname(), j.created ? "Your " + gname() + " account is ready" : "Your " + gname() + " login");
       if (j.created) note("Save this login. You can see it here any time.", "ok");
     }
 
@@ -2285,13 +2327,13 @@
         payBox.querySelector('[data-gv-provider="chime"]').hidden = !payOn.chime;
         payBox.querySelector('[data-gv-provider="paypal-send"]').hidden = !payOn.paypal_send;
       } else if (kind === "load") {
-        show("amount", "Load Game Vault", "Load from your wallet");
-        dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". Loads go straight into your Game Vault account.";
+        show("amount", "Load " + gname(), "Load from your wallet");
+        dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". Loads go straight into your " + gname() + " account.";
         picks = [10, 20, 50].filter(function (n) { return n <= wal; }); if (Math.floor(wal) >= (lim.load_min || 1)) picks.push(Math.min(Math.floor(wal), lim.load_max || 500));
         go.textContent = "Load";
       } else if (kind === "cash") {
         show("amount", "Cash back", "Move credits to your wallet");
-        dlg.querySelector("[data-gv-lead]").textContent = "Game Vault: " + (g.balance == null ? "…" : money(g.balance)) + ". Close the game fully first, then cash back.";
+        dlg.querySelector("[data-gv-lead]").textContent = gname() + ": " + (g.balance == null ? "…" : money(g.balance)) + ". Close the game fully first, then cash back.";
         picks = g.balance >= 1 ? [Math.floor(g.balance)] : [];
         go.textContent = "Cash back";
       } else {
@@ -2312,15 +2354,16 @@
       if (kind === "load" && wal < (lim.load_min || 1)) note("Your wallet is empty. Tap Add money first.", "err");
     }
 
-    function act(kind) {
+    function act(kind, game) {
       if (!enabled) return;
+      if (game) cur = game;
       if (!getIdentity()) { window.gameAfterSignin = kind; window.topupAfterSignin = false; openSignin(); return; }
       if (kind === "play") {
-        show("play", "Game Vault", "Setting up your account…");
+        show("play", gname(), "Setting up your account…");
         dlg.querySelectorAll("[data-gv-view]").forEach(function (v) { v.hidden = true; });
         note("One moment…");
-        post("/games/account").then(function (j) { showLogin(j); refresh(); })
-          .catch(function (e) { note((e && e.error) || "We couldn't reach Game Vault. Please try again.", "err"); });
+        post("/games/account", { game: cur }).then(function (j) { showLogin(j); refresh(); })
+          .catch(function (e) { note((e && e.error) || "We couldn't reach " + gname() + ". Please try again.", "err"); });
         return;
       }
       (st ? Promise.resolve() : refresh()).then(function () { amountForm(kind); });
@@ -2388,8 +2431,8 @@
         });
         return;
       }
-      if (mode === "load") path = "/games/load";
-      else if (mode === "cash") path = "/games/cashback";
+      if (mode === "load") { path = "/games/load"; extra.game = cur; }
+      else if (mode === "cash") { path = "/games/cashback"; extra.game = cur; }
       else {
         path = "/wallet/withdraw";
         extra.method = dlg.querySelector("[data-gv-method]").value;
@@ -2405,14 +2448,16 @@
         .then(function () { busy = false; go.disabled = false; });
     });
 
-    card.querySelectorAll("[data-game-act]").forEach(function (b) {
-      b.addEventListener("click", function () { act(b.getAttribute("data-game-act")); });
+    Object.keys(cards).forEach(function (k) {
+      cards[k].querySelectorAll("[data-game-act]").forEach(function (b) {
+        b.addEventListener("click", function () { act(b.getAttribute("data-game-act"), k); });
+      });
     });
     box.querySelector("[data-wallet-withdraw]").addEventListener("click", function () { act("withdraw"); });
     dlg.querySelector("[data-gv-reset]").addEventListener("click", function () {
-      if (!confirm("Get a new Game Vault password? Your old one will stop working.")) return;
+      if (!confirm("Get a new " + gname() + " password? Your old one will stop working.")) return;
       note("One moment…");
-      post("/games/password").then(function (j) { j.play_url = gv().play_url; showLogin(j); note("New password set. Save it.", "ok"); })
+      post("/games/password", { game: cur }).then(function (j) { j.play_url = gv().play_url; showLogin(j); note("New password set. Save it.", "ok"); })
         .catch(function (e) { note((e && e.error) || "Couldn't reset it. Please try again.", "err"); });
     });
     dlg.querySelectorAll("[data-gv-copy]").forEach(function (b) {
@@ -2454,13 +2499,17 @@
     fetch(API + "/wallet/enabled").then(function (r) { return r.json(); }).then(function (j) {
       enabled = !!(j && j.enabled);
       if (!enabled) return;
+      liveGames = (j.games || ["gamevault"]).filter(function (k) { return cards[k]; });
+      var on = liveGames.map(gname), off = Object.keys(cards).filter(function (k) { return liveGames.indexOf(k) < 0; });
       payOn = { card: !!j.card, paypal: !!j.paypal, chime: !!j.chime, paypal_send: !!j.paypal_send };
-      document.querySelector("[data-games-lead]").textContent = "Game Vault runs right from your wallet: tap Play for your login and load credits yourself. For the other games, download and message us.";
+      var list = on.length > 1 ? on.slice(0, -1).join(", ") + " and " + on[on.length - 1] : on[0];
+      document.querySelector("[data-games-lead]").textContent = list + (on.length > 1 ? " run" : " runs") +
+        " right from your wallet: tap Play for your login and load credits yourself." + (off.length ? " For the other games, download and message us." : "");
       var lead = topup.querySelector(".topup-lead");
       if (lead) lead.textContent = (payOn.card || payOn.paypal || payOn.chime || payOn.paypal_send)
         ? (payOn.chime ? "Paying with Cash App? Pay, then message us and we'll add it to your wallet. Card, PayPal and Chime go in by themselves: use Add money on your wallet."
                        : "Pay with Chime or Cash App, then message us and we'll add it to your wallet. Card and PayPal go in by themselves: use Add money on your wallet.")
-        : "Pay with Stripe, PayPal or Chime, then message us. We'll add it to your wallet in minutes, and you load it into Game Vault yourself.";
+        : "Pay with Stripe, PayPal or Chime, then message us. We'll add it to your wallet in minutes, and you load it into any game yourself.";
       var m = topup.querySelector(".topup-msg");
       if (m) m.textContent = "Paid? Message us to add it to your wallet";
       render();
