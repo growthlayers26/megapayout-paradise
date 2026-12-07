@@ -2897,6 +2897,20 @@
       liveGames = (j.games || ["gamevault"]).filter(function (k) { return cards[k]; });
       var on = liveGames.map(gname), off = Object.keys(cards).filter(function (k) { return liveGames.indexOf(k) < 0; });
       payOn = { card: !!j.card, paypal: !!j.paypal, chime: !!j.chime, paypal_send: !!j.paypal_send };
+      // The Top up panel's plain Stripe / PayPal links carry no wallet tag, so nobody can tell whose payment it is
+      // and it never goes into a wallet by itself. When the wallet takes card / PayPal, those buttons open its own tagged checkout.
+      [["stripe", payOn.card], ["paypal", payOn.paypal]].forEach(function (p) {
+        if (!p[1]) return;
+        topup.querySelectorAll('[data-pay="' + p[0] + '"]').forEach(function (a) {
+          a.removeAttribute("target");
+          a.addEventListener("click", function (e) {
+            e.preventDefault();
+            topup.close();
+            provider = p[0];
+            act("deposit");
+          });
+        });
+      });
       var list = on.length > 1 ? on.slice(0, -1).join(", ") + " and " + on[on.length - 1] : on[0];
       document.querySelector("[data-games-lead]").textContent = list + (on.length > 1 ? " run" : " runs") +
         " right from your wallet: tap Play for your login and load credits yourself." + (off.length ? " For the other games, download and message us." : "");
