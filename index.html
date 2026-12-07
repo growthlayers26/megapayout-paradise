@@ -1063,8 +1063,8 @@
     <label class="amt"><span>$</span><input type="number" inputmode="numeric" min="1" step="1" aria-label="Amount in dollars" data-gv-amount></label>
     <div data-gv-payout hidden>
       <label class="field"><span>Send it with</span>
-        <select data-gv-method><option>Cash App</option><option>Chime</option><option>PayPal</option><option>Venmo</option><option>Zelle</option></select></label>
-      <label class="field"><span>Your $Cashtag, $ChimeSign, email or phone</span><input type="text" maxlength="60" autocomplete="off" data-gv-handle></label>
+        <select data-gv-method><option>Chime</option><option>PayPal</option></select></label>
+      <label class="field"><span data-gv-handle-label>Your $ChimeSign (or the phone or email on your Chime)</span><input type="text" maxlength="60" autocomplete="off" data-gv-handle></label>
     </div>
     <button class="btn btn-primary" type="submit" data-gv-go>Load</button>
     <div class="pay-pick" data-gv-pay hidden>
@@ -1227,6 +1227,7 @@
                 <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-game-act="out" hidden>Cash out</button>
               </div>
             </div>
           </div>
@@ -1243,6 +1244,7 @@
                 <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-game-act="out" hidden>Cash out</button>
               </div>
             </div>
           </div>
@@ -1259,6 +1261,7 @@
                 <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-game-act="out" hidden>Cash out</button>
               </div>
             </div>
           </div>
@@ -1275,6 +1278,7 @@
                 <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
                 <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-game-act="out" hidden>Cash out</button>
               </div>
             </div>
           </div>
@@ -1453,6 +1457,7 @@
             <li>You can cash out once your balance is above your deposit</li>
             <li>Up to $500 is paid within 24 hours</li>
             <li>Remaining amount can be cashed out after 24 hours</li>
+            <li>Paid to your Chime or PayPal</li>
           </ul>
         </div>
         <div class="policy">
@@ -2623,6 +2628,7 @@
         c.querySelector("[data-game-bal-row]").hidden = !has;
         c.querySelector('[data-game-act="load"]').hidden = !has;
         c.querySelector('[data-game-act="cash"]').hidden = !has;
+        var outBtn = c.querySelector('[data-game-act="out"]'); if (outBtn) outBtn.hidden = !has;
         c.querySelector('[data-game-act="play"]').textContent = has ? "Login" : "Play";
         if (has) c.querySelector("[data-game-bal]").textContent = g.balance == null ? "…" : money(g.balance);
       });
@@ -2675,11 +2681,24 @@
       if (j.created) note("Save this login. You can see it here any time.", "ok");
     }
 
+    var methodIn = dlg.querySelector("[data-gv-method]"), handleIn = dlg.querySelector("[data-gv-handle]");
+    function handleLabel() {
+      dlg.querySelector("[data-gv-handle-label]").textContent = methodIn.value === "PayPal" ? "Your PayPal email or phone" : "Your $ChimeSign (or the phone or email on your Chime)";
+    }
+    methodIn.addEventListener("change", handleLabel);
+
     function amountForm(kind) {
       mode = kind;
       var lim = (st && st.limits) || {}, chips = dlg.querySelector("[data-gv-chips]"), g = gv();
       var wal = st ? st.balance : 0, picks;
-      dlg.querySelector("[data-gv-payout]").hidden = kind !== "withdraw";
+      dlg.querySelector("[data-gv-payout]").hidden = kind !== "withdraw" && kind !== "out";
+      var dayMax = lim.cashout_day_max || 500, dayLeft = lim.cashout_day_left == null ? dayMax : lim.cashout_day_left;
+      var timing = "We send it by Chime or PayPal within 24 hours, usually much sooner, and tell you in chat. Up to " + money(dayMax) + " every 24 hours" +
+        (dayLeft < dayMax ? " (" + money(dayLeft) + " left right now)" : "") + ".";
+      if (kind === "withdraw" || kind === "out") {
+        try { var pv0 = JSON.parse(localStorage.getItem("wallet_payout") || "null"); if (pv0) { methodIn.value = pv0.method; handleIn.value = pv0.handle; } } catch (x) {}
+        handleLabel();
+      }
       payBox.hidden = kind !== "deposit";
       go.hidden = kind === "deposit";
       chips.innerHTML = "";
@@ -2704,19 +2723,27 @@
         go.textContent = "Cash back";
       } else {
         show("amount", "Withdraw", "Cash out your wallet");
-        dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". Our team sends it to you and lets you know in chat. Minimum " + money(lim.cashout_min || 20) + ".";
-        picks = Math.floor(wal) >= (lim.cashout_min || 20) ? [Math.min(Math.floor(wal), lim.cashout_max || 2000)] : [];
+        dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". " + timing + " Minimum " + money(lim.cashout_min || 20) + ".";
+        picks = Math.floor(wal) >= (lim.cashout_min || 20) && dayLeft >= (lim.cashout_min || 20) ? [Math.min(Math.floor(wal), lim.cashout_max || 2000, dayLeft)] : [];
         go.textContent = "Request withdrawal";
+      }
+      if (kind === "out") {
+        show("amount", "Cash out " + gname(), "Cash out to Chime or PayPal");
+        dlg.querySelector("[data-gv-lead]").textContent = gname() + ": " + (g.balance == null ? "…" : money(g.balance)) + ". Close the game fully first. " + timing + " Minimum " + money(lim.cashout_min || 20) + ".";
+        picks = Math.floor(g.balance || 0) >= (lim.cashout_min || 20) && dayLeft >= (lim.cashout_min || 20) ? [Math.min(Math.floor(g.balance), lim.cashout_max || 2000, dayLeft)] : [];
+        go.textContent = "Cash out";
       }
       picks.filter(function (n, i, a) { return a.indexOf(n) === i; }).forEach(function (n, i, a) {
         var b = document.createElement("button");
-        b.type = "button"; b.textContent = (i === a.length - 1 && n === Math.floor(kind === "cash" ? (g.balance || 0) : wal) ? "All " : "") + "$" + n;
+        b.type = "button"; b.textContent = (i === a.length - 1 && n === Math.floor(kind === "cash" || kind === "out" ? (g.balance || 0) : wal) ? "All " : "") + "$" + n;
         b.addEventListener("click", function () { amountIn.value = n; amountIn.focus(); });
         chips.appendChild(b);
       });
       amountIn.value = "";
       if (kind === "deposit") amountIn.value = 20;
-      if (kind === "withdraw" && Math.floor(wal) < (lim.cashout_min || 20)) note("Your wallet needs at least " + money(lim.cashout_min || 20) + " to withdraw.", "err");
+      if ((kind === "withdraw" || kind === "out") && dayLeft < (lim.cashout_min || 20)) note("You've cashed out " + money(dayMax) + " in the last 24 hours. You can cash out again a little later.", "err");
+      else if (kind === "out" && Math.floor(g.balance || 0) < (lim.cashout_min || 20)) note("You need at least " + money(lim.cashout_min || 20) + " in " + gname() + " to cash out.", "err");
+      else if (kind === "withdraw" && Math.floor(wal) < (lim.cashout_min || 20)) note("Your wallet needs at least " + money(lim.cashout_min || 20) + " to withdraw.", "err");
       if (kind === "load" && wal < (lim.load_min || 1)) note("Your wallet is empty. Tap Add money first.", "err");
     }
 
@@ -2800,10 +2827,12 @@
       if (mode === "load") { path = "/games/load"; extra.game = cur; }
       else if (mode === "cash") { path = "/games/cashback"; extra.game = cur; }
       else {
-        path = "/wallet/withdraw";
-        extra.method = dlg.querySelector("[data-gv-method]").value;
-        extra.handle = dlg.querySelector("[data-gv-handle]").value.trim();
-        if (extra.handle.length < 2) { note("Tell us where to send it.", "err"); return; }
+        path = mode === "out" ? "/games/cashout" : "/wallet/withdraw";
+        if (mode === "out") extra.game = cur;
+        extra.method = methodIn.value;
+        extra.handle = handleIn.value.trim();
+        if (extra.handle.length < 2) { note(extra.method === "PayPal" ? "Tell us your PayPal email or phone." : "Tell us your $ChimeSign.", "err"); return; }
+        try { localStorage.setItem("wallet_payout", JSON.stringify({ method: extra.method, handle: extra.handle })); } catch (x) {}
       }
       busy = true; go.disabled = true; note("Working on it…");
       post(path, extra).then(function (j) {
