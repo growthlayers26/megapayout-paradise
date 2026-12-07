@@ -2595,7 +2595,7 @@
     }
     function gname(key) { return NAMES[key || cur] || "the game"; }
     function label(h) {
-      if (h.kind === "game-load") return "Loaded to " + gname(h.game || "gamevault");
+      if (h.kind === "game-load") return "Loaded to " + (NAMES[h.game] || h.game_name || gname(h.game || "gamevault"));
       if (h.kind === "game-cash") return "Cashed back from " + gname(h.game || "gamevault");
       return LABELS[h.kind] || h.kind;
     }
