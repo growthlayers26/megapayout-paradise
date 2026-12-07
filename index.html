@@ -954,6 +954,9 @@
     .games .game:last-child .game-logo { flex: 0 0 44%; aspect-ratio: auto; }
     .games .game:last-child .game-body { justify-content: center; }
   }
+  .nav-bal.is-out .nav-bal-label { display: none; }
+  .nav-bal.is-out strong { font: 700 13px Inter, sans-serif; letter-spacing: .03em; text-transform: uppercase; }
+  @media (min-width: 761px) { .nav-bal.is-out { display: none; } }  /* desktop already has its own Sign in button */
 </style>
 </head>
 <body id="top">
@@ -2550,6 +2553,7 @@
     var payBox = dlg.querySelector("[data-gv-pay]");
     var navBal = document.querySelector("[data-nav-bal]"), navShown = null;
     if (navBal) navBal.addEventListener("click", function () {
+      if (!getIdentity()) { openChatAfterSignin = false; openSignin(); return; }   // signed out: the pill is the sign-in button
       var w = document.getElementById("games"); if (w) w.scrollIntoView({ behavior: "smooth" });
     });
     var LABELS = { deposit: "Added to wallet", bonus: "Bonus", promo: "Free credit", adjust: "Correction",
@@ -2596,7 +2600,13 @@
         box.querySelector("[data-wallet-hist]").hidden = true;
       }
       if (navBal) {
-        navBal.hidden = !mine;
+        // Shown to everyone while the wallet is on: "Sign in" when signed out, "…" while loading, then the balance.
+        navBal.hidden = !enabled;
+        navBal.classList.toggle("is-out", !signedIn);
+        if (!mine) {
+          navBal.querySelector("[data-nav-bal-amt]").textContent = signedIn ? "…" : "Sign in";
+          navBal.setAttribute("aria-label", signedIn ? "Loading your wallet balance" : "Sign in to see your wallet balance");
+        }
         if (mine) {
           navBal.querySelector("[data-nav-bal-amt]").textContent = money(st.balance);
           navBal.setAttribute("aria-label", "Your wallet balance: " + money(st.balance));
