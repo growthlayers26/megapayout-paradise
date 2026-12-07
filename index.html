@@ -174,6 +174,9 @@
   [data-gv-view="send"] .btn-primary { margin-top: 14px; }
   .btn-paypal { background: #ffc439; color: #111; border: 0; font-weight: 700; }
   .btn-paypal:hover { background: #f2b52a; }
+  .send-name { display: flex; gap: 8px; margin: -4px 0 10px; }
+  .send-name input { flex: 1; min-width: 0; height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font: 500 15px Inter, sans-serif; }
+  .send-warn .link-btn { font-size: 13px; }
   .send-warn { margin: 4px 0 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid #f5b94a; background: rgba(245,185,74,.12); color: #ffd98a; font-size: 14px; font-weight: 600; line-height: 1.4; }
   [data-gv-view="send"] [data-gv-send-amt] { font-size: 20px; font-weight: 800; }
   .pay-fine { font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
@@ -1063,6 +1066,8 @@
     <p class="topup-lead" data-gv-lead></p>
     <div class="amt-chips" data-gv-chips></div>
     <label class="amt"><span>$</span><input type="number" inputmode="numeric" min="1" step="1" aria-label="Amount in dollars" data-gv-amount></label>
+    <label class="field" data-gv-payname-row hidden><span data-gv-payname-label>Your first and last name on Chime</span>
+      <input type="text" maxlength="60" autocomplete="name" placeholder="e.g. Tonya Reyes" data-gv-payname></label>
     <div data-gv-payout hidden>
       <label class="field"><span>Send it with</span>
         <select data-gv-method><option>Chime</option><option>PayPal</option></select></label>
@@ -1079,10 +1084,14 @@
     </div>
   </form>
   <div data-gv-view="send" hidden>
-    <p class="topup-lead">Send <strong>exactly</strong> this amount, cents included. That's how we know it's you, so you don't need to add a note.</p>
-    <div class="cred"><span>Amount</span><code data-gv-send-amt></code><button type="button" class="link-btn" data-gv-copy="amt">Copy</button></div>
-    <p class="send-warn" data-gv-send-warn></p>
+    <p class="topup-lead" data-gv-send-lead></p>
     <div class="cred"><span data-gv-send-via>To</span><code data-gv-send-to></code><button type="button" class="link-btn" data-gv-copy="to">Copy</button></div>
+    <div class="cred"><span>Amount</span><code data-gv-send-amt></code><button type="button" class="link-btn" data-gv-copy="amt">Copy</button></div>
+    <p class="send-warn"><span data-gv-send-from></span> <button type="button" class="link-btn" data-gv-name-change>Not right? Change</button></p>
+    <div class="send-name" data-gv-name-edit hidden>
+      <input type="text" maxlength="60" autocomplete="name" aria-label="Your first and last name" data-gv-name-input>
+      <button type="button" class="btn btn-ghost btn-sm" data-gv-name-save>Save</button>
+    </div>
     <p class="pay-fine" data-gv-send-fine></p>
     <button class="btn btn-primary" type="button" data-gv-send-done>Done, I sent it</button>
   </div>
@@ -2695,6 +2704,7 @@
       var lim = (st && st.limits) || {}, chips = dlg.querySelector("[data-gv-chips]"), g = gv();
       var wal = st ? st.balance : 0, picks;
       dlg.querySelector("[data-gv-payout]").hidden = kind !== "withdraw" && kind !== "out";
+      dlg.querySelector("[data-gv-payname-row]").hidden = true;
       var dayMax = lim.cashout_day_max || 500, dayLeft = lim.cashout_day_left == null ? dayMax : lim.cashout_day_left;
       var timing = "We send it by Chime or PayPal within 24 hours, usually much sooner, and tell you in chat. Up to " + money(dayMax) + " every 24 hours" +
         (dayLeft < dayMax ? " (" + money(dayLeft) + " left right now)" : "") + ".";
@@ -2767,18 +2777,37 @@
     window.walletAct = act;
 
     // Chime / PayPal app: the player sends an exact amount; the payment email confirms it by itself.
+    var sendProv = "chime";
+    function setSendName(name) {
+      var app = sendProv === "chime" ? "Chime" : "PayPal";
+      dlg.querySelector("[data-gv-send-from]").innerHTML = "";
+      dlg.querySelector("[data-gv-send-from]").append(document.createTextNode("We'll find it by your name on " + app + ": "), Object.assign(document.createElement("b"), { textContent: name }));
+      dlg.querySelector("[data-gv-name-input]").value = name;
+      dlg.querySelector("[data-gv-name-edit]").hidden = true;
+    }
+    dlg.querySelector("[data-gv-name-change]").addEventListener("click", function () {
+      dlg.querySelector("[data-gv-name-edit]").hidden = false;
+      dlg.querySelector("[data-gv-name-input]").focus();
+    });
+    dlg.querySelector("[data-gv-name-save]").addEventListener("click", function () {
+      var v = dlg.querySelector("[data-gv-name-input]").value.trim();
+      post("/wallet/payname", { provider: sendProv, name: v }).then(function (r) { setSendName(r.name); note("Saved.", "ok"); })
+        .catch(function (err) { note((err && err.error) || "That didn't save. Please try again.", "err"); });
+    });
     function showSend(j) {
       var chime = j.provider === "chime";
-      dlg.querySelector("[data-gv-send-amt]").textContent = "$" + j.amount;
-      dlg.querySelector("[data-gv-send-warn]").textContent = "⚠️ Send $" + j.amount + ", not $" + Math.floor(+j.amount) +
-        ". A rounded amount can't be matched to you, so it won't go into your wallet by itself.";
+      var app = chime ? "Chime" : "PayPal", shown = (+j.amount).toFixed(2).replace(/\.00$/, "");
+      sendProv = j.provider;
+      dlg.querySelector("[data-gv-send-amt]").textContent = "$" + shown;
+      dlg.querySelector("[data-gv-send-lead]").textContent = "Send from your own " + app + " account. Any amount you send goes into your wallet by itself, usually within a couple of minutes.";
+      setSendName(j.name || "");
       dlg.querySelector("[data-gv-send-via]").textContent = chime ? "Chime $ChimeSign" : "PayPal";
       dlg.querySelector("[data-gv-send-to]").textContent = j.pay_to;
       var hrs = Math.max(1, Math.round((j.expires - Date.now() / 1000) / 3600));
-      dlg.querySelector("[data-gv-send-fine]").textContent = "As soon as " + (chime ? "Chime" : "PayPal") +
-        " confirms it, $" + j.amount + " goes into your wallet by itself, usually within a couple of minutes. This amount is saved for you for the next " +
-        hrs + " hour" + (hrs === 1 ? "" : "s") + ". Then pick any game and load what you like.";
-      show("send", chime ? "Send with Chime" : "Send with PayPal", "Send $" + j.amount);
+      dlg.querySelector("[data-gv-send-fine]").textContent = "We match the payment to your name on " + app + ", so you don't need to add a note. " +
+        "Sent more or less than $" + shown + "? That's fine: what arrives in the next " + hrs + " hour" + (hrs === 1 ? "" : "s") +
+        " goes in. Paying from someone else's " + app + "? Message us instead.";
+      show("send", chime ? "Send with Chime" : "Send with PayPal", "Send $" + shown);
       try { sessionStorage.setItem("mpp_deposit_from", String(st ? st.balance : 0)); } catch (x) {}
     }
     dlg.querySelector("[data-gv-send-done]").addEventListener("click", function () {
@@ -2814,9 +2843,12 @@
         var lim = (st && st.deposit) || {};
         var pv = (e.submitter && e.submitter.getAttribute("data-gv-provider")) || provider || (payOn.card ? "stripe" : "paypal");
         if (pv === "paypal" && (+amt < (lim.min || 10) || +amt > (lim.max || 500))) { note("Add from " + money(lim.min || 10) + " to " + money(lim.max || 500) + ".", "err"); return; }
+        var payRow = dlg.querySelector("[data-gv-payname-row]"), payIn = dlg.querySelector("[data-gv-payname]");
+        var sends = pv === "chime" || pv === "paypal-send", payname = sends && !payRow.hidden ? payIn.value.trim() : "";
+        if (payname && payname.split(/\s+/).length < 2) { note("Type your first and last name, the way it shows on your " + (pv === "chime" ? "Chime" : "PayPal") + ".", "err"); payIn.focus(); return; }
         busy = true; payBox.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
         note(pv === "paypal" ? "Opening PayPal…" : "Opening secure checkout…");
-        post("/wallet/deposit", { amount: +amt, provider: pv }).then(function (j) {
+        post("/wallet/deposit", { amount: +amt, provider: pv, payname: payname || undefined }).then(function (j) {
           if (j.manual) {
             busy = false; payBox.querySelectorAll("button").forEach(function (b) { b.disabled = false; });
             showSend(j); return;
@@ -2825,6 +2857,11 @@
           window.location.href = j.url;
         }).catch(function (err) {
           note((err && err.error) || "Checkout didn't open. Please try again.", "err");
+          if (err && err.need_name) {
+            payRow.hidden = false;
+            dlg.querySelector("[data-gv-payname-label]").textContent = "Your first and last name on " + (pv === "chime" ? "Chime" : "PayPal");
+            payIn.focus();
+          }
           busy = false; payBox.querySelectorAll("button").forEach(function (b) { b.disabled = false; });
         });
         return;
