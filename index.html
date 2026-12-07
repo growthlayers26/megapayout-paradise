@@ -2612,6 +2612,7 @@
           navBal.setAttribute("aria-label", "Your wallet balance: " + money(st.balance));
           if (navShown !== null && st.balance > navShown) {   // money just landed: a short glow
             navBal.classList.add("is-up"); setTimeout(function () { navBal.classList.remove("is-up"); }, 2400);
+            renderSpin(); renderStreak();   // a deposit can move the spin progress and the streak
           }
           navShown = st.balance;
         } else navShown = null;
