@@ -174,6 +174,8 @@
   [data-gv-view="send"] .btn-primary { margin-top: 14px; }
   .btn-paypal { background: #ffc439; color: #111; border: 0; font-weight: 700; }
   .btn-paypal:hover { background: #f2b52a; }
+  .send-warn { margin: 4px 0 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid #f5b94a; background: rgba(245,185,74,.12); color: #ffd98a; font-size: 14px; font-weight: 600; line-height: 1.4; }
+  [data-gv-view="send"] [data-gv-send-amt] { font-size: 20px; font-weight: 800; }
   .pay-fine { font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
   .amt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .amt-chips button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font: 600 14px Inter, sans-serif; cursor: pointer; }
@@ -1079,6 +1081,7 @@
   <div data-gv-view="send" hidden>
     <p class="topup-lead">Send <strong>exactly</strong> this amount, cents included. That's how we know it's you, so you don't need to add a note.</p>
     <div class="cred"><span>Amount</span><code data-gv-send-amt></code><button type="button" class="link-btn" data-gv-copy="amt">Copy</button></div>
+    <p class="send-warn" data-gv-send-warn></p>
     <div class="cred"><span data-gv-send-via>To</span><code data-gv-send-to></code><button type="button" class="link-btn" data-gv-copy="to">Copy</button></div>
     <p class="pay-fine" data-gv-send-fine></p>
     <button class="btn btn-primary" type="button" data-gv-send-done>Done, I sent it</button>
@@ -2767,6 +2770,8 @@
     function showSend(j) {
       var chime = j.provider === "chime";
       dlg.querySelector("[data-gv-send-amt]").textContent = "$" + j.amount;
+      dlg.querySelector("[data-gv-send-warn]").textContent = "⚠️ Send $" + j.amount + ", not $" + Math.floor(+j.amount) +
+        ". A rounded amount can't be matched to you, so it won't go into your wallet by itself.";
       dlg.querySelector("[data-gv-send-via]").textContent = chime ? "Chime $ChimeSign" : "PayPal";
       dlg.querySelector("[data-gv-send-to]").textContent = j.pay_to;
       var hrs = Math.max(1, Math.round((j.expires - Date.now() / 1000) / 3600));
