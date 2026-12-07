@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <script src="assets/vendor/spin-wheel-iife.js" defer></script>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0a1013">
+<meta name="theme-color" content="#0e1422">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -214,10 +214,6 @@
   details[open] summary::after { transform: rotate(45deg); }
   details p { margin: 0; padding: 0 20px 18px; color: var(--muted); }
 
-  /* Closing CTA */
-  .closing { text-align: center; }
-  .closing h2 { font-size: clamp(30px, 5vw, 44px); margin-bottom: 12px; }
-  .closing .lead { margin: 0 auto 28px; }
 
   /* Footer */
   footer { border-top: 1px solid var(--line); padding: 56px 0 40px; background: #070b0d; font-size: 14px; }
@@ -321,22 +317,7 @@
   .account-row small { color: var(--muted); word-break: break-all; }
   .signin-actions { display: grid; gap: 10px; }
 
-  /* Promo ticker */
-  .ticker { overflow: hidden; border-bottom: 1px solid var(--line); background: linear-gradient(90deg, rgba(227,176,75,.10), rgba(227,176,75,.04)); }
-  .ticker-track { display: flex; width: max-content; animation: ticker 38s linear infinite; }
-  .ticker:hover .ticker-track { animation-play-state: paused; }
-  .ticker ul { display: flex; gap: 40px; margin: 0; padding: 9px 20px; list-style: none; font-size: 13px; font-weight: 600; white-space: nowrap; }
-  .ticker li span { color: var(--gold); }
-  @keyframes ticker { to { transform: translateX(-50%); } }
 
-  /* Hero offer pill */
-  .hero-offer {
-    display: inline-flex; align-items: center; gap: 10px; margin: 0 0 22px; padding: 7px 14px 7px 8px;
-    border: 1px solid rgba(227,176,75,.45); border-radius: 999px; background: rgba(227,176,75,.08);
-    color: var(--text); font-size: 14px; text-decoration: none;
-  }
-  .hero-offer b { background: var(--gold); color: var(--gold-ink); border-radius: 999px; padding: 3px 10px; font-size: 12px; letter-spacing: .04em; }
-  .hero-offer:hover { border-color: var(--gold); }
 
   /* Promotions */
   .promos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
@@ -467,8 +448,6 @@
   .share-ico { display: inline-block; vertical-align: -3px; width: 16px; height: 16px; }
   @media (prefers-reduced-motion: reduce) { .install { transition: none; } }
 
-  /* Mobile sticky CTA */
-  .mobile-cta { display: none; }
 
   @media (max-width: 960px) {
     .games { grid-template-columns: repeat(2, 1fr); }
@@ -509,18 +488,9 @@
     .rev-form { padding: 20px; }
     .claim-toast { bottom: 92px; }
     body { padding-bottom: 76px; }
-    .mobile-cta {
-      display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-      background: rgba(10, 16, 19, 0.92); backdrop-filter: blur(10px); border-top: 1px solid var(--line);
-    }
-    .mobile-cta .btn { width: 100%; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .ticker-track { animation: none; width: auto; }
-    .ticker ul + ul { display: none; }
-    .ticker ul { flex-wrap: wrap; white-space: normal; gap: 6px 24px; }
   }
   /* promotions upgrade */
   .streak li.done { border-color: var(--gold); background: rgba(244,193,60,.18); }
@@ -646,21 +616,376 @@
   @media (prefers-reduced-motion: reduce) { .hero-spin::before, .spin-bulbs i, .hero-spin.is-ready [data-spin-go] { animation: none; } }
 
   .fix-chat { background: none; border: 0; padding: 0; margin: 14px auto 0; display: block; color: var(--muted); font: 500 13px Inter, sans-serif; text-decoration: underline; cursor: pointer; }
+
+  /* ===== Lobby layout: sidebar menu, offer banners, quick tiles, card rows ===== */
+  :root {
+    --bg: #0e1422; --surface: #161f31; --surface-2: #1e2940; --side: #131b2b;
+    --line: rgba(255, 255, 255, 0.06); --line-strong: rgba(255, 255, 255, 0.12);
+    --text: #eef1f7; --muted: #8f9bb4; --dim: #5f6b85;
+    --radius: 18px; --side-w: 244px; --max: 1240px;
+  }
+  html { scroll-padding-top: 84px; }
+  body { background: var(--bg); }
+  .wrap { max-width: var(--max); padding: 0 28px; }
+  .ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Buttons: squarer, bolder, like an app */
+  .btn { border-radius: 12px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; font-size: 14px; }
+  .btn-sm { font-size: 13px; }
+  .btn .ico { width: 18px; height: 18px; }
+  .btn-ghost { background: var(--surface-2); border-color: transparent; }
+  .btn-ghost:hover { background: #26334d; border-color: transparent; }
+  .btn-light { background: #fff; color: #121828; }
+  .btn-light:hover { background: #f1f1f1; }
+  .link-btn, .fix-chat, .install-later { text-transform: none; }
+
+  /* Sidebar (desktop) */
+  .side {
+    position: fixed; top: 12px; bottom: 12px; left: 12px; z-index: 15; width: var(--side-w);
+    display: flex; flex-direction: column; gap: 14px; padding: 18px 12px 14px;
+    background: var(--side); border-radius: 22px; overflow-y: auto; scrollbar-width: none;
+  }
+  .side::-webkit-scrollbar { display: none; }
+  .side .brand { padding: 2px 10px 6px; font-size: 15px; line-height: 1.15; }
+  .side .brand img { width: 42px; height: 42px; }
+  .side-nav { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+  .side-label { margin: 12px 12px 6px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  .side-nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; color: #c6cee0; font-weight: 600; text-decoration: none; transition: background .15s, color .15s; }
+  .side-nav a .ico { color: #8390ab; }
+  .side-nav a:hover { background: rgba(255,255,255,.04); color: #fff; }
+  .side-nav a.is-active { background: rgba(227,176,75,.12); color: var(--gold); }
+  .side-nav a.is-active .ico { color: var(--gold); }
+  .side-help { margin-top: auto; display: grid; gap: 4px; padding: 16px; border-radius: 16px;
+    background: radial-gradient(120% 120% at 100% 0%, rgba(227,176,75,.16), transparent 60%), var(--surface-2); }
+  .side-help strong { font: 600 15px Poppins, sans-serif; }
+  .side-help small { color: var(--muted); font-size: 13px; line-height: 1.4; margin-bottom: 10px; }
+  .side-18 { margin: 0; text-align: center; color: var(--dim); font-size: 12px; }
+  .shell { margin-left: calc(var(--side-w) + 24px); min-width: 0; }
+
+  /* Top bar */
+  header.top { position: sticky; top: 0; z-index: 10; background: rgba(14,20,34,.86); backdrop-filter: blur(12px); border: 0; }
+  header.top .nav { height: 72px; }
+  .brand-m { display: none; }
+  .nav-actions { margin-left: auto; }
+
+  /* Sections */
+  main section { padding: 26px 0; border-top: 0; }
+  .sec-row { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 18px; }
+  .sec-title { display: flex; align-items: center; gap: 10px; font: 700 20px/1.2 Poppins, sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  .sec-title .ico { width: 22px; height: 22px; color: var(--gold); }
+  .sec-sub { margin: 0 0 0 32px; color: var(--muted); font-size: 14px; max-width: 52em; }
+
+  /* Offer banners */
+  .lobby { padding-top: 6px; }
+  .banners { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .banner { position: relative; overflow: hidden; display: flex; align-items: center; min-height: 196px; padding: 26px 28px; border-radius: 22px; isolation: isolate; }
+  .b-match { background: radial-gradient(70% 120% at 100% 50%, rgba(255,214,120,.28), transparent 60%), linear-gradient(115deg, #5b3fd9, #3c2ba8 55%, #2a1e78); }
+  .b-spin { background: radial-gradient(70% 120% at 100% 50%, rgba(255,214,120,.22), transparent 60%), linear-gradient(115deg, #0f8193, #12619f 55%, #1d3f88); }
+  .banner-copy { position: relative; z-index: 1; max-width: 60%; }
+  .banner-tag { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; padding: 6px 11px 6px 8px; border-radius: 999px; background: rgba(0,0,0,.25); font: 700 11px/1 Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+  .banner-tag .ico { width: 14px; height: 14px; }
+  .banner h2 { font: 800 clamp(22px, 2.2vw, 30px)/1.05 Poppins, sans-serif; text-transform: uppercase; letter-spacing: -.005em; margin: 0 0 8px; }
+  .banner p { margin: 0 0 16px; font-size: 13px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: rgba(255,255,255,.82); }
+  .banner-art { position: absolute; z-index: 0; top: 50%; right: 26px; transform: translateY(-50%); }
+  .art-match { width: 150px; height: 150px; border-radius: 50%; display: grid; place-content: center; text-align: center; color: #3b2606;
+    background: radial-gradient(circle at 35% 28%, #fff4cf, #f2c766 42%, #b9822a 78%);
+    box-shadow: 0 0 0 6px rgba(255,255,255,.12), 0 22px 44px rgba(0,0,0,.4), inset 0 -8px 0 rgba(0,0,0,.14); transform: translateY(-50%) rotate(-8deg); }
+  .art-match b { font: 800 40px/1 Poppins, sans-serif; letter-spacing: -.02em; }
+  .art-match small { font: 800 12px/1.2 Inter, sans-serif; letter-spacing: .2em; text-transform: uppercase; }
+  .art-wheel { width: 156px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+    box-shadow: 0 0 0 7px #a8761a, 0 0 0 10px #fff1c4, 0 22px 44px rgba(0,0,0,.45); }
+  .art-wheel::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(#f2c766 0 45deg, #172036 0 90deg, #f2c766 0 135deg, #172036 0 180deg, #f2c766 0 225deg, #172036 0 270deg, #f2c766 0 315deg, #172036 0 360deg); }
+  .art-wheel::before { content: ""; position: absolute; z-index: 2; top: -22px; left: 50%; transform: translateX(-50%); border: 12px solid transparent; border-top: 22px solid #fff1c4; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+  .art-wheel img { position: relative; z-index: 1; width: 36%; border-radius: 50%; border: 3px solid #f2c766; background: #060914; }
+  .b-spin .art-wheel::after { animation: bannerSpin 14s linear infinite; }
+  @keyframes bannerSpin { to { rotate: 360deg; } }
+
+  /* Quick tiles (the phone/tablet section row becomes app-style tiles) */
+  .chips.tiles { display: flex; gap: 10px; margin: 16px 0 0; padding: 0 0 2px; max-width: none; overflow-x: auto; scrollbar-width: none; }
+  .chips.tiles::-webkit-scrollbar { display: none; }
+  .chips.tiles a { flex: 1 0 104px; display: grid; justify-items: center; gap: 8px; padding: 16px 10px 14px; border: 0; border-radius: 16px;
+    background: var(--surface); color: var(--muted); font: 700 11.5px/1.2 Inter, sans-serif; letter-spacing: .07em; text-transform: uppercase; text-decoration: none; text-align: center; white-space: nowrap; transition: background .15s, color .15s; }
+  .chips.tiles a .ico { width: 24px; height: 24px; color: #c6cee0; }
+  .chips.tiles a:hover { background: var(--surface-2); color: var(--text); }
+  .chips.tiles a.is-active { background: rgba(227,176,75,.12); color: var(--gold); }
+  .chips.tiles a.is-active .ico { color: var(--gold); }
+
+  /* Wallet */
+  .wallet { border: 0; border-radius: var(--radius); padding: 20px 22px; margin-bottom: 16px;
+    background: radial-gradient(90% 140% at 0% 0%, rgba(227,176,75,.2), transparent 60%), var(--surface); }
+
+  /* Game cards */
+  .games { grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 14px; }
+  .game { padding: 0; overflow: hidden; border: 0; border-radius: var(--radius); background: var(--surface); transition: transform .2s ease, box-shadow .2s ease; }
+  .game:hover { transform: translateY(-3px); box-shadow: 0 18px 36px -18px rgba(0,0,0,.8); }
+  .game-logo { height: auto; aspect-ratio: 5 / 4; margin: 0; padding: 22px; border-radius: 0;
+    background: radial-gradient(110% 90% at 50% 0%, var(--g1, #2a3550), var(--g2, #141b2c)); }
+  .game-logo img { max-height: 96px; filter: drop-shadow(0 10px 18px rgba(0,0,0,.45)); }
+  .game-body { flex: 1; display: flex; flex-direction: column; padding: 14px 14px 16px; }
+  .game h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 4px; }
+  .game p { font-size: 13px; line-height: 1.45; margin: 0 0 14px; }
+  .game .btn { align-self: stretch; }
+  .game-btns .btn { flex: 1 1 auto; }
+  .fine { font-size: 13px; margin: 0; }
+
+  /* Lucky spin: wheel beside its panel */
+  .spin-sec .hero-spin { max-width: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 56px; align-items: center; text-align: left;
+    padding: 34px 40px; border-radius: 22px; background: radial-gradient(60% 120% at 0% 50%, rgba(227,176,75,.16), transparent 60%), var(--surface); scroll-margin-top: 90px; }
+  .spin-sec .hero-spin::before { display: none; }
+  .spin-sec .spin-title { grid-column: 2; grid-row: 1; align-self: end; margin: 0 0 6px; font-size: clamp(22px, 2.4vw, 30px); text-transform: uppercase; }
+  .spin-sec .spin-stage.hero-stage { --s: min(320px, 70vw); grid-column: 1; grid-row: 1 / span 2; margin: 36px 26px 26px; }
+  .spin-sec .spin-panel { grid-column: 2; grid-row: 2; align-self: start; max-width: 520px; }
+  .spin-sec .spin-cta { justify-content: flex-start; }
+  .spin-sec .spin-count div, .spin-steps li { background: var(--surface-2); border-color: transparent; }
+
+  /* Promotions */
+  .promos { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .promo, .promo.wide { grid-column: auto; display: flex; flex-direction: column; padding: 22px; border: 0; border-radius: var(--radius); box-shadow: none;
+    background: radial-gradient(90% 120% at 100% 0%, var(--tint, rgba(227,176,75,.14)), transparent 55%), var(--surface); }
+  .promo::before { display: none; }
+  .promo:hover { transform: none; box-shadow: none; border-color: transparent; }
+  .p-gold { --tint: rgba(227,176,75,.2); }
+  .p-violet { --tint: rgba(110,84,240,.24); }
+  .p-teal { --tint: rgba(23,160,170,.22); }
+  .p-fire { --tint: rgba(232,110,50,.2); }
+  .promo-tag { border: 0; background: rgba(255,255,255,.07); margin-bottom: 12px; }
+  .promo h3, .promo.wide h3 { font-size: 20px; text-transform: uppercase; letter-spacing: .01em; margin-bottom: 8px; }
+  .promo p { font-size: 14px; margin: 0 0 14px; }
+  .promo .promo-fine { font-size: 12.5px; margin: 0 0 12px; }
+  .promo-math { margin: 2px 0 14px; }
+  .promo-math div { padding: 12px 8px; background: var(--surface-2); border: 0; }
+  .promo-math strong { font-size: 26px; }
+  .promo-math .win strong { color: var(--gold); }
+  .ref-inline { max-width: none; background: var(--surface-2); border-color: transparent; }
+  .promo .cta-row { margin-top: auto; margin-bottom: 0; }
+  .ref-box { background: rgba(23,160,170,.08); border-color: rgba(23,160,170,.3); }
+  .promo-foot { font-size: 12.5px; }
+
+  /* How it works */
+  .steps { margin-bottom: 16px; gap: 14px; }
+  .steps li { border: 0; border-radius: var(--radius); padding: 20px; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: start; }
+  .steps li::before { grid-row: span 2; margin: 0; border: 0; background: var(--gold); color: var(--gold-ink); font-weight: 700; }
+  .steps h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 4px; }
+  .steps p { font-size: 14px; }
+  .pay li { border: 0; background: var(--surface); font-size: 13px; padding: 9px 16px; }
+
+  /* Reviews, policies, FAQ */
+  .rev-summary { margin: 0; }
+  .rev-summary strong { font-size: 34px; }
+  .review, .rev-form, .policy, .rev-empty { border: 0; border-radius: var(--radius); }
+  .rev-empty { background: var(--surface); }
+  .policies { grid-template-columns: repeat(3, 1fr); }
+  .policy.feature { background: radial-gradient(90% 120% at 100% 0%, rgba(227,176,75,.14), transparent 55%), var(--surface); }
+  .policy h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .03em; }
+  .policy li { font-size: 14px; color: #c3cbdc; }
+  .policy-foot { font-size: 13px; }
+  .faq-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  .faq-list details { margin: 0; border: 0; border-radius: 14px; }
+  .faq-list summary { font-size: 15px; padding: 16px 18px; }
+  .faq-list details p { font-size: 14px; padding: 0 18px 16px; }
+
+  /* Footer */
+  footer { margin-top: 28px; padding: 40px 0 28px; border: 0; background: var(--side); border-radius: 22px 22px 0 0; }
+  footer .brand { margin-bottom: 10px; }
+  .foot-grid { margin-bottom: 26px; }
+
+  /* Phone bottom bar */
+  .tabbar { display: none; }
+
+  /* ---- responsive ---- */
+  @media (max-width: 1280px) { .games { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 1100px) {
+    .side { display: none; }
+    .shell { margin-left: 0; }
+    .brand-m { display: flex; }
+    .policies { grid-template-columns: 1fr 1fr; }
+    .policy.feature { grid-column: 1 / -1; }
+  }
+  @media (max-width: 960px) {
+    html { scroll-padding-top: 76px; }
+    .games { grid-template-columns: repeat(3, 1fr); }
+    .banners { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }
+    .banner-copy { max-width: 64%; }
+    .art-match, .art-wheel { width: 124px; height: 124px; }
+    .art-match b { font-size: 32px; }
+    .spin-sec .hero-spin { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 26px 20px; }
+    .spin-sec .spin-title, .spin-sec .spin-stage.hero-stage, .spin-sec .spin-panel { grid-column: 1; grid-row: auto; }
+    .spin-sec .spin-title { margin: 0 0 4px; }
+    .spin-sec .spin-stage.hero-stage { --s: min(290px, 72vw); margin: 36px auto 28px; }
+    .spin-sec .spin-cta { justify-content: center; }
+    .faq-list { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 16px; }
+    header.top .nav { height: 62px; }
+    main section { padding: 20px 0; }
+    .sec-title { font-size: 17px; }
+    .sec-sub { margin-left: 0; font-size: 13.5px; }
+    .banners { grid-auto-columns: 88%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+    .banners::-webkit-scrollbar { display: none; }
+    .banner { scroll-snap-align: center; min-height: 168px; padding: 20px; }
+    .banner h2 { font-size: 21px; }
+    .banner p { font-size: 11.5px; }
+    .art-match, .art-wheel { width: 96px; height: 96px; right: 14px; }
+    .art-match b { font-size: 25px; }
+    .art-match small { font-size: 10px; }
+    .art-wheel::before { top: -17px; border-width: 9px; border-top-width: 17px; }
+    .chips.tiles { margin: 14px -16px 0; padding: 0 16px 2px; }
+    .chips.tiles a { flex: 0 0 92px; padding: 14px 6px 12px; font-size: 10.5px; }
+    .games { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .game-logo { padding: 16px; }
+    .game-logo img { max-height: 70px; }
+    .game-body { padding: 12px; }
+    .game p { font-size: 12.5px; }
+    .promos { grid-template-columns: 1fr; }
+    .steps li { padding: 16px; }
+    .policies { grid-template-columns: 1fr; }
+    footer { border-radius: 0; }
+    body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+    .tabbar { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: rgba(19,27,43,.96); backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
+    .tabbar a, .tabbar button { display: grid; justify-items: center; gap: 3px; padding: 6px 2px; border: 0; border-radius: 12px; background: none; color: var(--muted);
+      font: 600 11px/1.1 Inter, sans-serif; text-decoration: none; cursor: pointer; }
+    .tabbar .ico { width: 22px; height: 22px; }
+    .tabbar .tab-main { color: var(--gold-ink); }
+    .tabbar .tab-main .ico { width: 40px; height: 40px; padding: 9px; margin-top: -16px; border-radius: 14px; background: var(--gold); box-shadow: 0 8px 20px -6px rgba(227,176,75,.7); stroke-width: 2.4; }
+    .tabbar .tab-main span { color: var(--gold); }
+  }
+  @media (max-width: 380px) { .chips.tiles a { flex-basis: 84px; } .game h3 { font-size: 13px; } }
+  @media (prefers-reduced-motion: reduce) { .b-spin .art-wheel::after { animation: none; } .game:hover { transform: none; } }
+
+  /* ===== Refer & earn: the headline offer ===== */
+  .b-refer { background: radial-gradient(70% 130% at 100% 50%, rgba(255,255,255,.35), transparent 60%), linear-gradient(115deg, #f4cf6e, #e3b04b 50%, #b9822a); color: #2a1a03; }
+  .b-refer .banner-tag { background: rgba(42,26,3,.14); }
+  .b-refer p { color: rgba(42,26,3,.78); }
+  .btn-dark { background: #141b2b; color: #fff; }
+  .btn-dark:hover { background: #222c42; }
+  .art-cash { width: 150px; height: 150px; border-radius: 50%; display: grid; place-content: center; text-align: center; color: #fff;
+    background: radial-gradient(circle at 35% 28%, #3c4a6b, #172036 70%); box-shadow: 0 0 0 6px rgba(255,255,255,.35), 0 22px 44px rgba(80,50,0,.45); transform: translateY(-50%) rotate(6deg); }
+  .art-cash b { font: 800 44px/1 Poppins, sans-serif; color: var(--gold); }
+  .art-cash small { font: 800 11px/1.3 Inter, sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+  .banners { grid-template-columns: 1.25fr 1fr; }
+
+  .side-nav a.side-hot { color: var(--gold); background: linear-gradient(90deg, rgba(227,176,75,.16), rgba(227,176,75,.04)); }
+  .side-nav a.side-hot .ico { color: var(--gold); }
+  .side-hot em { margin-left: auto; font: 800 11px/1 Inter, sans-serif; font-style: normal; padding: 4px 7px; border-radius: 999px; background: var(--gold); color: var(--gold-ink); }
+  .chips.tiles a.tile-hot { color: var(--gold-ink); background: linear-gradient(150deg, #f4cf6e, #d9a441); }
+  .chips.tiles a.tile-hot .ico { color: var(--gold-ink); }
+
+  .refer-sec { padding-top: 22px; }
+  .refer { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; padding: 34px; border-radius: 24px;
+    background: radial-gradient(70% 90% at 0% 0%, rgba(227,176,75,.24), transparent 60%), radial-gradient(60% 80% at 100% 100%, rgba(227,176,75,.1), transparent 60%), var(--surface);
+    box-shadow: inset 0 0 0 1px rgba(227,176,75,.35); }
+  .refer .banner-tag { background: rgba(227,176,75,.14); color: var(--gold); }
+  .refer h2 { font: 800 clamp(30px, 3.6vw, 46px)/1.02 Poppins, sans-serif; text-transform: uppercase; margin: 0 0 14px; }
+  .refer-lead { margin: 0 0 22px; color: #c9d1e3; font-size: 16px; max-width: 34em; }
+  .refer-lead strong { color: var(--text); }
+  .refer-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .refer-steps li { display: flex; gap: 14px; align-items: flex-start; }
+  .refer-steps b { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: var(--gold-ink); font: 700 14px Poppins, sans-serif; }
+  .refer-steps span { color: var(--muted); font-size: 14px; line-height: 1.45; }
+  .refer-steps strong { display: block; color: var(--text); font-size: 15px; }
+  .refer-card { align-self: center; display: grid; gap: 4px; padding: 22px; border-radius: 18px; background: rgba(10,14,24,.55); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .refer-card-h { margin: 0 0 10px; font: 700 12px/1 Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .refer-card .ref-box { margin: 0 0 12px; background: rgba(227,176,75,.07); border: 1px solid rgba(227,176,75,.35); }
+  .refer-card .ref-code code { font-size: 28px; }
+  .refer-card .share-row .btn { min-height: 44px; }
+  .refer-card [data-ref-out] { margin: 0; }
+  .refer-card [data-ref-out] .btn { width: 100%; min-height: 52px; font-size: 15px; }
+  .refer-card .code-form { margin-top: 8px; }
+  .refer-fine { margin: 10px 0 0; color: var(--muted); font-size: 12.5px; }
+  .refer-fine a { color: var(--gold); }
+  .tabbar .tab-hot { color: var(--gold); }
+  @media (max-width: 1100px) { .promos { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 960px) {
+    .banners { grid-template-columns: none; }
+    .refer { grid-template-columns: 1fr; padding: 24px; }
+  }
+  @media (max-width: 760px) {
+    .promos { grid-template-columns: 1fr; }
+    .art-cash { width: 96px; height: 96px; right: 14px; }
+    .art-cash b { font-size: 28px; }
+    .art-cash small { font-size: 9px; letter-spacing: .1em; }
+    .refer { padding: 20px 16px; gap: 20px; border-radius: 20px; }
+    .refer-lead { font-size: 15px; }
+  }
+
+  /* Refer & earn: compact */
+  .refer { grid-template-columns: 1fr minmax(320px, 420px); gap: 24px; align-items: center; padding: 20px 24px; border-radius: 20px; }
+  .refer .banner-tag { margin-bottom: 8px; }
+  .refer h2 { font-size: clamp(20px, 2vw, 26px); margin: 0 0 4px; }
+  .refer-lead { margin: 0 0 12px; font-size: 14px; }
+  .refer-steps { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .refer-steps li { align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #c9d1e3; }
+  .refer-steps b { width: 22px; height: 22px; font-size: 12px; }
+  .refer-card { padding: 14px; border-radius: 14px; }
+  .refer-card .ref-box { padding: 10px 12px; margin-bottom: 8px; }
+  .refer-card .ref-code { margin-bottom: 8px; }
+  .refer-card .ref-code code { font-size: 20px; }
+  .refer-card .share-row .btn { min-height: 36px; }
+  .refer-card [data-ref-out] .btn { min-height: 44px; font-size: 14px; }
+  .refer-card .code-form { margin-top: 6px; }
+  .refer-fine { margin-top: 6px; font-size: 12px; }
+  .refer-card .ref-status:empty { display: none; }
+  @media (max-width: 960px) { .refer { grid-template-columns: 1fr; padding: 18px; gap: 14px; } }
+
+  /* Top bar game search */
+  .search { display: flex; align-items: center; gap: 10px; width: min(360px, 34vw); height: 44px; padding: 0 14px; border-radius: 12px; background: var(--surface); color: var(--muted); cursor: text; }
+  .search:focus-within { box-shadow: 0 0 0 2px rgba(227,176,75,.6); color: var(--text); }
+  .search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text); font: 500 14px Inter, sans-serif; outline: none; }
+  .search input::placeholder { color: var(--muted); }
+  .game[hidden] { display: none !important; }
+  .game-none { margin: 0 0 14px; padding: 18px; border-radius: var(--radius); background: var(--surface); color: var(--muted); font-size: 14px; }
+  .game-none a { color: var(--gold); }
+  @media (max-width: 1100px) { .search { width: min(280px, 30vw); } }
+  @media (max-width: 760px) { .search { display: none; } }
+
+  /* Welcome-offer banner on the island artwork */
+  .b-match { background:
+      linear-gradient(90deg, rgba(38,26,110,.96) 0%, rgba(48,33,135,.88) 45%, rgba(48,33,135,.25) 75%, rgba(48,33,135,0) 100%),
+      url("assets/hero-900.webp") 100% 100% / auto 270% no-repeat, #3c2ba8; }
+  .b-match .art-match { display: none; }
+  .b-match h2 .gold-text { display: inline; }
+
+  /* Dragon Fury: one wide card on phones instead of a lone half card */
+  @media (max-width: 760px) {
+    .games .game:last-child { grid-column: 1 / -1; flex-direction: row; }
+    .games .game:last-child .game-logo { flex: 0 0 44%; aspect-ratio: auto; }
+    .games .game:last-child .game-body { justify-content: center; }
+  }
 </style>
 </head>
 <body id="top">
 
-<header>
+<aside class="side" aria-label="Menu">
+  <a class="brand" href="#lobby"><img src="assets/logo.png" alt=""><span>Mega Payout<br>Paradise</span></a>
+  <nav class="nav-links side-nav" aria-label="Main">
+    <p class="side-label">Play</p>
+    <a href="#lobby"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Lobby</a>
+    <a href="#refer" class="side-hot"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .7 3.5 2.8 3.5 5.5"/></svg>Refer &amp; earn<em>$20</em></a>
+    <a href="#games"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v3.5M5.25 12.25h3.5M15.5 11.5h.01M18 13.5h.01"/></svg>Games</a>
+    <a href="#promotions"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8S10.5 3 8 3a2.5 2.5 0 0 0 0 5M12 8s1.5-5 4-5a2.5 2.5 0 0 1 0 5"/></svg>Promotions</a>
+    <a href="#spin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7"/></svg>Lucky spin</a>
+    <p class="side-label">Help</p>
+    <a href="#how-it-works"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>How it works</a>
+    <a href="#reviews"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Reviews</a>
+    <a href="#policies"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Policies</a>
+    <a href="#faq"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/></svg>FAQ</a>
+  </nav>
+  <div class="side-help">
+    <strong>Need a hand?</strong>
+    <small>A real person answers, usually in minutes.</small>
+    <a class="btn btn-primary btn-sm" data-message href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Message us</a>
+  </div>
+  <p class="side-18">18+ · Play responsibly</p>
+</aside>
+
+<div class="shell">
+<header class="top">
   <div class="wrap nav">
-    <a class="brand" href="#top"><img src="assets/logo.png" alt="">Mega Payout Paradise</a>
-    <nav class="nav-links" aria-label="Main">
-      <a href="#promotions">Promotions</a>
-      <a href="#how-it-works">How it works</a>
-      <a href="#games">Games</a>
-      <a href="#reviews">Reviews</a>
-      <a href="#policies">Policies</a>
-      <a href="#faq">FAQ</a>
-    </nav>
+    <a class="brand brand-m" href="#lobby"><img src="assets/logo.png" alt=""><span>Mega Payout Paradise</span></a>
+    <label class="search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" data-game-search></label>
     <div class="nav-actions">
       <a class="btn btn-ghost btn-sm nav-msg" data-message href="#">Message us</a>
       <button class="btn btn-ghost btn-sm nav-msg" type="button" data-signin hidden>
@@ -673,34 +998,7 @@
       <button class="btn btn-primary btn-sm" type="button" data-topup>Top up</button>
     </div>
   </div>
-  <nav class="chips" aria-label="Sections">
-    <a href="#promotions">🎁 Promotions</a>
-    <a href="#games">Games</a>
-    <a href="#reviews">⭐ Reviews</a>
-    <a href="#how-it-works">How it works</a>
-    <a href="#policies">Policies</a>
-    <a href="#faq">FAQ</a>
-  </nav>
 </header>
-
-<div class="ticker" aria-label="Current promotions">
-  <div class="ticker-track">
-    <ul>
-      <li><span>🎁 50% bonus</span> on your first deposit, terms apply</li>
-      <li><span>🎮 1 free spin</span> for new players</li>
-      <li><span>🤝 Refer a friend</span>: get $20</li>
-      <li><span>🔥 7-day streak</span>: 5% back for 7 days in a row</li>
-      <li><span>⚡ Cashouts</span>: up to $500 paid within 24 hours</li>
-    </ul>
-    <ul aria-hidden="true">
-      <li><span>🎁 50% bonus</span> on your first deposit, terms apply</li>
-      <li><span>🎮 1 free spin</span> for new players</li>
-      <li><span>🤝 Refer a friend</span>: get $20</li>
-      <li><span>🔥 7-day streak</span>: 5% back for 7 days in a row</li>
-      <li><span>⚡ Cashouts</span>: up to $500 paid within 24 hours</li>
-    </ul>
-  </div>
-</div>
 
 <dialog id="topup" aria-labelledby="topup-title">
   <form method="dialog" class="topup-close-row">
@@ -821,18 +1119,237 @@
 </dialog>
 
 <main>
-  <!-- Hero -->
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <p class="eyebrow">Mega Payout Paradise · 18+</p>
-        <a class="hero-offer" href="#promotions"><b>NEW</b> Free welcome spin + 50% first-deposit match, terms apply →</a>
-        <h1>Where winning feels like <em>paradise.</em></h1>
-        <p class="lead">Daily games and a real team that answers. Message us, pick a game, load your balance and play.</p>
-        <div class="cta-row">
-          <a class="btn btn-primary" data-message href="#">Message us to get started</a>
-          <a class="btn btn-ghost" href="#how-it-works">How it works</a>
+  <!-- Lobby: offers + quick menu -->
+  <section class="lobby" id="lobby">
+    <div class="wrap">
+      <div class="banners">
+        <div class="banner b-refer">
+          <div class="banner-copy">
+            <span class="banner-tag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .7 3.5 2.8 3.5 5.5"/></svg> Refer &amp; earn</span>
+            <h2>Invite a friend, get $20</h2>
+            <p>For every friend whose first deposit is $20+. No limit.</p>
+            <a class="btn btn-dark btn-sm" href="#refer">Get my code</a>
+          </div>
+          <div class="banner-art art-cash" aria-hidden="true"><b>$20</b><small>per friend</small></div>
         </div>
+        <div class="banner b-match">
+          <div class="banner-copy">
+            <span class="banner-tag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8S10.5 3 8 3a2.5 2.5 0 0 0 0 5M12 8s1.5-5 4-5a2.5 2.5 0 0 1 0 5"/></svg>Welcome offer</span>
+            <h2><span class="gold-text">50% match</span><br>on your first deposit</h2>
+            <p>Deposit $20, play with $30. Terms apply.</p>
+            <button class="btn btn-light btn-sm" type="button" data-topup>Top up now</button>
+          </div>
+          <div class="banner-art art-match" aria-hidden="true"><b>+50%</b><small>match</small></div>
+        </div>
+      </div>
+      <nav class="chips tiles" aria-label="Sections">
+        <a href="#refer" class="tile-hot"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .7 3.5 2.8 3.5 5.5"/></svg>Refer $20</a>
+        <a href="#games"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v3.5M5.25 12.25h3.5M15.5 11.5h.01M18 13.5h.01"/></svg>Games</a>
+        <a href="#promotions"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8S10.5 3 8 3a2.5 2.5 0 0 0 0 5M12 8s1.5-5 4-5a2.5 2.5 0 0 1 0 5"/></svg>Promotions</a>
+        <a href="#spin"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7"/></svg>Lucky spin</a>
+        <a href="#how-it-works"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>How it works</a>
+        <a href="#reviews"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Reviews</a>
+        <a href="#policies"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Policies</a>
+        <a href="#faq"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/></svg>FAQ</a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- Refer & earn: the headline offer -->
+  <section id="refer" class="refer-sec">
+    <div class="wrap">
+      <div class="refer">
+        <div class="refer-main">
+          <span class="banner-tag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .7 3.5 2.8 3.5 5.5"/></svg> Refer &amp; earn</span>
+          <h2>Invite a friend, <span class="gold-text">get $20</span></h2>
+          <p class="refer-lead">For every friend whose first deposit is <strong>$20+</strong>. No limit.</p>
+          <ol class="refer-steps">
+            <li><b>1</b>Get your code</li>
+            <li><b>2</b>Share it</li>
+            <li><b>3</b>Get $20</li>
+          </ol>
+        </div>
+        <div class="refer-card">
+          <div class="ref-box" data-ref-in hidden>
+            <div class="ref-code"><span style="color:var(--muted);font-size:13px">Your code</span><code data-ref-code></code></div>
+            <div class="share-row">
+              <a class="btn btn-ghost btn-sm" data-share="whatsapp" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <a class="btn btn-ghost btn-sm" data-share="telegram" href="#" target="_blank" rel="noopener noreferrer">Telegram</a>
+              <a class="btn btn-ghost btn-sm" data-share="sms" href="#">Text</a>
+              <button class="btn btn-ghost btn-sm" type="button" data-share="copy">Copy link</button>
+            </div>
+          </div>
+          <div class="cta-row" data-ref-out><button class="btn btn-primary btn-sm" type="button" data-signin-ref>Sign in to get your code</button></div>
+          <form class="code-form" data-code-form>
+            <label class="sr-only" for="ref-input">Friend's referral code</label>
+            <input id="ref-input" name="code" placeholder="Got a friend's code?" autocomplete="off" maxlength="10">
+            <button class="btn btn-ghost btn-sm" type="submit">Apply</button>
+          </form>
+          <p class="ref-status" role="status" aria-live="polite"></p>
+          <p class="refer-fine">Referred players get $20 in place of the 50% first-deposit bonus. <a href="#policies">Terms</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Games -->
+  <section id="games">
+    <div class="wrap">
+      <div class="sec-row">
+        <h2 class="sec-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v3.5M5.25 12.25h3.5M15.5 11.5h.01M18 13.5h.01"/></svg>Games</h2>
+        <p class="sec-sub" data-games-lead>Download whichever game you want to play, then message us and we'll have your account loaded in minutes.</p>
+      </div>
+      <div class="wallet" data-wallet hidden>
+        <div>
+          <span class="wallet-label">Your wallet</span>
+          <strong class="wallet-bal" data-wallet-bal>$0.00</strong>
+          <small class="wallet-sub" data-wallet-sub>Add money, then load it into any game below.</small>
+        </div>
+        <div class="wallet-actions">
+          <button class="btn btn-primary btn-sm" type="button" data-topup>Add money</button>
+          <button class="btn btn-ghost btn-sm" type="button" data-wallet-withdraw>Withdraw</button>
+        </div>
+        <details class="wallet-hist" data-wallet-hist hidden><summary>Recent activity</summary><ul data-wallet-list></ul></details>
+      </div>
+      <div class="games">
+        <article class="game" data-api-game="gamevault" style="--g1:#3a2f86;--g2:#191440">
+          <div class="game-logo"><img src="assets/games/gamevault-logo.png" alt="Game Vault" loading="lazy"></div>
+          <div class="game-body">
+            <h3>Game Vault</h3>
+            <p>Fish games and slots, the original vault floor.</p>
+            <a class="btn btn-ghost btn-sm" data-game-dl href="https://download.gamevault999.com" target="_blank" rel="noopener noreferrer">Download</a>
+            <div class="game-live" data-game-live hidden>
+              <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
+              <div class="game-btns">
+                <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="game" data-api-game="juwa" style="--g1:#8a2a4b;--g2:#2e0f1c">
+          <div class="game-logo"><img src="assets/games/juwa-logo.png" alt="Juwa" loading="lazy"></div>
+          <div class="game-body">
+            <h3>Juwa</h3>
+            <p>A deep library and smooth play.</p>
+            <a class="btn btn-ghost btn-sm" data-game-dl href="https://dl.juwa777.com/" target="_blank" rel="noopener noreferrer">Download</a>
+            <div class="game-live" data-game-live hidden>
+              <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
+              <div class="game-btns">
+                <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="game" data-api-game="milkyway" style="--g1:#1f5fa8;--g2:#0d2346">
+          <div class="game-logo"><img src="assets/games/milkyway-logo.png" alt="Milkyway" loading="lazy"></div>
+          <div class="game-body">
+            <h3>Milkyway</h3>
+            <p>Big, bright and easy to pick up.</p>
+            <a class="btn btn-ghost btn-sm" data-game-dl href="https://milkywayapp.xyz/" target="_blank" rel="noopener noreferrer">Download</a>
+            <div class="game-live" data-game-live hidden>
+              <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
+              <div class="game-btns">
+                <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="game" data-api-game="firekirin" style="--g1:#a8461f;--g2:#3b1306">
+          <div class="game-logo"><img src="assets/games/firekirin-logo.png" alt="Fire Kirin" loading="lazy"></div>
+          <div class="game-body">
+            <h3>Fire Kirin</h3>
+            <p>Fast-paced fish games.</p>
+            <a class="btn btn-ghost btn-sm" data-game-dl href="https://start.firekirin.xyz:8580/" target="_blank" rel="noopener noreferrer">Download</a>
+            <div class="game-live" data-game-live hidden>
+              <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
+              <div class="game-btns">
+                <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="game" style="--g1:#1f7a5a;--g2:#0a2b20">
+          <div class="game-logo"><img src="assets/games/dragonfury-logo.png" alt="Dragon Fury" loading="lazy"></div>
+          <div class="game-body">
+            <h3>Dragon Fury</h3>
+            <p>Our newest floor. Download, then ask us to load you up.</p>
+            <a class="btn btn-ghost btn-sm" href="https://www.dragonfury.club/" target="_blank" rel="noopener noreferrer">Download</a>
+          </div>
+        </article>
+      </div>
+      <p class="game-none" data-game-none hidden>No game called “<span data-game-q></span>” yet. <a data-message href="#">Message us</a> and we'll tell you what we have.</p>
+      <p class="fine">Accounts are set up by our team. Message us after you download and we'll get you playing.</p>
+    </div>
+  </section>
+
+  <!-- Promotions -->
+  <section id="promotions">
+    <div class="wrap">
+      <div class="sec-row">
+        <h2 class="sec-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8S10.5 3 8 3a2.5 2.5 0 0 0 0 5M12 8s1.5-5 4-5a2.5 2.5 0 0 1 0 5"/></svg>Promotions</h2>
+        <p class="sec-sub">Tap <strong>Claim</strong> and a real person on our team adds it for you.</p>
+      </div>
+      <div class="promos">
+        <article class="promo p-gold">
+          <span class="promo-tag">New players</span>
+          <h3>50% first-deposit bonus</h3>
+          <div class="promo-math" aria-label="Example: deposit 20 dollars, play with 30 dollars">
+            <div><small>You deposit</small><strong>$20</strong></div>
+            <div class="eq">→</div>
+            <div class="win"><small>You play with</small><strong>$30</strong></div>
+          </div>
+          <p class="promo-fine">Once, on your first deposit. Not for referred players (they get $20 instead).</p>
+          <input class="ref-inline" type="text" maxlength="60" autocomplete="off" data-ref-inline placeholder="Referred by a friend? Their name or code (optional)" aria-label="Who referred you (optional)">
+          <div class="cta-row">
+            <button class="btn btn-primary btn-sm" type="button" data-topup>Top up now</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-claim="first-deposit-bonus">Claim in chat</button>
+          </div>
+        </article>
+
+        <article class="promo p-violet">
+          <span class="promo-tag">Welcome gift</span>
+          <h3>1 free spin, up to $5</h3>
+          <p>Spin our wheel on us. No deposit needed. Most new-player spins win $1 to $2.</p>
+          <input class="ref-inline" type="text" maxlength="60" autocomplete="off" data-ref-inline placeholder="Referred by a friend? Their name or code (optional)" aria-label="Who referred you (optional)">
+          <div class="cta-row"><button class="btn btn-primary btn-sm" type="button" data-claim="free-play">Claim my free spin</button></div>
+        </article>
+
+        <article class="promo p-fire">
+          <span class="promo-tag">Streak reward</span>
+          <h3>7-day streak: 5% back</h3>
+          <p>Deposit 7 days in a row and get <strong>5% of those deposits</strong> back on day 7 ($1 to $10).</p>
+          <ol class="streak" aria-label="Streak reward built up each day" data-streak>
+            <li><small>Day 1</small><b>1</b></li>
+            <li><small>Day 2</small><b>2</b></li>
+            <li><small>Day 3</small><b>3</b></li>
+            <li><small>Day 4</small><b>4</b></li>
+            <li><small>Day 5</small><b>5</b></li>
+            <li><small>Day 6</small><b>6</b></li>
+            <li class="top"><small>Day 7</small><b>5%</b></li>
+          </ol>
+          <p class="streak-status" data-streak-status hidden></p>
+          <p class="promo-fine">Free Play doesn't count as a deposit. Days reset at midnight Eastern; miss a day and it restarts.</p>
+          <div class="cta-row"><button class="btn btn-primary btn-sm" type="button" data-claim="daily-reward" data-weekly>Claim my streak reward</button></div>
+        </article>
+      </div>
+      <p class="promo-foot">Deposit bonuses are added once your payment is confirmed. One welcome bonus per player. <a href="#policies">Bonus terms</a> · 18+</p>
+    </div>
+  </section>
+
+  <!-- Lucky spin -->
+  <section class="spin-sec" aria-labelledby="spin-h">
+    <div class="wrap">
+      <div class="sec-row">
+        <h2 class="sec-title" id="spin-h"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v7M12 14v7M3 12h7M14 12h7"/></svg>Lucky spin</h2>
+        <p class="sec-sub">1 free spin for new players, then 1 more for every $100 you deposit. Every slice wins Free Play.</p>
       </div>
       <div class="hero-spin spin-card is-locked" id="spin" data-spin>
         <p class="spin-title" data-spin-title>Spin the wheel. It's on us.</p>
@@ -855,222 +1372,35 @@
           </div>
           <p class="spin-hint" data-spin-hint hidden>Most new-player spins win $1 to $2. Full odds below.</p>
           <p class="spin-sell" data-spin-sell>New players: your first deposit can be matched <b>50%</b>. Not available to referred players. <a href="#policies">Terms apply</a>.</p>
-          <ol class="spin-steps" aria-label="How it works">
-            <li><b>1</b>Spin free</li>
-            <li><b>2</b>First deposit can be matched 50%</li>
-            <li><b>3</b>Every $100 deposited, another spin</li>
-          </ol>
           <p class="spin-odds" data-spin-odds></p>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- How it works -->
   <section id="how-it-works">
     <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">How it works</p>
-        <h2>Three steps. That's it.</h2>
+      <div class="sec-row">
+        <h2 class="sec-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>How it works</h2>
+        <p class="sec-sub">Three steps. That's it.</p>
       </div>
       <ol class="steps">
-        <li><h3>Message us</h3><p>Send our page a message and we'll get you set up.</p></li>
-        <li><h3>Get set up</h3><p>Load your balance with the method you already use. First time? We'll walk you through it.</p></li>
-        <li><h3>Start playing</h3><p>Play your way, then cash out under the cashout policy below.</p></li>
+        <li><h3>Message us</h3><p>Send us a message and we'll get you set up.</p></li>
+        <li><h3>Load your balance</h3><p>Pay with what you already use. First time? We'll walk you through it.</p></li>
+        <li><h3>Play and cash out</h3><p>Play your way, then cash out under the policy below.</p></li>
       </ol>
-      <p class="eyebrow" style="margin-bottom:12px">Payment methods</p>
       <ul class="pay" aria-label="Accepted payment methods">
         <li>Cash App</li><li>Apple Pay</li><li>PayPal</li><li>Visa</li><li>Mastercard</li><li>Amex</li><li>Discover</li><li>Chime</li><li>Venmo</li>
       </ul>
     </div>
   </section>
 
-  <!-- Promotions -->
-  <section id="promotions">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">Promotions</p>
-        <h2>Bonuses on us.</h2>
-        <p class="lead">Every offer is added by a real person on our team. Tap <strong>Claim</strong>, tell us in chat, and we'll load it.</p>
-      </div>
-      <div class="promos">
-        <article class="promo wide">
-          <div>
-            <span class="promo-tag">New players</span>
-            <h3>50% first-deposit bonus</h3>
-            <p>We add 50% on top of your first deposit. Deposit $20, play with $30.</p>
-            <p class="promo-fine">One time, on your first deposit. Not available if a friend referred you (they get $20 instead).</p>
-            <input class="ref-inline" type="text" maxlength="60" autocomplete="off" data-ref-inline placeholder="Referred by a friend? Their name or code (optional)" aria-label="Who referred you (optional)">
-            <div class="cta-row">
-              <button class="btn btn-primary" type="button" data-topup>Top up now</button>
-              <button class="btn btn-ghost" type="button" data-claim="first-deposit-bonus">Claim in chat</button>
-            </div>
-          </div>
-          <div class="promo-math" aria-label="Example: deposit 20 dollars, play with 30 dollars">
-            <div><small>Example: you deposit</small><strong>$20</strong></div>
-            <div class="eq">→</div>
-            <div><small>Example: you play with</small><strong style="color:var(--gold)">$30</strong></div>
-          </div>
-        </article>
-
-        <article class="promo">
-          <span class="promo-tag">Welcome gift</span>
-          <h3>1 free spin</h3>
-          <p>Spin our wheel on us and win <strong>up to $5</strong> in Free Play. No deposit needed. Most new-player spins win $1 to $2.</p>
-          <input class="ref-inline" type="text" maxlength="60" autocomplete="off" data-ref-inline placeholder="Referred by a friend? Their name or code (optional)" aria-label="Who referred you (optional)">
-          <div class="cta-row"><button class="btn btn-primary btn-sm" type="button" data-claim="free-play">Claim my free spin</button></div>
-        </article>
-
-        <article class="promo">
-          <span class="promo-tag">Refer &amp; earn</span>
-          <h3>Get $20 for every friend</h3>
-          <p>When a friend you invite makes a first deposit of <strong>$20 or more</strong>, you get <strong>$20</strong>. The 50% first-deposit bonus is not available for referred players.</p>
-          <div class="ref-box" data-ref-in hidden>
-            <div class="ref-code"><span style="color:var(--muted);font-size:13px">Your code</span><code data-ref-code></code></div>
-            <div class="share-row">
-              <a class="btn btn-ghost btn-sm" data-share="whatsapp" href="#" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-              <a class="btn btn-ghost btn-sm" data-share="telegram" href="#" target="_blank" rel="noopener noreferrer">Telegram</a>
-              <a class="btn btn-ghost btn-sm" data-share="sms" href="#">Text</a>
-              <button class="btn btn-ghost btn-sm" type="button" data-share="copy">Copy link</button>
-            </div>
-          </div>
-          <div class="cta-row" data-ref-out><button class="btn btn-primary btn-sm" type="button" data-signin-ref>Sign in to get your code</button></div>
-          <form class="code-form" data-code-form>
-            <label class="sr-only" for="ref-input">Friend's referral code</label>
-            <input id="ref-input" name="code" placeholder="Got a friend's code?" autocomplete="off" maxlength="10">
-            <button class="btn btn-ghost btn-sm" type="submit">Apply</button>
-          </form>
-          <p class="ref-status" role="status" aria-live="polite"></p>
-        </article>
-
-        <article class="promo wide">
-          <div>
-            <span class="promo-tag">Streak reward</span>
-            <h3>7-day streak: 5% back</h3>
-            <p>Deposit on 7 back-to-back days and get <strong>5% of those deposits</strong> back on day 7 ($1 to $10). Bigger deposits, bigger reward.</p>
-            <p class="streak-note">Free Play doesn't count as a deposit. Days reset at midnight Eastern. Miss a day and the streak restarts at Day 1.</p>
-            <p class="streak-status" data-streak-status hidden></p>
-            <div class="cta-row"><button class="btn btn-primary btn-sm" type="button" data-claim="daily-reward" data-weekly>Claim my streak reward</button></div>
-          </div>
-          <ol class="streak" aria-label="Streak reward built up each day" data-streak>
-            <li><small>Day 1</small><b>1</b></li>
-            <li><small>Day 2</small><b>2</b></li>
-            <li><small>Day 3</small><b>3</b></li>
-            <li><small>Day 4</small><b>4</b></li>
-            <li><small>Day 5</small><b>5</b></li>
-            <li><small>Day 6</small><b>6</b></li>
-            <li class="top"><small>Day 7</small><b>5%</b></li>
-          </ol>
-        </article>
-
-        <article class="promo wide spin-info" id="lucky-spin">
-          <div>
-            <span class="promo-tag">Lucky spin</span>
-            <h3>Every $100 deposited, spin for Free Play</h3>
-            <p>Every slice wins Free Play, and <strong>bigger deposits win bigger prizes</strong>: an average deposit under $20 wins $1 to $3, $20 to $49 wins up to $5, and $50 or more wins up to $10 (your exact odds are under the wheel at the top of the page). New players get <strong>1 free spin</strong>, then every <strong>$100 you deposit</strong> earns another, plus bonus spins at 10, 25, 50 and 100 deposits. Spins never expire.</p>
-            <div class="cta-row"><a class="btn btn-primary btn-sm" href="#spin">Go to the wheel ↑</a><button class="btn btn-ghost btn-sm" type="button" data-topup>Top up</button></div>
-          </div>
-        </article>
-      </div>
-      <p class="promo-foot">Deposit bonuses are added by our team once your payment is confirmed. One welcome bonus per player. <a href="#policies">Bonus terms</a> · 18+</p>
-    </div>
-  </section>
-
-  <!-- How it works -->
-  <!-- Games -->
-  <section id="games">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">Games</p>
-        <h2>Pick your floor</h2>
-        <p class="lead" data-games-lead>Download whichever game you want to play, then message us and we'll have your account loaded in minutes.</p>
-      </div>
-      <div class="wallet" data-wallet hidden>
-        <div>
-          <span class="wallet-label">Your wallet</span>
-          <strong class="wallet-bal" data-wallet-bal>$0.00</strong>
-          <small class="wallet-sub" data-wallet-sub>Add money, then load it into any game below.</small>
-        </div>
-        <div class="wallet-actions">
-          <button class="btn btn-primary btn-sm" type="button" data-topup>Add money</button>
-          <button class="btn btn-ghost btn-sm" type="button" data-wallet-withdraw>Withdraw</button>
-        </div>
-        <details class="wallet-hist" data-wallet-hist hidden><summary>Recent activity</summary><ul data-wallet-list></ul></details>
-      </div>
-      <div class="games">
-        <article class="game" data-api-game="gamevault">
-          <div class="game-logo"><img src="assets/games/gamevault-logo.png" alt="Game Vault" loading="lazy"></div>
-          <h3>Game Vault</h3>
-          <p>The original vault floor: fish games and slots.</p>
-          <a class="btn btn-ghost btn-sm" data-game-dl href="https://download.gamevault999.com" target="_blank" rel="noopener noreferrer">Download</a>
-          <div class="game-live" data-game-live hidden>
-            <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
-            <div class="game-btns">
-              <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
-              <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
-              <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
-            </div>
-          </div>
-        </article>
-        <article class="game" data-api-game="juwa">
-          <div class="game-logo"><img src="assets/games/juwa-logo.png" alt="Juwa" loading="lazy"></div>
-          <h3>Juwa</h3>
-          <p>A player favorite with a deep game library and smooth play.</p>
-          <a class="btn btn-ghost btn-sm" data-game-dl href="https://dl.juwa777.com/" target="_blank" rel="noopener noreferrer">Download</a>
-          <div class="game-live" data-game-live hidden>
-            <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
-            <div class="game-btns">
-              <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
-              <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
-              <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
-            </div>
-          </div>
-        </article>
-        <article class="game" data-api-game="milkyway">
-          <div class="game-logo"><img src="assets/games/milkyway-logo.png" alt="Milkyway" loading="lazy"></div>
-          <h3>Milkyway</h3>
-          <p>Big, bright, and easy to pick up for a first-timer.</p>
-          <a class="btn btn-ghost btn-sm" data-game-dl href="https://milkywayapp.xyz/" target="_blank" rel="noopener noreferrer">Download</a>
-          <div class="game-live" data-game-live hidden>
-            <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
-            <div class="game-btns">
-              <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
-              <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
-              <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
-            </div>
-          </div>
-        </article>
-        <article class="game" data-api-game="firekirin">
-          <div class="game-logo"><img src="assets/games/firekirin-logo.png" alt="Fire Kirin" loading="lazy"></div>
-          <h3>Fire Kirin</h3>
-          <p>Fast-paced fish games with a big, bright floor.</p>
-          <a class="btn btn-ghost btn-sm" data-game-dl href="https://start.firekirin.xyz:8580/" target="_blank" rel="noopener noreferrer">Download</a>
-          <div class="game-live" data-game-live hidden>
-            <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
-            <div class="game-btns">
-              <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
-              <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
-              <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
-            </div>
-          </div>
-        </article>
-        <article class="game">
-          <div class="game-logo"><img src="assets/games/dragonfury-logo.png" alt="Dragon Fury" loading="lazy"></div>
-          <h3>Dragon Fury</h3>
-          <p>The newest floor on our lineup. Download and ask us to load you up.</p>
-          <a class="btn btn-ghost btn-sm" href="https://www.dragonfury.club/" target="_blank" rel="noopener noreferrer">Download</a>
-        </article>
-      </div>
-      <p class="fine">Accounts are set up by our team, not self-serve. Message us after you download and we'll get you playing.</p>
-      <a class="btn btn-primary" data-message href="#">Message us to get started</a>
-    </div>
-  </section>
-
   <!-- Reviews -->
   <section id="reviews">
     <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">Player reviews</p>
-        <h2>What players say</h2>
+      <div class="sec-row">
+        <h2 class="sec-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Player reviews</h2>
         <div class="rev-summary" data-rev-summary hidden>
           <strong data-rev-avg></strong>
           <div><span class="stars-row" data-rev-stars></span><small data-rev-total></small></div>
@@ -1109,9 +1439,8 @@
   <!-- Policies -->
   <section id="policies">
     <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow">Trust &amp; policies</p>
-        <h2>Our terms, in plain words.</h2>
+      <div class="sec-row">
+        <h2 class="sec-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Our terms, in plain words</h2>
       </div>
       <div class="policies">
         <div class="policy feature">
@@ -1149,11 +1478,11 @@
 
   <!-- FAQ -->
   <section id="faq">
-    <div class="wrap faq">
-      <div class="sec-head">
-        <p class="eyebrow">FAQ</p>
-        <h2>Questions, answered straight</h2>
+    <div class="wrap">
+      <div class="sec-row">
+        <h2 class="sec-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/></svg>Questions, answered straight</h2>
       </div>
+      <div class="faq-list">
       <details>
         <summary>How do I join?</summary>
         <p>Tap <strong>Message us</strong> and chat with our team right on this page. We'll get you set up: pick a game, load your balance and start playing.</p>
@@ -1186,15 +1515,7 @@
         <summary>Do I need to be 18?</summary>
         <p>Yes. 18+ only (21+ where your region requires it).</p>
       </details>
-    </div>
-  </section>
-
-  <!-- Closing CTA -->
-  <section class="closing">
-    <div class="wrap">
-      <h2>Paradise never closes.</h2>
-      <p class="lead">The reels are spinning and the team is online. Message us and we'll get you started.</p>
-      <a class="btn btn-primary" data-message href="#">Message us to get started</a>
+      </div>
     </div>
   </section>
 </main>
@@ -1203,15 +1524,16 @@
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <a class="brand" href="#top" style="margin-bottom:12px"><img src="assets/logo.png" alt="">Mega Payout Paradise</a>
-        <p>Where winning feels like paradise. An online gaming lounge with real support.</p>
+        <a class="brand" href="#lobby"><img src="assets/logo.png" alt="">Mega Payout Paradise</a>
+        <p>An online gaming lounge with a real team behind it.</p>
       </div>
       <div>
-        <h4>Explore</h4>
+        <h4>Play</h4>
         <ul>
-          <li><a href="#how-it-works">How it works</a></li>
           <li><a href="#games">Games</a></li>
-          <li><a href="#policies">Policies</a></li>
+          <li><a href="#refer">Refer &amp; earn</a></li>
+          <li><a href="#promotions">Promotions</a></li>
+          <li><a href="#spin">Lucky spin</a></li>
         </ul>
       </div>
       <div>
@@ -1226,15 +1548,15 @@
       </div>
       <div>
         <h4>Play responsibly</h4>
-        <p>Real paradise means playing on your terms. 18+ only. Play for fun and set your own limits. Need help? Call 1-800-GAMBLER.</p>
+        <p>18+ only. Play for fun and set your own limits. Need help? Call 1-800-GAMBLER.</p>
       </div>
     </div>
     <div class="foot-bottom">
-      <p>&copy; <span id="year">2026</span> Mega Payout Paradise. All rights reserved.</p>
-      <p>18+ · Play responsibly · No guaranteed winnings</p>
+      <p>&copy; <span id="year">2026</span> Mega Payout Paradise · 18+ · No guaranteed winnings</p>
     </div>
   </div>
 </footer>
+</div>
 
 <div class="install" role="dialog" aria-labelledby="install-title" hidden>
   <button class="install-x" type="button" aria-label="Close" data-install-close>×</button>
@@ -1266,7 +1588,13 @@
   </div>
 </div>
 
-<div class="mobile-cta"><a class="btn btn-primary" data-message href="#">Message us to get started</a></div>
+<nav class="tabbar" aria-label="Quick menu">
+  <a href="#lobby"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Lobby</span></a>
+  <a href="#games"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v3.5M5.25 12.25h3.5M15.5 11.5h.01M18 13.5h.01"/></svg><span>Games</span></a>
+  <button class="tab-main" type="button" data-topup><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Top up</span></button>
+  <a href="#refer" class="tab-hot"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2 .7 3.5 2.8 3.5 5.5"/></svg><span>Invite $20</span></a>
+  <a data-message href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Chat</span></a>
+</nav>
 
 <script>
   // ===== Edit these =====
@@ -2543,6 +2871,24 @@
       refresh().then(depositReturn);
       setInterval(function () { if (!document.hidden && getIdentity() && !dlg.open) refresh(); }, 30000);
     }).catch(function () {});
+  })();
+</script>
+<script>
+  // ===== Game search (top bar): filters the game cards as you type =====
+  (function () {
+    var box = document.querySelector("[data-game-search]"); if (!box) return;
+    var cards = document.querySelectorAll(".games .game"), none = document.querySelector("[data-game-none]"), jumped = false;
+    box.addEventListener("input", function () {
+      var q = box.value.trim().toLowerCase(), shown = 0;
+      cards.forEach(function (c) {
+        var hit = !q || c.querySelector("h3").textContent.toLowerCase().indexOf(q) > -1;
+        c.hidden = !hit; if (hit) shown++;
+      });
+      none.hidden = shown > 0; document.querySelector("[data-game-q]").textContent = box.value.trim();
+      if (q && !jumped) { jumped = true; document.getElementById("games").scrollIntoView({ behavior: "smooth", block: "start" }); }
+      if (!q) jumped = false;
+    });
+    box.addEventListener("keydown", function (e) { if (e.key === "Escape") { box.value = ""; box.dispatchEvent(new Event("input")); } });
   })();
 </script>
 </body>
