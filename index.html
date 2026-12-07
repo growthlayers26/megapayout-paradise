@@ -2669,7 +2669,7 @@
 
     function showLogin(j) {
       dlg.querySelector("[data-gv-user]").textContent = j.account;
-      dlg.querySelector("[data-gv-pass]").textContent = j.password;
+      dlg.querySelector("[data-gv-pass]").textContent = j.password || "Same as before";   // a login our team gave you in chat, saved without its password
       dlg.querySelector("[data-gv-open]").href = j.play_url || (gv().play_url || "#");
       show("play", gname(), j.created ? "Your " + gname() + " account is ready" : "Your " + gname() + " login");
       if (j.created) note("Save this login. You can see it here any time.", "ok");
