@@ -1529,7 +1529,7 @@
       </details>
       <details>
         <summary>How does the Lucky Spin work?</summary>
-        <p>New players get <strong>1 free spin</strong>, then every <strong>$100 you deposit</strong> earns 1 more spin on the wheel in Promotions, with bonus spins at your 10th, 25th, 50th and 100th deposit. Spins before your first deposit use new-player odds, shown under the wheel. Every slice wins Free Play, <strong>$1 to $10</strong> depending on the size of your deposits, and our team loads it for you. Spins never expire, and Free Play doesn't count as a deposit.</p>
+        <p>New players get <strong>1 free spin</strong>, then every <strong>$100 you deposit</strong> earns 1 more spin on the wheel in Promotions, with bonus spins at your 10th, 25th, 50th and 100th deposit. Spins before your first deposit use new-player odds, shown under the wheel. Every slice wins Free Play, <strong>$1 to $10</strong> depending on the size of your deposits, and it goes straight into your wallet. Spins never expire, and Free Play doesn't count as a deposit.</p>
       </details>
       <details>
         <summary>Do I need to be 18?</summary>
@@ -2286,7 +2286,7 @@
         } else {
           var left = need - done;
           if (j.spin_prize) spinSell(card, "won", { welcome: isNew, prize: j.spin_prize }); else spinSell(card, "wait", { welcome: isNew, left: left });
-          status.innerHTML = (j.spin_prize ? "Last spin: you won <span class=\"spin-win\">$" + j.spin_prize + " Free Play</span>. Our team is loading it. " : "") +
+          status.innerHTML = (j.spin_prize ? "Last spin: you won <span class=\"spin-win\">$" + j.spin_prize + " Free Play</span>. It went into your wallet. " : "") +
             "Toward your next spin: <b>$" + done + " of $" + need + "</b> deposited.";
           if (j.spin_prize) { btn.textContent = "Open chat"; btn.disabled = false; btn.dataset.mode = "chat"; card.classList.remove("is-locked"); }
           else { btn.textContent = "$" + left + " more to unlock"; btn.disabled = true; btn.dataset.mode = ""; }
@@ -2318,11 +2318,11 @@
           var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
           var finish = function () {
             spinBusy = false;
-            status.innerHTML = "🎉 You won <span class=\"spin-win\">$" + prize + " Free Play</span>! Our team just got it and will load it for you.";
+            status.innerHTML = "🎉 You won <span class=\"spin-win\">$" + prize + " Free Play</span>! " + (res.j.wallet ? "It's in your wallet now: open Games and tap Load on any game." : "Our team just got it and will load it for you.");
             btn.textContent = "Open chat"; btn.disabled = false; btn.dataset.mode = "chat";
             spinSell(card, "won", { welcome: card.dataset.welcome === "1", prize: prize }); spinBurst();
             setTimeout(renderSpin, 6000);   // shows the next spin if they have more saved up
-            toast("You won $" + prize + " Free Play! We're loading it now.");
+            toast("You won $" + prize + " Free Play! " + (res.j.wallet ? "It's in your wallet now." : "We're loading it now."));
           };
           if (spinWheelObj && idx >= 0 && !reduce) {
             spinWheelObj.onRest = function () { spinWheelObj.onRest = null; finish(); };
@@ -2493,6 +2493,8 @@
           if (sc) sc.scrollIntoView({ behavior: "smooth", block: "start" });
           renderSpin();
         } else if (res.ok) {
+          if (res.j.credited) { toast((res.j.already ? "Your $" : "$") + res.j.credited + " " + (res.j.already ? "referral reward is already in your wallet." : "is in your wallet now! Open Games and load it on any game.")); return; }
+          if (res.j.auto) { toast("Done! Your 50% bonus goes into your wallet by itself with your first deposit."); return; }
           toast(res.j.already ? "Your " + res.j.title + " request is already with our team. Opening your chat."
                               : "Request sent! Make your deposit in chat and our team will load your " + res.j.title + ".");
           openChat();
