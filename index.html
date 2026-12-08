@@ -2780,6 +2780,7 @@
     var sendProv = "chime";
     function setSendName(name) {
       var app = sendProv === "chime" ? "Chime" : "PayPal";
+      dlg.querySelector("[data-gv-send-from]").closest(".send-warn").hidden = !name;
       dlg.querySelector("[data-gv-send-from]").innerHTML = "";
       dlg.querySelector("[data-gv-send-from]").append(document.createTextNode("We'll find it by your name on " + app + ": "), Object.assign(document.createElement("b"), { textContent: name }));
       dlg.querySelector("[data-gv-name-input]").value = name;
@@ -2799,14 +2800,13 @@
       var app = chime ? "Chime" : "PayPal", shown = (+j.amount).toFixed(2).replace(/\.00$/, "");
       sendProv = j.provider;
       dlg.querySelector("[data-gv-send-amt]").textContent = "$" + shown;
-      dlg.querySelector("[data-gv-send-lead]").textContent = "Send from your own " + app + " account. Any amount you send goes into your wallet by itself, usually within a couple of minutes.";
+      dlg.querySelector("[data-gv-send-lead]").textContent = "Send it from your " + app + ". It goes into your wallet by itself, usually within a few minutes. No note needed.";
       setSendName(j.name || "");
       dlg.querySelector("[data-gv-send-via]").textContent = chime ? "Chime $ChimeSign" : "PayPal";
       dlg.querySelector("[data-gv-send-to]").textContent = j.pay_to;
-      var hrs = Math.max(1, Math.round((j.expires - Date.now() / 1000) / 3600));
-      dlg.querySelector("[data-gv-send-fine]").textContent = "We match the payment to your name on " + app + ", so you don't need to add a note. " +
-        "Sent more or less than $" + shown + "? That's fine: what arrives in the next " + hrs + " hour" + (hrs === 1 ? "" : "s") +
-        " goes in. Paying from someone else's " + app + "? Message us instead.";
+      dlg.querySelector("[data-gv-send-fine]").textContent = j.known
+        ? "Sent more or less than $" + shown + "? That's fine: whatever arrives from your " + app + " goes in."
+        : "Send $" + shown + " in the next 15 minutes so we know it's you. After this first time, any amount you send goes in by itself.";
       show("send", chime ? "Send with Chime" : "Send with PayPal", "Send $" + shown);
       try { sessionStorage.setItem("mpp_deposit_from", String(st ? st.balance : 0)); } catch (x) {}
     }
