@@ -1770,8 +1770,11 @@
       applyIdentity();
       window.$chatwoot.toggle("open");
     } else {
-      // Chat still loading: open it as soon as it is ready.
+      // Chat still loading: open it as soon as it is ready; if it still isn't there after a
+      // while, check whether this phone can reach us at all and say what to try.
       window.openChatWhenReady = true;
+      toast("Opening the chat…");
+      setTimeout(function () { if (!window.chatReady && window.netCheck) window.netCheck(); }, 12000);
     }
   }
 
@@ -1905,6 +1908,50 @@
       .catch(function () { say("Copy this link: " + location.href); });
   });
   renderAccount();
+
+  // ===== Can't reach us? =====
+  // When this phone can't reach our site (it then opens a saved copy) or our chat server, say so
+  // plainly with what to try, instead of leaving the chat and wallet spinning with no reason given.
+  (function () {
+    var shown = false;
+    function show() {
+      if (shown) return; shown = true;
+      var css = document.createElement("style");
+      css.textContent = ".netbar{position:fixed;left:10px;right:10px;top:10px;z-index:2147483646;background:#0b1430;color:#f3ead2;border:1px solid #e3c06b;border-radius:14px;padding:14px 16px;font:15px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5)}" +
+        ".netbar b{color:#f1cf7a}.netbar ol{margin:6px 0 10px 18px;padding:0}.netbar .row{display:flex;gap:8px;flex-wrap:wrap}" +
+        ".netbar button,.netbar a{font:600 14px system-ui,sans-serif;border-radius:999px;padding:8px 14px;text-decoration:none;cursor:pointer}" +
+        ".netbar [data-net-retry]{background:#e3c06b;color:#0b1430;border:0}.netbar a{color:#f1cf7a;border:1px solid #e3c06b}" +
+        ".netbar [data-net-close]{position:absolute;right:8px;top:6px;background:none;border:0;color:#f3ead2;font-size:20px;padding:4px 8px}";
+      document.head.appendChild(css);
+      var d = document.createElement("div");
+      d.className = "netbar"; d.setAttribute("role", "alert");
+      d.innerHTML = '<button type="button" data-net-close aria-label="Close">×</button>' +
+        "<b>Your phone can't reach us right now.</b> You may be seeing an old saved page, and the chat and wallet won't load until it connects. Try:" +
+        "<ol><li>Switch between Wi-Fi and mobile data</li><li>Turn off any VPN or ad-blocker app</li><li>Settings → Private DNS → Off or Automatic</li></ol>" +
+        '<div class="row"><button type="button" data-net-retry>Try again</button><a href="https://www.facebook.com/megapayoutparadise" target="_blank" rel="noopener">Message us on Facebook</a></div>';
+      document.body.appendChild(d);
+      d.querySelector("[data-net-retry]").addEventListener("click", function () {
+        var jobs = [];   // drop the saved copy so the next load is the real, current site
+        if (window.caches && caches.keys) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+        Promise.all(jobs).catch(function () {}).then(function () { location.reload(); });
+      });
+      d.querySelector("[data-net-close]").addEventListener("click", function () { d.remove(); });
+    }
+    function ping(url) {
+      return fetch(url, { cache: "no-store", mode: "no-cors" }).then(function () { return true; }, function () { return false; });
+    }
+    function check() {
+      if (navigator.onLine === false) return show();
+      Promise.all([ping("/manifest.webmanifest?ping=" + Date.now()), ping(CHAT_URL + "/mpp-auth/health?ping=" + Date.now())])
+        .then(function (r) { if (!r[0] || !r[1]) setTimeout(function () {   // one retry, so a blip doesn't trigger it
+          Promise.all([ping("/manifest.webmanifest?ping=" + Date.now()), ping(CHAT_URL + "/mpp-auth/health?ping=" + Date.now())])
+            .then(function (r2) { if (!r2[0] || !r2[1]) show(); });
+        }, 4000); });
+    }
+    window.showNetHelp = show;
+    window.netCheck = check;
+    window.addEventListener("load", function () { setTimeout(check, 1500); });
+  })();
 
   // ===== Home-screen app (PWA) =====
   if ("serviceWorker" in navigator) {
@@ -2547,6 +2594,7 @@
     });
     var s = document.createElement("script");
     s.src = CHAT_URL + "/packs/js/sdk.js";
+    s.onerror = function () { if (window.netCheck) window.netCheck(); };
     s.async = true;
     s.onload = function () {
       window.chatwootSDK.run({ websiteToken: CHAT_TOKEN, baseUrl: CHAT_URL });
