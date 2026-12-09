@@ -163,6 +163,24 @@
   .game-live .btn { margin-top: 0; }
   .game-bal { margin: 0 0 12px !important; color: var(--text) !important; }
   .game-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .game .game-play { width: 100%; min-height: 52px; font-size: 18px; font-weight: 800; }
+  .game-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin-top: 10px; font-size: 13px; }
+  .game-more[hidden], [data-wallet-play][hidden], .gv-done[hidden] { display: none; }
+  .big-lead { font-size: 17px; color: var(--text); }
+  .big-picks { display: grid; gap: 10px; margin: 14px 0 4px; }
+  .big-picks button { min-height: 60px; padding: 12px 16px; border-radius: 14px; border: 2px solid var(--line-strong); background: var(--surface-2);
+    color: var(--text); font: 800 22px Poppins, sans-serif; cursor: pointer; }
+  .big-picks button:first-child { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+  .big-picks button:disabled { opacity: .5; }
+  .big-picks small { display: block; font: 500 13px Inter, sans-serif; opacity: .8; margin-top: 2px; }
+  .game-picks button, .game-picks button:first-child { display: flex; align-items: center; gap: 14px; text-align: left; font-size: 19px;
+    background: var(--surface-2); color: var(--text); border-color: var(--line-strong); }
+  .game-picks img { width: 52px; height: 52px; object-fit: contain; flex: none; }
+  .gv-done { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: rgba(126,226,168,.14); border: 1px solid #7ee2a8;
+    color: #a9f0c6; font: 700 17px/1.35 Inter, sans-serif; }
+  .play-steps { margin: 0 0 14px; padding-left: 22px; font-size: 16px; line-height: 1.5; }
+  .play-steps li { margin-bottom: 4px; }
+  #gv .gv-open { min-height: 56px; font-size: 18px; font-weight: 800; }
   .cred { display: grid; grid-template-columns: 84px 1fr auto; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 10px;
     border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-2); }
   .cred span { color: var(--muted); font-size: 13px; }
@@ -1055,11 +1073,25 @@
   </form>
   <p class="eyebrow" data-gv-eyebrow>Game Vault</p>
   <h2 id="gv-title" data-gv-title>Your Game Vault login</h2>
+  <div data-gv-view="pick" hidden>
+    <p class="topup-lead big-lead" data-gv-pick-lead></p>
+    <div class="big-picks" data-gv-picks></div>
+    <button class="link-btn gv-reset" type="button" data-gv-pick-other>A different amount</button>
+    <button class="link-btn gv-reset" type="button" data-gv-pick-skip>Don't add money, just show my login</button>
+  </div>
+  <div data-gv-view="games" hidden>
+    <div class="big-picks game-picks" data-gv-gamelist></div>
+  </div>
   <div data-gv-view="play" hidden>
-    <p class="topup-lead">Use this login in the Game Vault app. Credits you load from your wallet land here.</p>
+    <p class="gv-done" data-gv-done hidden></p>
+    <ol class="play-steps">
+      <li>Tap the big <b data-gv-open-name>Open Game Vault</b> button below.</li>
+      <li>Type in this <b>username</b> and <b>password</b>.</li>
+      <li data-gv-step3>Your money is there. Have fun!</li>
+    </ol>
     <div class="cred"><span>Username</span><code data-gv-user></code><button type="button" class="link-btn" data-gv-copy="user">Copy</button></div>
     <div class="cred"><span>Password</span><code data-gv-pass></code><button type="button" class="link-btn" data-gv-copy="pass">Copy</button></div>
-    <a class="btn btn-primary" data-gv-open href="#" target="_blank" rel="noopener noreferrer">Open Game Vault</a>
+    <a class="btn btn-primary gv-open" data-gv-open href="#" target="_blank" rel="noopener noreferrer">Open Game Vault</a>
     <button class="link-btn gv-reset" type="button" data-gv-reset>Forgot it? Get a new password</button>
   </div>
   <form data-gv-view="amount" hidden novalidate>
@@ -1079,7 +1111,7 @@
       <button class="btn btn-paypal" type="submit" data-gv-provider="paypal" hidden>Pay with PayPal</button>
       <button class="btn btn-ghost" type="submit" data-gv-provider="chime" hidden>Send with Chime</button>
       <button class="btn btn-ghost" type="submit" data-gv-provider="paypal-send" hidden>Send from my PayPal app</button>
-      <p class="pay-fine">You pay on Stripe's or PayPal's own secure page (by card you type the amount there). As soon as the payment goes through, it's in your wallet by itself. Then pick any game and load what you like.</p>
+      <p class="pay-fine">You pay on Stripe's or PayPal's own secure page (by card you type the amount there). As soon as the payment goes through, it's in your wallet by itself. Then tap Play on any game.</p>
       <button class="link-btn gv-reset" type="button" data-gv-other>Other ways to pay (Chime, Cash App)</button>
     </div>
   </form>
@@ -1218,9 +1250,10 @@
         <div>
           <span class="wallet-label">Your wallet</span>
           <strong class="wallet-bal" data-wallet-bal>$0.00</strong>
-          <small class="wallet-sub" data-wallet-sub>Add money, then load it into any game below.</small>
+          <small class="wallet-sub" data-wallet-sub>Add money, then tap Play on any game below.</small>
         </div>
         <div class="wallet-actions">
+          <button class="btn btn-primary btn-sm" type="button" data-wallet-play hidden>▶ Play a game</button>
           <button class="btn btn-primary btn-sm" type="button" data-topup>Add money</button>
           <button class="btn btn-ghost btn-sm" type="button" data-wallet-withdraw>Withdraw</button>
         </div>
@@ -1236,10 +1269,12 @@
             <div class="game-live" data-game-live hidden>
               <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
               <div class="game-btns">
-                <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-game-act="out" hidden>Cash out</button>
+                <button class="btn btn-primary game-play" type="button" data-game-act="play">▶ Play</button>
+              </div>
+              <div class="game-more" data-game-more hidden>
+                <button type="button" class="link-btn" data-game-act="login">My login</button>
+                <button type="button" class="link-btn" data-game-act="cash">Move to wallet</button>
+                <button type="button" class="link-btn" data-game-act="out">Cash out</button>
               </div>
             </div>
           </div>
@@ -1253,10 +1288,12 @@
             <div class="game-live" data-game-live hidden>
               <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
               <div class="game-btns">
-                <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-game-act="out" hidden>Cash out</button>
+                <button class="btn btn-primary game-play" type="button" data-game-act="play">▶ Play</button>
+              </div>
+              <div class="game-more" data-game-more hidden>
+                <button type="button" class="link-btn" data-game-act="login">My login</button>
+                <button type="button" class="link-btn" data-game-act="cash">Move to wallet</button>
+                <button type="button" class="link-btn" data-game-act="out">Cash out</button>
               </div>
             </div>
           </div>
@@ -1270,10 +1307,12 @@
             <div class="game-live" data-game-live hidden>
               <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
               <div class="game-btns">
-                <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-game-act="out" hidden>Cash out</button>
+                <button class="btn btn-primary game-play" type="button" data-game-act="play">▶ Play</button>
+              </div>
+              <div class="game-more" data-game-more hidden>
+                <button type="button" class="link-btn" data-game-act="login">My login</button>
+                <button type="button" class="link-btn" data-game-act="cash">Move to wallet</button>
+                <button type="button" class="link-btn" data-game-act="out">Cash out</button>
               </div>
             </div>
           </div>
@@ -1287,10 +1326,12 @@
             <div class="game-live" data-game-live hidden>
               <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
               <div class="game-btns">
-                <button class="btn btn-primary btn-sm" type="button" data-game-act="play">Play</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-game-act="load" hidden>Load</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-game-act="cash" hidden>Cash back</button>
-                <button class="btn btn-ghost btn-sm" type="button" data-game-act="out" hidden>Cash out</button>
+                <button class="btn btn-primary game-play" type="button" data-game-act="play">▶ Play</button>
+              </div>
+              <div class="game-more" data-game-more hidden>
+                <button type="button" class="link-btn" data-game-act="login">My login</button>
+                <button type="button" class="link-btn" data-game-act="cash">Move to wallet</button>
+                <button type="button" class="link-btn" data-game-act="out">Cash out</button>
               </div>
             </div>
           </div>
@@ -2365,7 +2406,7 @@
           var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
           var finish = function () {
             spinBusy = false;
-            status.innerHTML = "🎉 You won <span class=\"spin-win\">$" + prize + " Free Play</span>! " + (res.j.wallet ? "It's in your wallet now: open Games and tap Load on any game." : "Our team just got it and will load it for you.");
+            status.innerHTML = "🎉 You won <span class=\"spin-win\">$" + prize + " Free Play</span>! " + (res.j.wallet ? "It's in your wallet now: open Games and tap Play on any game." : "Our team just got it and will load it for you.");
             btn.textContent = "Open chat"; btn.disabled = false; btn.dataset.mode = "chat";
             spinSell(card, "won", { welcome: card.dataset.welcome === "1", prize: prize }); spinBurst();
             setTimeout(renderSpin, 6000);   // shows the next spin if they have more saved up
@@ -2540,7 +2581,7 @@
           if (sc) sc.scrollIntoView({ behavior: "smooth", block: "start" });
           renderSpin();
         } else if (res.ok) {
-          if (res.j.credited) { toast((res.j.already ? "Your $" : "$") + res.j.credited + " " + (res.j.already ? "referral reward is already in your wallet." : "is in your wallet now! Open Games and load it on any game.")); return; }
+          if (res.j.credited) { toast((res.j.already ? "Your $" : "$") + res.j.credited + " " + (res.j.already ? "referral reward is already in your wallet." : "is in your wallet now! Open Games and tap Play on any game.")); return; }
           if (res.j.auto) { toast("Done! Your 50% bonus goes into your wallet by itself with your first deposit."); return; }
           toast(res.j.already ? "Your " + res.j.title + " request is already with our team. Opening your chat."
                               : "Request sent! Make your deposit in chat and our team will load your " + res.j.title + ".");
@@ -2688,12 +2729,10 @@
         var c = cards[k]; if (!c) return;
         var g = gv(k), has = enabled && signedIn && st && g.has_account;
         c.querySelector("[data-game-bal-row]").hidden = !has;
-        c.querySelector('[data-game-act="load"]').hidden = !has;
-        c.querySelector('[data-game-act="cash"]').hidden = !has;
-        var outBtn = c.querySelector('[data-game-act="out"]'); if (outBtn) outBtn.hidden = !has;
-        c.querySelector('[data-game-act="play"]').textContent = has ? "Login" : "Play";
+        c.querySelector("[data-game-more]").hidden = !has;
         if (has) c.querySelector("[data-game-bal]").textContent = g.balance == null ? "…" : money(g.balance);
       });
+      box.querySelector("[data-wallet-play]").hidden = !(mine && st.balance >= ((st.limits || {}).load_min || 1));
       if (!st || !signedIn) return;
       box.querySelector("[data-wallet-bal]").textContent = money(st.balance);
       var waiting = (st.history || []).filter(function (h) { return h.status === "held" || h.status === "check" || h.status === "pending"; });
@@ -2702,7 +2741,7 @@
         ? "Waiting for your " + sends.map(function (w) { return (w.provider === "chime" ? "Chime" : "PayPal") + " $" + w.amount; }).join(", ") + ". It lands here by itself."
         : waiting.length
         ? waiting.length + " on hold: " + waiting.map(function (h) { return label(h) + " " + money(Math.abs(h.amount)); }).join(", ")
-        : "Add money, then load it into any game below.";
+        : st.balance >= ((st.limits || {}).load_min || 1) ? "Tap Play on any game. We'll ask how much to put in." : "Add money, then tap Play on any game below.";
       var list = box.querySelector("[data-wallet-list]");
       list.innerHTML = "";
       (st.history || []).slice(0, 8).forEach(function (h) {
@@ -2735,13 +2774,70 @@
       if (!dlg.open) dlg.showModal();
     }
 
-    function showLogin(j) {
+    var login = null;   // the player's login for the current game, from /games/account
+    function showLogin(j, done) {
+      login = j;
+      dlg.querySelector("[data-gv-open-name]").textContent = "Open " + gname();
+      dlg.querySelector("[data-gv-open]").textContent = "Open " + gname();
+      var g = gv(), d = dlg.querySelector("[data-gv-done]");
+      d.textContent = done || (g.balance > 0 ? "You have " + money(g.balance) + " in " + gname() + "." : "");
+      d.hidden = !d.textContent;
+      dlg.querySelector("[data-gv-step3]").textContent = done || g.balance > 0 ? "Your money is there. Have fun!" : "Add money to your wallet, then tap Play again to put it in.";
       dlg.querySelector("[data-gv-user]").textContent = j.account;
       dlg.querySelector("[data-gv-pass]").textContent = j.password || "Same as before";   // a login our team gave you in chat, saved without its password
       dlg.querySelector("[data-gv-open]").href = j.play_url || (gv().play_url || "#");
-      show("play", gname(), j.created ? "Your " + gname() + " account is ready" : "Your " + gname() + " login");
-      if (j.created) note("Save this login. You can see it here any time.", "ok");
+      show("play", gname(), done ? "You're ready to play" : j.created ? "Your " + gname() + " account is ready" : "Your " + gname() + " login");
+      if (j.created) note("Save this login. You can see it here any time by tapping My login.", "ok");
     }
+
+    // The big amount buttons: one tap puts that much from the wallet into the game.
+    function pickAmount() {
+      var wal = st ? st.balance : 0, lim = (st && st.limits) || {}, min = lim.load_min || 1;
+      var all = Math.min(Math.floor(wal), lim.load_max || 500);
+      show("pick", gname(), "How much do you want to play with?");
+      dlg.querySelector("[data-gv-pick-lead]").textContent = "You have " + money(wal) + " in your wallet. Tap an amount and we'll put it in " + gname() + " for you.";
+      var box2 = dlg.querySelector("[data-gv-picks]"); box2.innerHTML = "";
+      [all].concat([50, 20, 10].filter(function (n) { return n < all && n >= min; })).forEach(function (n, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = "$" + n;
+        if (i === 0) { var sm = document.createElement("small"); sm.textContent = all === Math.floor(wal) ? "Everything in my wallet" : "The most you can put in at once"; b.appendChild(sm); }
+        b.addEventListener("click", function () { quickLoad(n); });
+        box2.appendChild(b);
+      });
+    }
+    function quickLoad(n) {
+      if (busy) return;
+      var btns = dlg.querySelectorAll("[data-gv-picks] button");
+      busy = true; btns.forEach(function (b) { b.disabled = true; });
+      note("Putting $" + n + " into " + gname() + "…");
+      post("/games/load", { amount: n, game: cur }).then(function (j) {
+        busy = false;
+        return refresh().then(function () {
+          showLogin(login, j.pending ? "" : "✓ $" + n + " is in your " + gname() + ".");
+          if (j.pending) note(j.message || "It's on its way. It can take a minute to show.", "ok");
+        });
+      }).catch(function (err) {
+        busy = false; btns.forEach(function (b) { b.disabled = false; });
+        note((err && err.error) || "That didn't go through. Please try again.", "err"); refresh();
+      });
+    }
+    // Wallet's "Play a game": pick the game with big logo buttons (or go straight in if there's only one).
+    function pickGame() {
+      if (liveGames.length === 1) { act("play", liveGames[0]); return; }
+      show("games", "Play", "Which game do you want to play?");
+      var list = dlg.querySelector("[data-gv-gamelist]"); list.innerHTML = "";
+      liveGames.forEach(function (k) {
+        var b = document.createElement("button"), img = cards[k].querySelector(".game-logo img");
+        b.type = "button";
+        if (img) { var i2 = document.createElement("img"); i2.src = img.src; i2.alt = ""; b.appendChild(i2); }
+        b.appendChild(document.createTextNode(gname(k)));
+        b.addEventListener("click", function () { act("play", k); });
+        list.appendChild(b);
+      });
+    }
+    dlg.querySelector("[data-gv-pick-skip]").addEventListener("click", function () { if (login) showLogin(login); });
+    dlg.querySelector("[data-gv-pick-other]").addEventListener("click", function () { amountForm("load"); });
 
     var methodIn = dlg.querySelector("[data-gv-method]"), handleIn = dlg.querySelector("[data-gv-handle]");
     function handleLabel() {
@@ -2814,12 +2910,17 @@
       if (!enabled) return;
       if (game) cur = game;
       if (!getIdentity()) { window.gameAfterSignin = kind; window.topupAfterSignin = false; openSignin(); return; }
-      if (kind === "play") {
-        show("play", gname(), "Setting up your account…");
+      if (kind === "play" || kind === "login" || kind === "load") {
+        show("play", gname(), "Getting " + gname() + " ready…");
         dlg.querySelectorAll("[data-gv-view]").forEach(function (v) { v.hidden = true; });
         note("One moment…");
-        post("/games/account", { game: cur }).then(function (j) { showLogin(j); refresh(); })
-          .catch(function (e) { note((e && e.error) || "We couldn't reach " + gname() + ". Please try again.", "err"); });
+        post("/games/account", { game: cur }).then(function (j) {
+          login = j;
+          return refresh().then(function () {
+            var lim = (st && st.limits) || {};
+            if (kind !== "login" && st && st.balance >= (lim.load_min || 1)) pickAmount(); else showLogin(j);
+          });
+        }).catch(function (e) { note((e && e.error) || "We couldn't reach " + gname() + ". Please try again.", "err"); });
         return;
       }
       (st ? Promise.resolve() : refresh()).then(function () { amountForm(kind); });
@@ -2867,7 +2968,7 @@
       var t = setInterval(function () {
         tries++;
         refresh().then(function () {
-          if (st && st.balance > start) { clearInterval(t); toast("Your deposit is in your wallet: " + money(st.balance) + ". Pick a game and load what you like."); }
+          if (st && st.balance > start) { clearInterval(t); toast("Your deposit is in your wallet: " + money(st.balance) + ". Tap Play on any game to use it."); }
           else if (tries >= 60) clearInterval(t);
         });
       }, 5000);
@@ -2928,6 +3029,10 @@
       }
       busy = true; go.disabled = true; note("Working on it…");
       post(path, extra).then(function (j) {
+        if (mode === "load" && login && !j.pending) {
+          var n = +extra.amount;
+          return refresh().then(function () { showLogin(login, "✓ $" + n + " is in your " + gname() + "."); });
+        }
         note(j.message || "Done.", "ok");
         amountIn.value = "";
         return refresh().then(function () { if (!j.pending) setTimeout(function () { if (dlg.open && mode) dlg.close(); toast(j.message || "Done."); }, 1200); });
@@ -2941,6 +3046,7 @@
       });
     });
     box.querySelector("[data-wallet-withdraw]").addEventListener("click", function () { act("withdraw"); });
+    box.querySelector("[data-wallet-play]").addEventListener("click", pickGame);
     dlg.querySelector("[data-gv-reset]").addEventListener("click", function () {
       if (!confirm("Get a new " + gname() + " password? Your old one will stop working.")) return;
       note("One moment…");
@@ -2972,11 +3078,11 @@
       try { start = parseFloat(sessionStorage.getItem("mpp_deposit_from")); sessionStorage.removeItem("mpp_deposit_from"); } catch (x) {}
       if (isNaN(start)) start = st ? st.balance : 0;
       var landed = function () { return st && st.balance > start; };
-      if (landed()) { toast("Your deposit is in your wallet: " + money(st.balance) + ". Pick a game and load what you like."); return; }
+      if (landed()) { toast("Your deposit is in your wallet: " + money(st.balance) + ". Tap Play on any game to use it."); return; }
       var t = setInterval(function () {
         tries++;
         refresh().then(function () {
-          if (landed()) { clearInterval(t); toast("Your deposit is in your wallet: " + money(st.balance) + ". Pick a game and load what you like."); }
+          if (landed()) { clearInterval(t); toast("Your deposit is in your wallet: " + money(st.balance) + ". Tap Play on any game to use it."); }
           else if (tries >= 20) clearInterval(t);
         });
       }, 3000);
@@ -3005,7 +3111,7 @@
       });
       var list = on.length > 1 ? on.slice(0, -1).join(", ") + " and " + on[on.length - 1] : on[0];
       document.querySelector("[data-games-lead]").textContent = list + (on.length > 1 ? " run" : " runs") +
-        " right from your wallet: tap Play for your login and load credits yourself." + (off.length ? " For the other games, download and message us." : "");
+        " right from your wallet: tap Play, pick how much, and you're in." + (off.length ? " For the other games, download and message us." : "");
       var lead = topup.querySelector(".topup-lead");
       if (lead) lead.textContent = (payOn.card || payOn.paypal || payOn.chime || payOn.paypal_send)
         ? (payOn.chime ? "Paying with Cash App? Pay, then message us and we'll add it to your wallet. Card, PayPal and Chime go in by themselves: use Add money on your wallet."
