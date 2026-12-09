@@ -980,6 +980,19 @@
   .nav-bal.is-out .nav-bal-label { display: none; }
   .nav-bal.is-out strong { font: 700 13px Inter, sans-serif; letter-spacing: .03em; text-transform: uppercase; }
   @media (min-width: 761px) { .nav-bal.is-out { display: none; } }  /* desktop already has its own Sign in button */
+  /* Phones: nothing wider than the screen, nothing half-cut off the edge */
+  @media (max-width: 640px) {
+    .refer, .refer-card { grid-template-columns: minmax(0, 1fr); }
+    .refer > *, .refer-main, .refer-card, .cta-row > *, .code-form > *, .refer-steps > * { min-width: 0; }
+    .code-form input { min-width: 0; width: 100%; flex: 1 1 auto; font-size: 14px; }
+    .btn { white-space: normal; }
+    .banners { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); overflow: visible; }
+    .chips.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; gap: 8px; }
+    .chips.tiles a { min-width: 0; width: auto; padding: 10px 2px; font-size: 10.5px; letter-spacing: 0; white-space: normal; text-align: center; line-height: 1.2; }
+    .brand-m { white-space: normal; min-width: 0; line-height: 1.15; }
+    .brand-m span { min-width: 0; }
+  }
+  @media (max-width: 400px) { .brand-m { font-size: 14px; } }
 </style>
 </head>
 <body id="top">
