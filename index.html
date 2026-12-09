@@ -1009,6 +1009,7 @@
   .hero-stage.is-won .spin-bulbs i { animation-duration: .32s; }
   .hero-stage.is-won .spin-hub { opacity: 0; transition: opacity .3s; }
   @media (prefers-reduced-motion: reduce) { .hero-stage.is-won .spin-win-badge { animation: none; transform: translate(-50%, -50%) scale(1); } .hero-stage.is-won::after { animation: none; box-shadow: 0 0 50px 16px rgba(255,212,94,.75); } }
+    .game-notice{margin:.35rem 0 0;padding:.45rem .6rem;border-radius:10px;background:rgba(227,192,107,.14);border:1px solid #e3c06b;color:#f1cf7a;font-size:.9rem;line-height:1.35}
 </style>
 </head>
 <body id="top">
@@ -2793,6 +2794,14 @@
         c.querySelector("[data-game-more]").hidden = !mineNow;
         if (mineNow && !has) c.querySelector("[data-game-bal]").textContent = "$0.00";
         if (has) c.querySelector("[data-game-bal]").textContent = g.balance == null ? "…" : money(g.balance);
+        // A game waiting for something from the player (Game Vault's Midnight Party choice) says so on its card.
+        var nt = c.querySelector("[data-game-notice]");
+        if (!nt) {
+          nt = document.createElement("p"); nt.className = "game-notice"; nt.setAttribute("data-game-notice", ""); nt.hidden = true;
+          var row = c.querySelector("[data-game-bal-row]"); row.parentNode.insertBefore(nt, row.nextSibling);
+        }
+        var nText = has ? noticeText(g) : "";
+        nt.textContent = nText; nt.hidden = !nText;
       });
       box.querySelector("[data-wallet-play]").hidden = !(mine && st.balance >= ((st.limits || {}).load_min || 1));
       if (!st || !signedIn) return;
@@ -2907,6 +2916,12 @@
     }
     methodIn.addEventListener("change", handleLabel);
 
+    function noticeText(g) {
+      if (g && g.notice === "midnight")
+        return "⚠️ Before you load or cash back: open the " + g.name + " app and choose Yes or No on the \"Midnight Party\" question.";
+      return "";
+    }
+
     function amountForm(kind) {
       mode = kind;
       var lim = (st && st.limits) || {}, chips = dlg.querySelector("[data-gv-chips]"), g = gv();
@@ -2966,6 +2981,7 @@
       else if (kind === "out" && Math.floor(g.balance || 0) < (lim.cashout_min || 20)) note("You need at least " + money(lim.cashout_min || 20) + " in " + gname() + " to cash out.", "err");
       else if (kind === "withdraw" && Math.floor(wal) < (lim.cashout_min || 20)) note("Your wallet needs at least " + money(lim.cashout_min || 20) + " to withdraw.", "err");
       if (kind === "load" && wal < (lim.load_min || 1)) note("Your wallet is empty. Tap Add money first.", "err");
+      else if ((kind === "load" || kind === "cash" || kind === "out") && noticeText(g)) note(noticeText(g), "err");
     }
 
     function act(kind, game) {
