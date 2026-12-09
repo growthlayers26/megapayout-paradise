@@ -1562,7 +1562,7 @@
           </ul>
         </div>
       </div>
-      <p class="policy-foot">These are the same terms posted on our Facebook page, so you know before you play.</p>
+      <p class="policy-foot">These are our full terms, so you know before you play.</p>
     </div>
   </section>
 
@@ -1583,7 +1583,7 @@
       </details>
       <details>
         <summary>Which payment methods do you take?</summary>
-        <p>Tap <strong>Top up</strong>. <strong>Stripe:</strong> Apple Pay, Cash App Pay, debit/credit cards and Link. <strong>PayPal:</strong> Apple Pay, PayPal, debit/credit cards, plus Venmo and Pay Later when offered. Don't see Apple Pay? Open the site in Safari or Chrome (not inside Facebook) and make sure a card is in Apple Wallet.</p>
+        <p>Tap <strong>Top up</strong>. <strong>Stripe:</strong> Apple Pay, Cash App Pay, debit/credit cards and Link. <strong>PayPal:</strong> Apple Pay, PayPal, debit/credit cards, plus Venmo and Pay Later when offered. Don't see Apple Pay? Open the site in Safari or Chrome (not inside another app) and make sure a card is in Apple Wallet.</p>
       </details>
       <details>
         <summary>How do I claim a bonus?</summary>
@@ -1631,7 +1631,6 @@
         <ul>
           <li><a href="#faq">FAQ</a></li>
           <li><a data-message href="#">Message us</a></li>
-          <li><a data-facebook href="#" target="_blank" rel="noopener noreferrer">Facebook</a></li>
           <li><a href="#" data-signin-link hidden>Sign in</a></li>
           <li><a href="privacy.html">Privacy policy</a></li>
         </ul>
@@ -1905,7 +1904,7 @@
           openChat();
         }
       })
-      .catch(function () { say("We couldn't sign you in. Please try again, or message us on Facebook.", true); });
+      .catch(function () { say("We couldn't sign you in. Please try again in a minute.", true); });
   }
 
   // The sign-in window explains itself: when it opens from Top up it says why, then returns to normal.
@@ -1990,7 +1989,7 @@
       css.textContent = ".netbar{position:fixed;left:10px;right:10px;top:10px;z-index:2147483646;background:#0b1430;color:#f3ead2;border:1px solid #e3c06b;border-radius:14px;padding:14px 16px;font:15px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.5)}" +
         ".netbar b{color:#f1cf7a}.netbar ol{margin:6px 0 10px 18px;padding:0}.netbar .row{display:flex;gap:8px;flex-wrap:wrap}" +
         ".netbar button,.netbar a{font:600 14px system-ui,sans-serif;border-radius:999px;padding:8px 14px;text-decoration:none;cursor:pointer}" +
-        ".netbar [data-net-retry]{background:#e3c06b;color:#0b1430;border:0}.netbar a{color:#f1cf7a;border:1px solid #e3c06b}" +
+        ".netbar [data-net-retry]{background:#e3c06b;color:#0b1430;border:0}.netbar [data-net-msg]{background:none;color:#f1cf7a;border:1px solid #e3c06b}" +
         ".netbar [data-net-close]{position:absolute;right:8px;top:6px;background:none;border:0;color:#f3ead2;font-size:20px;padding:4px 8px}";
       document.head.appendChild(css);
       var d = document.createElement("div");
@@ -1998,25 +1997,39 @@
       d.innerHTML = '<button type="button" data-net-close aria-label="Close">×</button>' +
         "<b>Your phone can't reach us right now.</b> You may be seeing an old saved page, and the chat and wallet won't load until it connects. Try:" +
         "<ol><li>Switch between Wi-Fi and mobile data</li><li>Turn off any VPN or ad-blocker app</li><li>Settings → Private DNS → Off or Automatic</li></ol>" +
-        '<div class="row"><button type="button" data-net-retry>Try again</button><a href="https://www.facebook.com/megapayoutparadise" target="_blank" rel="noopener">Message us on Facebook</a></div>';
+        '<div class="row"><button type="button" data-net-retry>Try again</button><button type="button" data-net-msg>Message us</button></div>';
       document.body.appendChild(d);
       d.querySelector("[data-net-retry]").addEventListener("click", function () {
         var jobs = [];   // drop the saved copy so the next load is the real, current site
         if (window.caches && caches.keys) jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
         Promise.all(jobs).catch(function () {}).then(function () { location.reload(); });
       });
+      d.querySelector("[data-net-msg]").addEventListener("click", function () { d.remove(); shown = false; openChat(); });
       d.querySelector("[data-net-close]").addEventListener("click", function () { d.remove(); });
+      bar = d;
+      // Connection back? Take the alert away by itself.
+      var t = setInterval(function () {
+        if (!bar || !bar.isConnected) { clearInterval(t); return; }
+        both().then(function (ok) { if (ok) { clearInterval(t); bar.remove(); bar = null; shown = false; } });
+      }, 8000);
     }
+    var bar = null;
     function ping(url) {
       return fetch(url, { cache: "no-store", mode: "no-cors" }).then(function () { return true; }, function () { return false; });
     }
+    function both() {
+      return Promise.all([ping("/manifest.webmanifest?ping=" + Date.now()), ping(CHAT_URL + "/mpp-auth/health?ping=" + Date.now())])
+        .then(function (r) { return r[0] && r[1]; });
+    }
     function check() {
-      if (navigator.onLine === false) return show();
-      Promise.all([ping("/manifest.webmanifest?ping=" + Date.now()), ping(CHAT_URL + "/mpp-auth/health?ping=" + Date.now())])
-        .then(function (r) { if (!r[0] || !r[1]) setTimeout(function () {   // one retry, so a blip doesn't trigger it
-          Promise.all([ping("/manifest.webmanifest?ping=" + Date.now()), ping(CHAT_URL + "/mpp-auth/health?ping=" + Date.now())])
-            .then(function (r2) { if (!r2[0] || !r2[1]) show(); });
-        }, 4000); });
+      // Three tries over about 12 seconds before saying anything, so a blip or a phone just waking up doesn't trigger it.
+      var tries = 0;
+      (function go() {
+        both().then(function (ok) {
+          if (ok) return;
+          if (++tries >= 3) show(); else setTimeout(go, 6000);
+        });
+      })();
     }
     window.showNetHelp = show;
     window.netCheck = check;
