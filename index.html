@@ -2744,9 +2744,11 @@
       }
       liveGames.forEach(function (k) {
         var c = cards[k]; if (!c) return;
-        var g = gv(k), has = enabled && signedIn && st && g.has_account;
-        c.querySelector("[data-game-bal-row]").hidden = !has;
-        c.querySelector("[data-game-more]").hidden = !has;
+        // Every connected game looks the same once signed in, account or not (a new one shows $0.00).
+        var g = gv(k), has = enabled && signedIn && st && g.has_account, mineNow = enabled && signedIn && st;
+        c.querySelector("[data-game-bal-row]").hidden = !mineNow;
+        c.querySelector("[data-game-more]").hidden = !mineNow;
+        if (mineNow && !has) c.querySelector("[data-game-bal]").textContent = "$0.00";
         if (has) c.querySelector("[data-game-bal]").textContent = g.balance == null ? "…" : money(g.balance);
       });
       box.querySelector("[data-wallet-play]").hidden = !(mine && st.balance >= ((st.limits || {}).load_min || 1));
@@ -2940,6 +2942,7 @@
         }).catch(function (e) { note((e && e.error) || "We couldn't reach " + gname() + ". Please try again.", "err"); });
         return;
       }
+      if ((kind === "cash" || kind === "out") && st && !gv().has_account) { toast("There's nothing in " + gname() + " yet. Tap Play to put money in."); return; }
       (st ? Promise.resolve() : refresh()).then(function () { amountForm(kind); });
     }
     window.walletAct = act;
