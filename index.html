@@ -1997,6 +1997,23 @@
   // ===== Home-screen app (PWA) =====
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
+    // A phone that keeps the site (or the home-screen app) open in the background never reloads it, so
+    // players can sit on an old copy for days. When the site comes back on screen, check whether a newer
+    // version went live and, if so (and no window is open), reload it.
+    var siteStamp = null;
+    function stamp() {
+      return fetch("/?stamp=" + Date.now(), { method: "HEAD", cache: "no-store" })
+        .then(function (r) { return r.headers.get("last-modified") || r.headers.get("etag"); }).catch(function () { return null; });
+    }
+    window.addEventListener("load", function () { stamp().then(function (v) { siteStamp = v; }); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden || !siteStamp) return;
+      stamp().then(function (v) {
+        if (!v || v === siteStamp) return;
+        if (document.querySelector("dialog[open]")) { siteStamp = v; return; }
+        location.reload();
+      });
+    });
   }
 
   // Install popup, phones only. Android Chrome: our button opens the phone's own install

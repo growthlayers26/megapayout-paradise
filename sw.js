@@ -2,7 +2,7 @@
 // Pages: always try the network first (so players see the latest offers), fall back
 // to the last copy if they're offline. Site images/icons: serve the saved copy and
 // refresh it in the background. Chat, sign-in, payments and other sites are never touched.
-var CACHE = "mpp-v37";
+var CACHE = "mpp-v38";
 var PRECACHE = [
   "/",
   "/privacy.html",
@@ -32,7 +32,7 @@ self.addEventListener("fetch", function (event) {
 
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req).then(function (res) {
+      fetch(url.href, { cache: "no-store", credentials: "same-origin" }).then(function (res) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put(url.pathname === "/" ? "/" : req, copy); });
         return res;
