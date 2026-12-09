@@ -3094,7 +3094,9 @@
       post(path, extra).then(function (j) {
         if (mode === "load" && login && !j.pending) {
           var n = +extra.amount;
-          return refresh().then(function () { showLogin(login, "✓ $" + n + " is in your " + gname() + "."); });
+          showLogin(login, "✓ $" + n + " is in your " + gname() + ".");
+          refresh();
+          return;
         }
         note(j.message || "Done.", "ok");
         amountIn.value = "";
