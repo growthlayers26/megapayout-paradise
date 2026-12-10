@@ -1364,6 +1364,44 @@
             </div>
           </div>
         </article>
+        <article class="game" data-api-game="cashmachine" style="--g1:#6b2a8a;--g2:#24082e">
+          <div class="game-logo"><img src="assets/games/cashmachine-logo.png" alt="Cash Machine" loading="lazy"></div>
+          <div class="game-body">
+            <h3>Cash Machine</h3>
+            <p>Slots, fish games and more, with cash flying in.</p>
+            <a class="btn btn-ghost btn-sm" data-game-dl href="https://www.cashmachine777.com/" target="_blank" rel="noopener noreferrer">Download</a>
+            <div class="game-live" data-game-live hidden>
+              <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
+              <div class="game-btns">
+                <button class="btn btn-primary game-play" type="button" data-game-act="play">▶ Play</button>
+              </div>
+              <div class="game-more" data-game-more hidden>
+                <button type="button" class="link-btn" data-game-act="login">My login</button>
+                <button type="button" class="link-btn" data-game-act="cash">Move to wallet</button>
+                <button type="button" class="link-btn" data-game-act="out">Cash out</button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="game" data-api-game="gameroom" style="--g1:#8a6a1f;--g2:#2b1f06">
+          <div class="game-logo"><img src="assets/games/gameroom-logo.png" alt="Game Room" loading="lazy"></div>
+          <div class="game-body">
+            <h3>Game Room</h3>
+            <p>Classic Vegas slots and fish tables.</p>
+            <a class="btn btn-ghost btn-sm" data-game-dl href="https://www.gameroom777.com/" target="_blank" rel="noopener noreferrer">Download</a>
+            <div class="game-live" data-game-live hidden>
+              <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
+              <div class="game-btns">
+                <button class="btn btn-primary game-play" type="button" data-game-act="play">▶ Play</button>
+              </div>
+              <div class="game-more" data-game-more hidden>
+                <button type="button" class="link-btn" data-game-act="login">My login</button>
+                <button type="button" class="link-btn" data-game-act="cash">Move to wallet</button>
+                <button type="button" class="link-btn" data-game-act="out">Cash out</button>
+              </div>
+            </div>
+          </div>
+        </article>
         <article class="game" style="--g1:#1f7a5a;--g2:#0a2b20">
           <div class="game-logo"><img src="assets/games/dragonfury-logo.png" alt="Dragon Fury" loading="lazy"></div>
           <div class="game-body">
@@ -2715,7 +2753,7 @@
     var dlg = document.getElementById("gv");
     if (!box || !cards.gamevault || !dlg || !SIGNIN_ON) return;
     var liveGames = [], cur = "gamevault";
-    var NAMES = { gamevault: "Game Vault", juwa: "Juwa", milkyway: "Milkyway", firekirin: "Fire Kirin" };
+    var NAMES = { gamevault: "Game Vault", juwa: "Juwa", milkyway: "Milkyway", firekirin: "Fire Kirin", cashmachine: "Cash Machine", gameroom: "Game Room" };
     var msg = dlg.querySelector("[data-gv-msg]"), form = dlg.querySelector('[data-gv-view="amount"]');
     var amountIn = dlg.querySelector("[data-gv-amount]"), go = dlg.querySelector("[data-gv-go]");
     var st = null, mode = null, busy = false, enabled = false, payOn = { card: false, paypal: false, chime: false, paypal_send: false }, provider = null;
