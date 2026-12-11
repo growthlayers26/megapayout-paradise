@@ -1906,6 +1906,7 @@
       // Chat still loading: open it as soon as it is ready; if it still isn't there after a
       // while, check whether this phone can reach us at all and say what to try.
       window.openChatWhenReady = true;
+      if (window.startChat) window.startChat();
       toast("Opening the chat…");
       setTimeout(function () { if (!window.chatReady && window.netCheck) window.netCheck(); }, 12000);
     }
@@ -1936,6 +1937,7 @@
   function finishSignin(id) {
     store(false, ID_KEY, JSON.stringify(id));
     identityApplied = false;
+    if (window.startChat) window.startChat();
     renderAccount();
     renderReferral();
     renderReviewForm();
@@ -2164,6 +2166,8 @@
     renderReviewForm();
     if (window.walletRefresh) window.walletRefresh();
     say("You're signed out.");
+    document.cookie = "cw_conversation=; path=/; max-age=0";
+    if (chatStarted) setTimeout(function () { location.reload(); }, 400);
     phoneMode = "signin";
     signinContext();
     document.getElementById("gsi-button").hidden = false;
@@ -2460,7 +2464,7 @@
         revStatus.classList.add("is-error");
         if (res.status === 409 || res.status === 401) {
           // Signed in before reviews existed (or the sign-in is stale): sign in once more.
-          store(false, ID_KEY, null); store(false, ID_KEY + "_chat", null); identityApplied = false; renderAccount(); renderReferral(); renderReviewForm();
+          store(false, ID_KEY, null); store(false, ID_KEY + "_chat", null); document.cookie = "cw_conversation=; path=/; max-age=0"; identityApplied = false; renderAccount(); renderReferral(); renderReviewForm();
           revStatus.textContent = "Please sign in again, then post your review.";
           openSignin();
           return;
@@ -2892,8 +2896,26 @@
   });
   renderReferral();
 
-  // Chatwoot live chat (self-hosted)
-  if (CHAT_TOKEN) {
+  // Chatwoot live chat (self-hosted). It loads only for signed-in players, and opens straight onto the player's
+  // own chat session (from our server), so every phone and browser shows the same conversation and its history.
+  // (Loading it anonymously first and switching to the account a moment later split chats in two.)
+  var chatStarted = false;
+  function startChat() {
+    if (!CHAT_TOKEN || chatStarted) return;
+    var me = getIdentity();
+    if (SIGNIN_ON && !me) return;
+    chatStarted = true;
+    if (!me) return loadChatWidget();
+    fetch(AUTH_BASE + "/chat/token", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier: me.identifier, identifier_hash: me.identifier_hash }) })
+      .then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+      .then(function (r) {
+        if (r && r.token) document.cookie = "cw_conversation=" + r.token + "; path=/; max-age=15552000; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+        loadChatWidget();
+      });
+  }
+  window.startChat = startChat;
+  function loadChatWidget() {
     window.chatwootSettings = {
       position: "right",
       type: "standard",
@@ -2920,6 +2942,8 @@
     };
     document.body.appendChild(s);
   }
+  startChat();
+  if (/[?&]chat=1/.test(location.search) && SIGNIN_ON && !getIdentity()) setTimeout(openChat, 600);
   // ===== Wallet + Game Vault through the website =====
   // The chat server holds the wallet and talks to Game Vault (its keys never reach the browser).
   // If the server says the wallet is off, nothing here shows and the old download cards stay as they were.
