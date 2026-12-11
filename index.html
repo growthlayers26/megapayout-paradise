@@ -2376,6 +2376,7 @@
   function bad(inp, msg) { if (inp) return fieldErr(inp, msg); say(msg, true); return false; }
   function phonePost(path, body) {
     return fetch(AUTH_BASE + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .catch(function () { throw new Error("We couldn't connect. Please check your internet and try again."); })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var er = new Error(j.error || "Please try again in a minute."); er.data = j; throw er; } return j; }); });
   }
   function busy(form, on, msg) {
