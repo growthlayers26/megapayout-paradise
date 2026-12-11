@@ -1193,6 +1193,14 @@
     50% { transform: scale(.95,1.05) rotate(-2deg); } 75% { transform: scale(1.1,1.16) rotate(4deg); filter: brightness(1.2); } }
   .game.is-hot { border-color: rgba(255,122,24,.55); box-shadow: 0 0 0 1px rgba(255,122,24,.25), 0 18px 40px -20px rgba(255,90,20,.55); }
   @media (prefers-reduced-motion: reduce) { .hot-flame { animation: none; } }
+
+  /* Welcome-back invite box (players arriving from the win-back email) */
+  .wb-box { position: fixed; left: 50%; bottom: 86px; transform: translateX(-50%); z-index: 60; width: min(92vw, 420px);
+    display: grid; gap: 10px; padding: 18px 44px 18px 18px; border-radius: 18px; font-size: 17px; line-height: 1.45; color: #fff;
+    background: linear-gradient(180deg, #1b2547, #10162c); border: 1px solid rgba(233,196,106,.55); box-shadow: 0 24px 50px -18px rgba(0,0,0,.9); }
+  .wb-box b { color: var(--gold); }
+  .wb-box .btn { min-height: 50px; width: 100%; }
+  .wb-x { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; font-size: 22px; cursor: pointer; }
 </style>
 </head>
 <body id="top">
@@ -3807,9 +3815,40 @@
       return post("/wallet").then(function (j) {
         if (j.enabled === false) { enabled = false; st = null; } else { st = j; }
         render();
+        if (wbToken() && !wbBox) wbClaim();
       }).catch(function () { render(); });
     }
     window.walletRefresh = refresh;
+
+    // Welcome-back invite (?wb=token from our email): keep the token, ask them to sign in, then add the $5 Free Play once.
+    var wbBox = null;
+    function wbToken() { try { return localStorage.getItem("wb_token") || ""; } catch (e) { return ""; } }
+    function wbDone() { try { localStorage.removeItem("wb_token"); } catch (e) {} if (wbBox) { wbBox.remove(); wbBox = null; } }
+    function wbShow(html, signinBtn) {
+      if (!wbBox) { wbBox = document.createElement("div"); wbBox.className = "wb-box"; wbBox.setAttribute("role", "status"); document.body.appendChild(wbBox); }
+      wbBox.innerHTML = html + (signinBtn ? '<button type="button" class="btn btn-primary" data-wb-signin>Sign in with Google</button>' : "") +
+        '<button type="button" class="wb-x" aria-label="Close" data-wb-x>×</button>';
+      var b = wbBox.querySelector("[data-wb-signin]");
+      if (b) b.addEventListener("click", function () { var s = document.querySelector("[data-signin]"); if (s) s.click(); });
+      wbBox.querySelector("[data-wb-x]").addEventListener("click", function () { wbBox.remove(); wbBox = null; });
+    }
+    function wbClaim() {
+      var t = wbToken(); if (!t) return;
+      if (!getIdentity()) { wbShow("<b>Welcome back! 🎉</b><span>Sign in to get your <b>$5 Free Play</b>.</span>", true); return; }
+      post("/wb/claim", { t: t }).then(function (j) {
+        wbDone(); wbShow("<b>Welcome back! 🎉</b><span>" + (j.message || "Your $5 Free Play is in your wallet.") +
+          " Cash out once your wallet reaches $15 (the $5 is taken off then).</span>", false);
+        refresh();
+      }).catch(function (err) {
+        if (err && err.error && !/sign in/i.test(err.error)) { wbDone(); wbShow("<span>" + err.error + "</span>", false); }
+      });
+    }
+    (function () {
+      var m = location.search.match(/[?&]wb=([A-Za-z0-9_-]{8,40})/);
+      if (m) { try { localStorage.setItem("wb_token", m[1]); } catch (e) {} history.replaceState(null, "", location.pathname + location.hash); }
+      if (wbToken()) setTimeout(wbClaim, 800);
+      window.addEventListener("storage", function (e) { if (e.key === "mpp_chat_identity" && wbToken()) wbClaim(); });
+    })();
 
     function show(view, eyebrow, title) {
       dlg.querySelectorAll("[data-gv-view]").forEach(function (v) { v.hidden = v.getAttribute("data-gv-view") !== view; });
