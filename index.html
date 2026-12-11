@@ -3837,7 +3837,7 @@
       if (!getIdentity()) { wbShow("<b>Welcome back! 🎉</b><span>Sign in to get your <b>$5 Free Play</b>.</span>", true); return; }
       post("/wb/claim", { t: t }).then(function (j) {
         wbDone(); wbShow("<b>Welcome back! 🎉</b><span>" + (j.message || "Your $5 Free Play is in your wallet.") +
-          " Cash out once your wallet reaches $15 (the $5 is taken off then).</span>", false);
+          " Once your balance reaches $15 you can cash out $5.</span>", false);
         refresh();
       }).catch(function (err) {
         if (err && err.error && !/sign in/i.test(err.error)) { wbDone(); wbShow("<span>" + err.error + "</span>", false); }
