@@ -205,6 +205,8 @@
   .pay-card-main { border-color: var(--gold); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); }
   .pay-card .pay-accepts { display: flex; flex-wrap: wrap; gap: 6px; }
   .pay-card .pay-sub { margin: 0; }
+  .pay-name-field { margin: -4px 0 0; padding: 14px 16px; border-radius: 14px; border: 1px dashed var(--gold); background: rgba(0,0,0,.18); }
+  .pay-name-field b { color: var(--gold); }
   .chip-gpay { background: #fff; border-color: #fff; color: #3c4043; }
   .pay-fine { font-size: 15px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
   .amt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
@@ -1245,8 +1247,6 @@
     <p class="topup-lead" data-gv-lead></p>
     <div class="amt-chips" data-gv-chips></div>
     <label class="amt"><span>$</span><input type="number" inputmode="numeric" min="1" step="1" aria-label="Amount in dollars" data-gv-amount></label>
-    <label class="field" data-gv-payname-row hidden><span data-gv-payname-label>Your first and last name on Chime</span>
-      <input type="text" maxlength="60" autocomplete="name" placeholder="e.g. Tonya Reyes" data-gv-payname></label>
     <div data-gv-payout hidden>
       <label class="field"><span>Send it with</span>
         <select data-gv-method><option>Chime</option><option>PayPal</option></select></label>
@@ -1266,6 +1266,8 @@
         <span class="pay-head"><span class="pay-name">Send with Chime</span><span class="pay-arrow" aria-hidden="true">→</span></span>
         <span class="pay-sub">Send any amount from your Chime app.</span>
       </button>
+      <label class="field pay-name-field" data-gv-payname-row hidden><span data-gv-payname-label>Chime: your first and last name, as it shows on Chime <b>(required)</b></span>
+        <input type="text" maxlength="60" autocomplete="name" placeholder="e.g. Tonya Reyes" data-gv-payname></label>
       <p class="pay-fine">Card and PayPal: you type the amount on Stripe's or PayPal's own secure page, and pick the way that suits you. Chime: send any amount. Either way it's in your wallet by itself, then tap Play on any game.</p>
     </div>
   </form>
@@ -3797,6 +3799,9 @@
         payBox.querySelector('[data-gv-provider="stripe"]').hidden = !payOn.card;
         payBox.querySelector('[data-gv-provider="paypal"]').hidden = !payOn.paypal;
         payBox.querySelector('[data-gv-provider="chime"]').hidden = !payOn.chime;
+        var pnRow = dlg.querySelector("[data-gv-payname-row]"), pnIn = dlg.querySelector("[data-gv-payname]");
+        pnRow.hidden = !payOn.chime;
+        if (!pnIn.value) { try { pnIn.value = localStorage.getItem("wallet_payname") || ""; } catch (x) {} }
       } else if (kind === "load") {
         show("amount", "Load " + gname(), "Load from your wallet");
         dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". Loads go straight into your " + gname() + " account.";
@@ -3864,6 +3869,7 @@
       dlg.querySelector("[data-gv-send-from]").append(document.createTextNode("We'll find it by your name on " + app + ": "), Object.assign(document.createElement("b"), { textContent: name }));
       dlg.querySelector("[data-gv-name-input]").value = name;
       dlg.querySelector("[data-gv-name-edit]").hidden = true;
+      if (name) { try { localStorage.setItem("wallet_payname", name); } catch (x) {} }
     }
     dlg.querySelector("[data-gv-name-change]").addEventListener("click", function () {
       dlg.querySelector("[data-gv-name-edit]").hidden = false;
@@ -3923,8 +3929,8 @@
         var lim = (st && st.deposit) || {};
         var pv = (e.submitter && e.submitter.getAttribute("data-gv-provider")) || provider || (payOn.card ? "stripe" : "paypal");
         var payRow = dlg.querySelector("[data-gv-payname-row]"), payIn = dlg.querySelector("[data-gv-payname]");
-        var sends = pv === "chime" || pv === "paypal-send", payname = sends && !payRow.hidden ? payIn.value.trim() : "";
-        if (payname && payname.split(/\s+/).length < 2) { note("Type your first and last name, the way it shows on your " + (pv === "chime" ? "Chime" : "PayPal") + ".", "err"); payIn.focus(); return; }
+        var sends = pv === "chime", payname = sends ? payIn.value.trim() : "";
+        if (sends && payname.split(/\s+/).filter(Boolean).length < 2) { note("Type your first and last name, the way it shows on your " + (pv === "chime" ? "Chime" : "PayPal") + ".", "err"); payIn.focus(); return; }
         busy = true; payBox.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
         note(pv === "paypal" ? "Opening PayPal…" : "Opening secure checkout…");
         post("/wallet/deposit", { provider: pv, payname: payname || undefined }).then(function (j) {
