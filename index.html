@@ -3866,8 +3866,8 @@
     });
     // "Add money" / "Top up": the automatic card + PayPal form when the server has them on (signed-in players).
     window.walletDeposit = function () {
-      if (!enabled || !(payOn.card || payOn.paypal || payOn.chime || payOn.paypal_send) || !getIdentity()) return false;
-      act("deposit");
+      if (!enabled || !(payOn.card || payOn.paypal) || !getIdentity()) return false;
+      topup.showModal();   // the original Top up window; its card / PayPal tiles open a wallet-tagged checkout
       return true;
     };
     payBox.querySelectorAll("[data-gv-provider]").forEach(function (b) {
@@ -3997,9 +3997,18 @@
           a.removeAttribute("target");
           a.addEventListener("click", function (e) {
             e.preventDefault();
-            topup.close();
-            provider = p[0];
-            act("deposit");
+            if (a.getAttribute("aria-busy") === "true") return;
+            var sub = a.querySelector(".pay-sub"), was = sub ? sub.textContent : "";
+            a.setAttribute("aria-busy", "true");
+            if (sub) sub.textContent = p[0] === "paypal" ? "Opening PayPal…" : "Opening secure checkout…";
+            post("/wallet/deposit", { provider: p[0] }).then(function (j) {
+              try { sessionStorage.setItem("mpp_deposit_from", String(st ? st.balance : 0)); } catch (x) {}
+              window.location.href = j.url;
+            }).catch(function (err) {
+              a.removeAttribute("aria-busy");
+              if (sub) sub.textContent = (err && err.error) || "Checkout didn't open. Please try again.";
+              setTimeout(function () { if (sub) sub.textContent = was; }, 6000);
+            });
           });
         });
       });
@@ -4008,11 +4017,14 @@
         " right from your wallet: tap Play, pick how much, and you're in." + (off.length ? " For the other games, download and message us." : "");
       var lead = topup.querySelector(".topup-lead");
       if (lead) lead.textContent = (payOn.card || payOn.paypal || payOn.chime || payOn.paypal_send)
-        ? (payOn.chime ? "Paying with Cash App? Pay, then message us and we'll add it to your wallet. Card, PayPal and Chime go in by themselves: use Add money on your wallet."
-                       : "Pay with Chime or Cash App, then message us and we'll add it to your wallet. Card and PayPal go in by themselves: use Add money on your wallet.")
+        ? (payOn.card || payOn.paypal
+            ? "Card and PayPal: you type the amount on their page, and it goes into your wallet by itself. Paid with Chime? Message us and we'll add it."
+            : "Pay with Chime or Cash App, then message us and we'll add it to your wallet.")
         : "Pay with Stripe, PayPal or Chime, then message us. We'll add it to your wallet in minutes, and you load it into any game yourself.";
       var m = topup.querySelector(".topup-msg");
-      if (m) m.textContent = "Paid? Message us to add it to your wallet";
+      if (m) m.textContent = "Paid with Chime? Message us to add it";
+      var ch = topup.querySelector(".pay-chime > .pay-sub:last-child");
+      if (ch) ch.innerHTML = "Open Chime, tap <strong>Pay Anyone</strong>, scan the code or paste the $ChimeSign, then message us and we'll add it to your wallet.";
       render();
       refresh().then(depositReturn);
       setInterval(function () { if (!document.hidden && getIdentity() && !dlg.open) refresh(); }, 30000);
