@@ -339,6 +339,24 @@
   .account-row strong { display: block; }
   .account-row small { color: var(--muted); word-break: break-all; }
   .signin-actions { display: grid; gap: 10px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .auth-terms { margin: 12px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); text-align: center; }
+  .auth-terms a { color: var(--gold); }
+  .acct-sec { margin: 0 0 16px; padding: 16px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface-2); text-align: left; }
+  .acct-sec h3 { margin: 0 0 8px; font-size: 19px; }
+  .acct-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line-strong); }
+  .acct-item:first-of-type { border-top: 0; }
+  .acct-item span { display: block; font-size: 15px; color: var(--muted); }
+  .acct-item strong { display: block; font-size: 18px; word-break: break-all; }
+  .acct-item .btn { flex: none; }
+  .acct-form { padding: 4px 0 14px; }
+  .acct-form input:not([type=checkbox]) { width: 100%; }
+  .acct-btns { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .acct-btns .btn { flex: 1 1 140px; }
+  .acct-out-all { display: block; margin: 10px 0 0; font-size: 16px; }
+  .acct-msg { margin: 10px 0 0; font-size: 16px; min-height: 0; }
+  .acct-msg.is-error { color: #ff9b9b; }
+  .acct-msg.is-ok { color: #8fe3a8; }
   .or-line { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 16px; margin: 2px 0 14px; }
   .or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--line-strong); }
   /* sign-in polish: big, clear, one step at a time (easy for older players) */
@@ -1300,7 +1318,9 @@
         <label class="auth-label" for="su-pw">Password</label>
         <div class="auth-pw"><input id="su-pw" name="password" type="password" autocomplete="new-password" maxlength="128" placeholder="At least 8 characters"><button type="button" data-pw-eye aria-label="Show password"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <div class="pw-meter" aria-hidden="true"><i></i></div><p class="auth-hint" data-pw-label>Use 8 or more characters. Mixing letters, numbers and symbols makes it stronger.</p>
+        <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
         <button class="btn btn-primary auth-go" type="submit">Create Account →</button>
+        <p class="auth-terms">By creating an account, you confirm you're 18 or older and agree to our <a href="#policies" data-close-signin>Terms and Privacy Policy</a>.</p>
       </form>
       <form class="auth-form" data-auth="number" novalidate hidden>
         <h3 data-number-h>Reset your password</h3>
@@ -1334,6 +1354,35 @@
       <img alt="" data-acct-img hidden>
       <div><strong data-acct-name></strong><small data-acct-email></small></div>
     </div>
+    <section class="acct-sec" data-acct-sec>
+      <h3>Account settings</h3>
+      <div class="acct-item"><div><span>Mobile number</span><strong data-acct-v="phone">…</strong></div><button class="btn btn-ghost btn-sm" type="button" data-acct-edit="phone">Change</button></div>
+      <form class="acct-form" data-acct-form="phone" novalidate hidden>
+        <div data-acct-step="num"><label class="auth-label" for="ac-phone">New mobile number</label>
+          <div class="auth-tel"><span>+1</span><input id="ac-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="10-digit number"></div>
+          <p class="auth-hint">We'll text a 6-digit code to the new number.</p></div>
+        <div data-acct-step="code" hidden><label class="auth-label" for="ac-code">Code we texted to the new number</label>
+          <input id="ac-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"></div>
+        <div class="acct-btns"><button class="btn btn-primary" type="submit">Text me a code</button><button class="btn btn-ghost" type="button" data-acct-cancel>Cancel</button></div>
+      </form>
+      <div class="acct-item"><div><span>Email</span><strong data-acct-v="email">…</strong></div><button class="btn btn-ghost btn-sm" type="button" data-acct-edit="email">Change</button></div>
+      <form class="acct-form" data-acct-form="email" novalidate hidden>
+        <label class="auth-label" for="ac-email">New email</label>
+        <input id="ac-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="you@gmail.com">
+        <div class="acct-btns"><button class="btn btn-primary" type="submit">Save email</button><button class="btn btn-ghost" type="button" data-acct-cancel>Cancel</button></div>
+      </form>
+      <div class="acct-item"><div><span>Password</span><strong data-acct-v="password">…</strong></div><button class="btn btn-ghost btn-sm" type="button" data-acct-edit="password">Change</button></div>
+      <form class="acct-form" data-acct-form="password" novalidate hidden>
+        <div data-acct-cur><label class="auth-label" for="ac-cur">Current password</label>
+          <div class="auth-pw"><input id="ac-cur" name="current" type="password" autocomplete="current-password" maxlength="128"><button type="button" data-pw-eye aria-label="Show password"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+        <label class="auth-label" for="ac-new">New password</label>
+        <div class="auth-pw"><input id="ac-new" name="password" type="password" autocomplete="new-password" maxlength="128" placeholder="At least 8 characters"><button type="button" data-pw-eye aria-label="Show password"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <p class="auth-hint">Changing your password signs you out on your other devices.</p>
+        <div class="acct-btns"><button class="btn btn-primary" type="submit">Save password</button><button class="btn btn-ghost" type="button" data-acct-cancel>Cancel</button></div>
+      </form>
+      <button class="link-btn acct-out-all" type="button" data-signout-all>Sign out of all other devices</button>
+      <p class="acct-msg" data-acct-msg role="status" aria-live="polite"></p>
+    </section>
     <label class="optin"><input type="checkbox" data-optin-acct> <span>Email me bonuses, streak reminders and promos (untick to unsubscribe)</span></label>
     <div class="signin-actions">
       <a class="btn btn-primary" data-message href="#">Open my chat</a>
@@ -1959,6 +2008,26 @@
   function getIdentity() {
     try { return JSON.parse(store(true, ID_KEY) || "null"); } catch (e) { return null; }
   }
+  (function () {   // every call to our server carries this device's session, so "Sign out of all devices" reaches it
+    var of = window.fetch; if (!of) return;
+    window.fetch = function (u, o) {
+      var ours = String(u && u.url || u).indexOf(CHAT_URL) === 0;
+      try {
+        if (ours && o && typeof o.body === "string" && o.body.indexOf('"identifier_hash"') >= 0) {
+          var id = getIdentity(), b = JSON.parse(o.body);
+          if (id && id.sess_at && b.identifier === id.identifier && !b.sess_at) {
+            b.sess_at = id.sess_at; b.sess_sig = id.sess_sig;
+            o = Object.assign({}, o, { body: JSON.stringify(b) });
+          }
+        }
+      } catch (e) {}
+      var p = of.call(this, u, o);
+      if (ours) p.then(function (r) {
+        if (r.status === 401) r.clone().json().then(function (j) { if (j && j.signed_out && window.forceSignedOut) window.forceSignedOut(); }).catch(function () {});
+      }).catch(function () {});
+      return p;
+    };
+  })();
   // Google refuses sign-in inside the Facebook / Instagram in-app browsers.
   function isInAppBrowser() {
     return /(FBAN|FBAV|FB_IAB|FBIOS|Instagram|MicroMessenger|Snapchat)|Line\//i.test(navigator.userAgent || "");
@@ -1991,6 +2060,7 @@
     var optRow = signin.querySelector("[data-optin-acct]"); if (optRow && optRow.closest("label")) optRow.closest("label").hidden = signedIn && !id.email;
     signin.querySelector(".signin-out").hidden = signedIn;
     signin.querySelector(".signin-state").hidden = !signedIn;
+    if (signedIn && window.acctLoad) window.acctLoad();
   }
 
   function applyIdentity() {
@@ -2159,7 +2229,9 @@
     if (on && inApp) signin.querySelector(".inapp").hidden = true;   // phone sign-in replaces "open in browser"
     googleVisible();
   }
+  var upShownAt = 0;
   function authView(mode) {
+    if (mode === "signup" && !upShownAt) upShownAt = Date.now();
     authMode = mode;
     signin.classList.toggle("auth-on", !authBox.hidden);   // the forms carry their own title: no second heading above them
     var why = authBox.querySelector("[data-auth-why]");
@@ -2398,7 +2470,8 @@
     hideEmailFix();
     phoneNum = d; codeFor = "signup";
     busy(fUp, true, "Checking your details…");
-    phonePost("/signup", { first: first, last: last, phone: d, email: em, password: fUp.password.value, keep_email: em.toLowerCase() === keptEmail })
+    phonePost("/signup", { first: first, last: last, phone: d, email: em, password: fUp.password.value, keep_email: em.toLowerCase() === keptEmail,
+      website: fUp.website.value, ms: upShownAt ? Date.now() - upShownAt : -1 })
       .then(function (r) { showCode(r.to); })
       .catch(function (err) {
         var j = err.data || {};
@@ -2443,7 +2516,7 @@
   });
   fCode.querySelector("[data-code-resend]").addEventListener("click", function () {
     if (codeFor === "signup") { resendWait(30); phonePost("/signup", { first: fUp.first.value.trim(), last: fUp.last.value.trim(), phone: phoneNum,
-      email: fUp.email.value.trim(), password: fUp.password.value, keep_email: fUp.email.value.trim().toLowerCase() === keptEmail })
+      email: fUp.email.value.trim(), password: fUp.password.value, keep_email: fUp.email.value.trim().toLowerCase() === keptEmail, ms: 99999 })
       .then(function (r) { say("New code sent to " + (r.to || "your phone") + "."); }).catch(function (err) { say(err.message, true); }); return; }
     resendWait(30);
     phonePost(codeFor === "reset" ? "/password/forgot" : "/phone/start", { phone: phoneNum })
@@ -2524,6 +2597,129 @@
     });
   });
   try { if (sessionStorage.getItem("reopen_chat_after_fix")) { sessionStorage.removeItem("reopen_chat_after_fix"); setTimeout(function () { toast("All fixed. Opening your chat…"); openChat(); }, 1500); } } catch (e) {}
+  var acct = signin.querySelector("[data-acct-sec]"), acctMsg = acct.querySelector("[data-acct-msg]"), acctInfo = null;
+  function acctSay(t, kind) { acctMsg.textContent = t || ""; acctMsg.className = "acct-msg" + (kind ? " is-" + kind : ""); }
+  function acctPost(path, extra) {
+    var id = getIdentity() || {};
+    return phonePost(path, Object.assign({ identifier: id.identifier, identifier_hash: id.identifier_hash }, extra || {}));
+  }
+  function keepSession(r) {   // after a password change or sign-out-everywhere, this device gets the new session
+    var id = getIdentity(); if (!id || !r || !r.sess_at) return;
+    id.sess_at = r.sess_at; id.sess_sig = r.sess_sig; store(false, ID_KEY, JSON.stringify(id));
+  }
+  function acctShow(r) {
+    acctInfo = r;
+    acct.querySelector('[data-acct-v="phone"]').textContent = r.phone || "Not added";
+    acct.querySelector('[data-acct-v="email"]').textContent = r.email || "Not added";
+    acct.querySelector('[data-acct-v="password"]').textContent = r.has_password ? "••••••••" : "Not set";
+    acct.querySelector('[data-acct-edit="password"]').textContent = r.has_password ? "Change" : "Set";
+    acct.querySelector("[data-acct-cur]").hidden = !r.has_password;
+  }
+  function acctLoad() {
+    if (!getIdentity()) return;
+    acctPost("/account").then(acctShow).catch(function () {});
+  }
+  window.acctLoad = acctLoad;
+  acctLoad();
+  function acctClose() {
+    acct.querySelectorAll(".acct-form").forEach(function (f) { f.hidden = true; f.reset(); });
+    var pf = acct.querySelector('[data-acct-form="phone"]');
+    pf.querySelector('[data-acct-step="num"]').hidden = false; pf.querySelector('[data-acct-step="code"]').hidden = true;
+    pf.querySelector("[type=submit]").textContent = "Text me a code";
+  }
+  acct.querySelectorAll("[data-acct-edit]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var f = acct.querySelector('[data-acct-form="' + b.dataset.acctEdit + '"]'), open = f.hidden;
+      acctClose(); acctSay("");
+      if (open) { f.hidden = false; var first = f.querySelector("input:not([type=hidden])"); if (b.dataset.acctEdit === "password" && acctInfo && !acctInfo.has_password) first = f.password; if (first) first.focus(); }
+    });
+  });
+  acct.querySelectorAll("[data-acct-cancel]").forEach(function (b) { b.addEventListener("click", function () { acctClose(); acctSay(""); }); });
+  acct.querySelectorAll("[data-pw-eye]").forEach(function (b) {
+    b.addEventListener("click", function () { var i = b.parentNode.querySelector("input"); var show = i.type === "password"; i.type = show ? "text" : "password"; b.setAttribute("aria-label", show ? "Hide password" : "Show password"); });
+  });
+  function acctBusy(f, on) { var b = f.querySelector("[type=submit]"); b.disabled = on; b.classList.toggle("is-busy", on); }
+  acct.querySelector('[data-acct-form="password"]').addEventListener("submit", function (ev) {
+    ev.preventDefault(); var f = ev.target;
+    if (f.password.value.length < 8) { acctSay("Your new password needs at least 8 characters.", "error"); f.password.focus(); return; }
+    acctBusy(f, true);
+    acctPost("/account/password", { current: f.current.value, password: f.password.value })
+      .then(function (r) { keepSession(r); acctClose(); acctShow(Object.assign({}, acctInfo, { has_password: true })); acctSay("Password saved. Your other devices were signed out.", "ok"); })
+      .catch(function (err) { acctSay(err.message, "error"); var fld = err.data && err.data.field; if (fld === "current") f.current.focus(); else f.password.focus(); })
+      .then(function () { acctBusy(f, false); });
+  });
+  var acctKeep = "";
+  acct.querySelector('[data-acct-form="email"]').addEventListener("submit", function (ev) {
+    ev.preventDefault(); var f = ev.target, em = f.email.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)) { acctSay("Please enter your full email, like name@gmail.com.", "error"); f.email.focus(); return; }
+    acctBusy(f, true);
+    acctPost("/account/email", { email: em, keep_email: em.toLowerCase() === acctKeep })
+      .then(function (r) {
+        var id = getIdentity(); if (id) { id.email = r.email; store(false, ID_KEY, JSON.stringify(id)); }
+        acctClose(); acctShow(Object.assign({}, acctInfo, { email: r.email })); renderAccount(); acctSay("Email saved.", "ok");
+      })
+      .catch(function (err) {
+        var j = err.data || {};
+        if (j.suggest) { f.email.value = j.suggest; acctKeep = em.toLowerCase(); acctSay("Did you mean " + j.suggest + "? We fixed it. Tap Save email again to use it.", "error"); }
+        else acctSay(err.message, "error");
+        f.email.focus();
+      })
+      .then(function () { acctBusy(f, false); });
+  });
+  acct.querySelector('[data-acct-form="phone"]').addEventListener("submit", function (ev) {
+    ev.preventDefault(); var f = ev.target, codeStep = !f.querySelector('[data-acct-step="code"]').hidden;
+    var d = f.phone.value.replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+    if (d.length !== 10) { acctSay("Enter a 10-digit US mobile number.", "error"); f.phone.focus(); return; }
+    acctBusy(f, true);
+    if (!codeStep) {
+      acctPost("/account/phone/start", { phone: d })
+        .then(function (r) {
+          f.querySelector('[data-acct-step="num"]').hidden = true; f.querySelector('[data-acct-step="code"]').hidden = false;
+          f.querySelector("[type=submit]").textContent = "Verify new number"; f.code.focus();
+          acctSay("We texted a code to " + (r.to || "your new number") + ".", "ok");
+        })
+        .catch(function (err) { acctSay(err.message, "error"); f.phone.focus(); })
+        .then(function () { acctBusy(f, false); });
+      return;
+    }
+    acctPost("/account/phone/verify", { phone: d, code: f.code.value.replace(/\D/g, "") })
+      .then(function (r) {
+        var id = getIdentity(); if (id) { id.phone = r.phone; store(false, ID_KEY, JSON.stringify(id)); }
+        acctClose(); acctShow(Object.assign({}, acctInfo, { phone: r.phone })); acctSay("Number changed. Sign in with " + r.phone + " from now on.", "ok");
+      })
+      .catch(function (err) { acctSay(err.message, "error"); f.code.focus(); })
+      .then(function () { acctBusy(f, false); });
+  });
+  acct.querySelector('[data-acct-form="phone"]').code.addEventListener("input", function (ev) {
+    var f = ev.target.form; if (ev.target.value.replace(/\D/g, "").length === 6 && f.requestSubmit) f.requestSubmit();
+  });
+  signin.querySelector("[data-signout-all]").addEventListener("click", function () {
+    if (!confirm("Sign out of every other phone and computer? You'll stay signed in here.")) return;
+    acctPost("/account/signout-all").then(function (r) { keepSession(r); acctSay("Done. You're signed out everywhere else.", "ok"); })
+      .catch(function (err) { acctSay(err.message, "error"); });
+  });
+  try {
+    if (sessionStorage.getItem("signed_out_note") && !getIdentity()) {
+      sessionStorage.removeItem("signed_out_note");
+      try { localStorage.setItem(HAD_KEY, "1"); } catch (e) {}
+      (function wait(tries) {
+        if (phoneOn === null && tries > 0) return setTimeout(function () { wait(tries - 1); }, 250);
+        openSignin();
+        var n = signin.querySelector("[data-auth-note]");
+        n.textContent = "For your safety you were signed out, because the password was changed or someone chose to sign out everywhere. Please sign in again.";
+        n.hidden = false;
+        if (!signin.open) signin.showModal();
+      })(0);
+    }
+  } catch (e) {}
+  signin.querySelectorAll("[data-close-signin]").forEach(function (a) { a.addEventListener("click", function () { signin.close(); }); });
+  window.forceSignedOut = function () {
+    if (!getIdentity()) return;
+    try { sessionStorage.setItem("signed_out_note", "1"); } catch (e) {}
+    signin.querySelector("[data-signout]").click();
+    say("You were signed out. Please sign in again.");
+    if (!signin.open) signin.showModal();
+  };
   signin.querySelector("[data-signout]").addEventListener("click", function () {
     store(false, ID_KEY, null);
     store(false, ID_KEY + "_chat", null);
