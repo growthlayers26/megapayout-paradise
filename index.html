@@ -1249,8 +1249,7 @@
       <button class="btn btn-paypal" type="submit" data-gv-provider="paypal" hidden>Pay with PayPal</button>
       <button class="btn btn-ghost" type="submit" data-gv-provider="chime" hidden>Send with Chime</button>
       <button class="btn btn-ghost" type="submit" data-gv-provider="paypal-send" hidden>Send from my PayPal app</button>
-      <p class="pay-fine">You pay on Stripe's or PayPal's own secure page (by card you type the amount there). As soon as the payment goes through, it's in your wallet by itself. Then tap Play on any game.</p>
-      <button class="link-btn gv-reset" type="button" data-gv-other>Other ways to pay (Chime, Cash App)</button>
+      <p class="pay-fine">Card and PayPal: you type the amount on Stripe's or PayPal's own secure page. Chime or PayPal app: send any amount. Either way it's in your wallet by itself, then tap Play on any game.</p>
     </div>
   </form>
   <div data-gv-view="send" hidden>
@@ -3620,7 +3619,7 @@
       var waiting = (st.history || []).filter(function (h) { return h.status === "held" || h.status === "check" || h.status === "pending"; });
       var sends = (st.deposit && st.deposit.waiting) || [];
       box.querySelector("[data-wallet-sub]").textContent = sends.length && !waiting.length
-        ? "Waiting for your " + sends.map(function (w) { return (w.provider === "chime" ? "Chime" : "PayPal") + " $" + w.amount; }).join(", ") + ". It lands here by itself."
+        ? "Waiting for your " + sends.map(function (w) { return (w.provider === "chime" ? "Chime" : "PayPal") + (+w.amount ? " $" + w.amount : " payment"); }).join(", ") + ". It lands here by itself."
         : waiting.length
         ? waiting.length + " on hold: " + waiting.map(function (h) { return label(h) + " " + money(Math.abs(h.amount)); }).join(", ")
         : st.balance >= ((st.limits || {}).load_min || 1) ? "Tap Play on any game. We'll ask how much to put in." : "Add money, then tap Play on any game below.";
@@ -3750,11 +3749,12 @@
       payBox.hidden = kind !== "deposit";
       go.hidden = kind === "deposit";
       chips.innerHTML = "";
+      chips.hidden = amountIn.closest(".amt").hidden = kind === "deposit";   // deposits: the amount is chosen on the pay page / in the app
       if (kind === "deposit") {
         var dl = (st && st.deposit) || {};
         show("amount", "Add money", "Add money to your wallet");
-        dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". From " + money(dl.min || 10) + " to " + money(dl.max || 500) + " with PayPal. It's in your wallet the moment the payment goes through.";
-        picks = [20, 50, 100, 200];
+        dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". Pick how you pay. It goes into your wallet by itself.";
+        picks = [];
         payBox.querySelector('[data-gv-provider="stripe"]').hidden = !payOn.card;
         payBox.querySelector('[data-gv-provider="paypal"]').hidden = !payOn.paypal;
         payBox.querySelector('[data-gv-provider="chime"]').hidden = !payOn.chime;
@@ -3788,7 +3788,6 @@
         chips.appendChild(b);
       });
       amountIn.value = "";
-      if (kind === "deposit") amountIn.value = 20;
       if ((kind === "withdraw" || kind === "out") && dayLeft < (lim.cashout_min || 20)) note("You've cashed out " + money(dayMax) + " in the last 24 hours. You can cash out again a little later.", "err");
       else if (kind === "out" && Math.floor(g.balance || 0) < (lim.cashout_min || 20)) note("You need at least " + money(lim.cashout_min || 20) + " in " + gname() + " to cash out.", "err");
       else if (kind === "withdraw" && Math.floor(wal) < (lim.cashout_min || 20)) note("Your wallet needs at least " + money(lim.cashout_min || 20) + " to withdraw.", "err");
@@ -3839,17 +3838,20 @@
     });
     function showSend(j) {
       var chime = j.provider === "chime";
-      var app = chime ? "Chime" : "PayPal", shown = (+j.amount).toFixed(2).replace(/\.00$/, "");
+      var app = chime ? "Chime" : "PayPal", shown = (+j.amount).toFixed(2).replace(/\.00$/, ""), any = !(+j.amount);
       sendProv = j.provider;
       dlg.querySelector("[data-gv-send-amt]").textContent = "$" + shown;
+      dlg.querySelector("[data-gv-send-amt]").closest(".cred").hidden = any;
       dlg.querySelector("[data-gv-send-lead]").textContent = "Send it from your " + app + ". It goes into your wallet by itself, usually within a few minutes. No note needed.";
       setSendName(j.name || "");
       dlg.querySelector("[data-gv-send-via]").textContent = chime ? "Chime $ChimeSign" : "PayPal";
       dlg.querySelector("[data-gv-send-to]").textContent = j.pay_to;
-      dlg.querySelector("[data-gv-send-fine]").textContent = j.known
+      dlg.querySelector("[data-gv-send-fine]").textContent = any
+        ? "Send any amount from your " + app + ". Whatever arrives from that name goes into your wallet by itself, usually within a few minutes."
+        : j.known
         ? "Sent more or less than $" + shown + "? That's fine: whatever arrives from your " + app + " goes in."
         : "Send $" + shown + " in the next 15 minutes so we know it's you. After this first time, any amount you send goes in by itself.";
-      show("send", chime ? "Send with Chime" : "Send with PayPal", "Send $" + shown);
+      show("send", chime ? "Send with Chime" : "Send with PayPal", any ? "Send any amount" : "Send $" + shown);
       try { sessionStorage.setItem("mpp_deposit_from", String(st ? st.balance : 0)); } catch (x) {}
     }
     dlg.querySelector("[data-gv-send-done]").addEventListener("click", function () {
@@ -3866,31 +3868,28 @@
     });
     // "Add money" / "Top up": the automatic card + PayPal form when the server has them on (signed-in players).
     window.walletDeposit = function () {
-      if (!enabled || !(payOn.card || payOn.paypal) || !getIdentity()) return false;
-      topup.showModal();   // the original Top up window; its card / PayPal tiles open a wallet-tagged checkout
+      if (!enabled || !(payOn.card || payOn.paypal || payOn.chime || payOn.paypal_send) || !getIdentity()) return false;
+      act("deposit");
       return true;
     };
     payBox.querySelectorAll("[data-gv-provider]").forEach(function (b) {
       b.addEventListener("click", function () { provider = b.getAttribute("data-gv-provider"); });
     });
-    dlg.querySelector("[data-gv-other]").addEventListener("click", function () { dlg.close(); topup.showModal(); });
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (busy) return;
       var amt = amountIn.value.trim(), path, extra = { amount: amt };
-      var byCard = mode === "deposit" && ((e.submitter && e.submitter.getAttribute("data-gv-provider")) || provider) === "stripe";
-      if (!byCard && (!/^\d+$/.test(amt) || +amt < 1)) { note("Enter a whole-dollar amount.", "err"); return; }
+      if (mode !== "deposit" && (!/^\d+$/.test(amt) || +amt < 1)) { note("Enter a whole-dollar amount.", "err"); return; }
       if (mode === "deposit") {
         var lim = (st && st.deposit) || {};
         var pv = (e.submitter && e.submitter.getAttribute("data-gv-provider")) || provider || (payOn.card ? "stripe" : "paypal");
-        if (pv === "paypal" && (+amt < (lim.min || 10) || +amt > (lim.max || 500))) { note("Add from " + money(lim.min || 10) + " to " + money(lim.max || 500) + ".", "err"); return; }
         var payRow = dlg.querySelector("[data-gv-payname-row]"), payIn = dlg.querySelector("[data-gv-payname]");
         var sends = pv === "chime" || pv === "paypal-send", payname = sends && !payRow.hidden ? payIn.value.trim() : "";
         if (payname && payname.split(/\s+/).length < 2) { note("Type your first and last name, the way it shows on your " + (pv === "chime" ? "Chime" : "PayPal") + ".", "err"); payIn.focus(); return; }
         busy = true; payBox.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
         note(pv === "paypal" ? "Opening PayPal…" : "Opening secure checkout…");
-        post("/wallet/deposit", { amount: +amt, provider: pv, payname: payname || undefined }).then(function (j) {
+        post("/wallet/deposit", { provider: pv, payname: payname || undefined }).then(function (j) {
           if (j.manual) {
             busy = false; payBox.querySelectorAll("button").forEach(function (b) { b.disabled = false; });
             showSend(j); return;
@@ -3997,18 +3996,9 @@
           a.removeAttribute("target");
           a.addEventListener("click", function (e) {
             e.preventDefault();
-            if (a.getAttribute("aria-busy") === "true") return;
-            var sub = a.querySelector(".pay-sub"), was = sub ? sub.textContent : "";
-            a.setAttribute("aria-busy", "true");
-            if (sub) sub.textContent = p[0] === "paypal" ? "Opening PayPal…" : "Opening secure checkout…";
-            post("/wallet/deposit", { provider: p[0] }).then(function (j) {
-              try { sessionStorage.setItem("mpp_deposit_from", String(st ? st.balance : 0)); } catch (x) {}
-              window.location.href = j.url;
-            }).catch(function (err) {
-              a.removeAttribute("aria-busy");
-              if (sub) sub.textContent = (err && err.error) || "Checkout didn't open. Please try again.";
-              setTimeout(function () { if (sub) sub.textContent = was; }, 6000);
-            });
+            topup.close();
+            provider = p[0];
+            act("deposit");
           });
         });
       });
@@ -4017,14 +4007,11 @@
         " right from your wallet: tap Play, pick how much, and you're in." + (off.length ? " For the other games, download and message us." : "");
       var lead = topup.querySelector(".topup-lead");
       if (lead) lead.textContent = (payOn.card || payOn.paypal || payOn.chime || payOn.paypal_send)
-        ? (payOn.card || payOn.paypal
-            ? "Card and PayPal: you type the amount on their page, and it goes into your wallet by itself. Paid with Chime? Message us and we'll add it."
-            : "Pay with Chime or Cash App, then message us and we'll add it to your wallet.")
+        ? (payOn.chime ? "Paying with Cash App? Pay, then message us and we'll add it to your wallet. Card, PayPal and Chime go in by themselves: use Add money on your wallet."
+                       : "Pay with Chime or Cash App, then message us and we'll add it to your wallet. Card and PayPal go in by themselves: use Add money on your wallet.")
         : "Pay with Stripe, PayPal or Chime, then message us. We'll add it to your wallet in minutes, and you load it into any game yourself.";
       var m = topup.querySelector(".topup-msg");
-      if (m) m.textContent = "Paid with Chime? Message us to add it";
-      var ch = topup.querySelector(".pay-chime > .pay-sub:last-child");
-      if (ch) ch.innerHTML = "Open Chime, tap <strong>Pay Anyone</strong>, scan the code or paste the $ChimeSign, then message us and we'll add it to your wallet.";
+      if (m) m.textContent = "Paid? Message us to add it to your wallet";
       render();
       refresh().then(depositReturn);
       setInterval(function () { if (!document.hidden && getIdentity() && !dlg.open) refresh(); }, 30000);
