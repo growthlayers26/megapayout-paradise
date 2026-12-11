@@ -197,6 +197,8 @@
   .send-warn .link-btn { font-size: 16px; }
   .send-warn { margin: 4px 0 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid #f5b94a; background: rgba(245,185,74,.12); color: #ffd98a; font-size: 16px; font-weight: 600; line-height: 1.4; }
   [data-gv-view="send"] [data-gv-send-amt] { font-size: 20px; font-weight: 800; }
+  .pay-pick .btn { flex-direction: column; gap: 4px; }
+  .pay-pick .pm { display: block; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; opacity: .9; line-height: 1.3; }
   .pay-fine { font-size: 15px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
   .amt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .amt-chips button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font: 600 16px Inter, sans-serif; cursor: pointer; }
@@ -1245,11 +1247,10 @@
     </div>
     <button class="btn btn-primary" type="submit" data-gv-go>Load</button>
     <div class="pay-pick" data-gv-pay hidden>
-      <button class="btn btn-primary" type="submit" data-gv-provider="stripe" hidden>Pay by card</button>
-      <button class="btn btn-paypal" type="submit" data-gv-provider="paypal" hidden>Pay with PayPal</button>
-      <button class="btn btn-ghost" type="submit" data-gv-provider="chime" hidden>Send with Chime</button>
-      <button class="btn btn-ghost" type="submit" data-gv-provider="paypal-send" hidden>Send from my PayPal app</button>
-      <p class="pay-fine">Card and PayPal: you type the amount on Stripe's or PayPal's own secure page. Chime or PayPal app: send any amount. Either way it's in your wallet by itself, then tap Play on any game.</p>
+      <button class="btn btn-primary" type="submit" data-gv-provider="stripe" hidden>Pay by card<small class="pm">Apple Pay · Google Pay · Cash App Pay · Link · Visa · Mastercard · Amex</small></button>
+      <button class="btn btn-paypal" type="submit" data-gv-provider="paypal" hidden>Pay with PayPal<small class="pm">PayPal · Apple Pay · Venmo · Pay Later · debit &amp; credit cards</small></button>
+      <button class="btn btn-ghost" type="submit" data-gv-provider="chime" hidden>Send with Chime<small class="pm">Send any amount from your Chime app</small></button>
+      <p class="pay-fine">Card and PayPal: you type the amount on Stripe's or PayPal's own secure page, and pick the way that suits you. Chime: send any amount. Either way it's in your wallet by itself, then tap Play on any game.</p>
     </div>
   </form>
   <div data-gv-view="send" hidden>
@@ -3780,7 +3781,6 @@
         payBox.querySelector('[data-gv-provider="stripe"]').hidden = !payOn.card;
         payBox.querySelector('[data-gv-provider="paypal"]').hidden = !payOn.paypal;
         payBox.querySelector('[data-gv-provider="chime"]').hidden = !payOn.chime;
-        payBox.querySelector('[data-gv-provider="paypal-send"]').hidden = !payOn.paypal_send;
       } else if (kind === "load") {
         show("amount", "Load " + gname(), "Load from your wallet");
         dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". Loads go straight into your " + gname() + " account.";
