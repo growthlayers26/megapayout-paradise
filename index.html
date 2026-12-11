@@ -1880,12 +1880,6 @@
     var id = getIdentity();
     if (!id || !window.chatReady || identityApplied) return;
     identityApplied = true;
-    // The chat keeps its own session. If it is still on an anonymous one from before this player signed in
-    // (or on someone else's), messages would arrive with no account attached: start the chat clean first.
-    if (store(true, ID_KEY + "_chat") !== id.identifier) {
-      try { window.$chatwoot.reset(); } catch (e) {}
-    }
-    store(false, ID_KEY + "_chat", id.identifier);
     window.$chatwoot.setUser(id.identifier, {
       name: id.name || undefined,
       // email deliberately NOT sent to the chat system: agents must never see player emails
@@ -2908,10 +2902,6 @@
       // Otherwise phones use the sticky "Message us" bar, so the extra bubble is hidden there.
       hideMessageBubble: SIGNIN_ON || window.matchMedia("(max-width: 760px)").matches
     };
-    window.addEventListener("chatwoot:error", function () {
-      store(false, ID_KEY + "_chat", null);
-      identityApplied = false;
-    });
     window.addEventListener("chatwoot:ready", function () {
       window.chatReady = true;
       if (/[?&]chat=1/.test(location.search)) {
