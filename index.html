@@ -1302,6 +1302,10 @@
       <form class="auth-form" data-auth="signup" novalidate hidden>
         <h3>Create your account</h3>
         <p class="auth-sub">It takes a minute, and your welcome gift is waiting.</p>
+        <p class="auth-hint">Played here before? Tap <strong>Continue with Google</strong> or <strong>Sign In</strong> instead, so your chat, wallet and games stay with you.</p>
+        <div class="email-fix" data-name-fix hidden><span data-name-fix-text></span>
+          <div class="email-fix-btns"><button class="btn btn-primary" type="button" data-name-signin>Sign in instead</button><button class="btn btn-ghost" type="button" data-name-new>I'm new here</button></div>
+        </div>
         <span class="auth-label">Your real name</span>
         <div class="auth-name"><input name="first" autocomplete="given-name" maxlength="30" placeholder="First name" aria-label="First name"><input name="last" autocomplete="family-name" maxlength="30" placeholder="Last name" aria-label="Last name"></div>
         <p class="auth-hint">Use your real first and last name.</p>
@@ -2447,6 +2451,14 @@
 
   // Sign Up (with email typo help: gmial.com -> "Did you mean …@gmail.com?")
   var keptEmail = "", emailFix = fUp.querySelector("[data-email-fix]");
+  var sameOk = false, nameFix = fUp.querySelector("[data-name-fix]");
+  function hideNameFix() { nameFix.hidden = true; sameOk = false; }
+  fUp.first.addEventListener("input", hideNameFix); fUp.last.addEventListener("input", hideNameFix);
+  fUp.querySelector("[data-name-signin]").addEventListener("click", function () { hideNameFix(); say(""); authView("signin"); });
+  fUp.querySelector("[data-name-new]").addEventListener("click", function () {
+    sameOk = true; nameFix.hidden = true; say("");
+    if (fUp.requestSubmit) fUp.requestSubmit();
+  });
   function hideEmailFix() { emailFix.hidden = true; }
   fUp.email.addEventListener("input", hideEmailFix);
   fUp.querySelector("[data-email-use]").addEventListener("click", function () {
@@ -2470,11 +2482,12 @@
     hideEmailFix();
     phoneNum = d; codeFor = "signup";
     busy(fUp, true, "Checking your details…");
-    phonePost("/signup", { first: first, last: last, phone: d, email: em, password: fUp.password.value, keep_email: em.toLowerCase() === keptEmail,
+    phonePost("/signup", { first: first, last: last, phone: d, email: em, password: fUp.password.value, keep_email: em.toLowerCase() === keptEmail, same_ok: sameOk,
       website: fUp.website.value, ms: upShownAt ? Date.now() - upShownAt : -1, device: deviceId() })
       .then(function (r) { if (r.identifier) { busy(fUp, false); phoneDone(r); return; } showCode(r.to); })
       .catch(function (err) {
         var j = err.data || {};
+        if (j.name_match) { nameFix.querySelector("[data-name-fix-text]").textContent = err.message; nameFix.hidden = false; say(""); return; }
         if (j.suggest) {
           emailFix.setAttribute("data-suggest", j.suggest);
           emailFix.querySelector("[data-email-fix-to]").textContent = j.suggest;
@@ -2516,7 +2529,7 @@
   });
   fCode.querySelector("[data-code-resend]").addEventListener("click", function () {
     if (codeFor === "signup") { resendWait(30); phonePost("/signup", { first: fUp.first.value.trim(), last: fUp.last.value.trim(), phone: phoneNum,
-      email: fUp.email.value.trim(), password: fUp.password.value, keep_email: fUp.email.value.trim().toLowerCase() === keptEmail, ms: 99999 })
+      email: fUp.email.value.trim(), password: fUp.password.value, keep_email: fUp.email.value.trim().toLowerCase() === keptEmail, same_ok: sameOk, ms: 99999 })
       .then(function (r) { say("New code sent to " + (r.to || "your phone") + "."); }).catch(function (err) { say(err.message, true); }); return; }
     resendWait(30);
     phonePost(codeFor === "reset" ? "/password/forgot" : "/phone/start", { phone: phoneNum })
