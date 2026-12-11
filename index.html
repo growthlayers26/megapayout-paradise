@@ -205,8 +205,12 @@
   .pay-card-main { border-color: var(--gold); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); }
   .pay-card .pay-accepts { display: flex; flex-wrap: wrap; gap: 6px; }
   .pay-card .pay-sub { margin: 0; }
-  .pay-name-field { margin: -4px 0 0; padding: 14px 16px; border-radius: 14px; border: 1px dashed var(--gold); background: rgba(0,0,0,.18); }
-  .pay-name-field b { color: var(--gold); }
+  .pay-card[hidden] { display: none; }
+  .pay-card-chime { cursor: default; }
+  .pay-card-chime:hover { border-color: var(--line-strong); }
+  .pay-card-chime .field { margin: 4px 0 2px; }
+  .pay-card-chime .field b { color: var(--gold); }
+  .pay-card-chime .btn { width: 100%; margin: 0; }
   .chip-gpay { background: #fff; border-color: #fff; color: #3c4043; }
   .pay-fine { font-size: 15px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
   .amt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
@@ -1262,12 +1266,13 @@
         <span class="pay-head"><span class="pay-name">Pay with PayPal</span><span class="pay-arrow" aria-hidden="true">→</span></span>
         <span class="pay-accepts"><span class="chip chip-paypal">PayPal</span><span class="chip chip-apple">Apple Pay</span><span class="chip">Venmo</span><span class="chip">Pay Later</span><span class="chip">Debit &amp; credit cards</span></span>
       </button>
-      <button class="pay-card" type="submit" data-gv-provider="chime" hidden>
-        <span class="pay-head"><span class="pay-name">Send with Chime</span><span class="pay-arrow" aria-hidden="true">→</span></span>
-        <span class="pay-sub">Send any amount from your Chime app.</span>
-      </button>
-      <label class="field pay-name-field" data-gv-payname-row hidden><span data-gv-payname-label>Chime: your first and last name, as it shows on Chime <b>(required)</b></span>
-        <input type="text" maxlength="60" autocomplete="name" placeholder="e.g. Tonya Reyes" data-gv-payname></label>
+      <div class="pay-card pay-card-chime" data-gv-chime-card hidden>
+        <span class="pay-head"><span class="pay-name">Send with Chime</span></span>
+        <span class="pay-sub">Send any amount from your Chime app. Type your name exactly as it shows on Chime, so we can find your payment.</span>
+        <label class="field" data-gv-payname-row><span data-gv-payname-label>Your first and last name on Chime <b>(required)</b></span>
+          <input type="text" maxlength="60" autocomplete="name" placeholder="e.g. Tonya Reyes" data-gv-payname></label>
+        <button class="btn btn-primary" type="submit" data-gv-provider="chime">Send with Chime →</button>
+      </div>
       <p class="pay-fine">Card and PayPal: you type the amount on Stripe's or PayPal's own secure page, and pick the way that suits you. Chime: send any amount. Either way it's in your wallet by itself, then tap Play on any game.</p>
     </div>
   </form>
@@ -3798,9 +3803,9 @@
         picks = [];
         payBox.querySelector('[data-gv-provider="stripe"]').hidden = !payOn.card;
         payBox.querySelector('[data-gv-provider="paypal"]').hidden = !payOn.paypal;
-        payBox.querySelector('[data-gv-provider="chime"]').hidden = !payOn.chime;
+        payBox.querySelector("[data-gv-chime-card]").hidden = !payOn.chime;
         var pnRow = dlg.querySelector("[data-gv-payname-row]"), pnIn = dlg.querySelector("[data-gv-payname]");
-        pnRow.hidden = !payOn.chime;
+        pnRow.hidden = false;
         if (!pnIn.value) { try { pnIn.value = localStorage.getItem("wallet_payname") || ""; } catch (x) {} }
       } else if (kind === "load") {
         show("amount", "Load " + gname(), "Load from your wallet");
@@ -3916,6 +3921,9 @@
       act("deposit");
       return true;
     };
+    dlg.querySelector("[data-gv-payname]").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); dlg.querySelector('[data-gv-provider="chime"]').click(); }
+    });
     payBox.querySelectorAll("[data-gv-provider]").forEach(function (b) {
       b.addEventListener("click", function () { provider = b.getAttribute("data-gv-provider"); });
     });
