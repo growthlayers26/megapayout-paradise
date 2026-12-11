@@ -2472,8 +2472,8 @@
     phoneNum = d; codeFor = "signup";
     busy(fUp, true, "Checking your details…");
     phonePost("/signup", { first: first, last: last, phone: d, email: em, password: fUp.password.value, keep_email: em.toLowerCase() === keptEmail,
-      website: fUp.website.value, ms: upShownAt ? Date.now() - upShownAt : -1 })
-      .then(function (r) { showCode(r.to); })
+      website: fUp.website.value, ms: upShownAt ? Date.now() - upShownAt : -1, device: deviceId() })
+      .then(function (r) { if (r.identifier) { busy(fUp, false); phoneDone(r); return; } showCode(r.to); })
       .catch(function (err) {
         var j = err.data || {};
         if (j.suggest) {
