@@ -2925,7 +2925,7 @@
         c.querySelector("[data-game-more]").hidden = !mineNow;
         if (mineNow && !has) c.querySelector("[data-game-bal]").textContent = "$0.00";
         if (has) c.querySelector("[data-game-bal]").textContent = g.balance == null ? "…" : money(g.balance);
-        // A game waiting for something from the player (Game Vault's Midnight Party choice) says so on its card.
+        // A game waiting for something from the player (Game Vault's Midnight Party, Juwa's Wager Bonus) says so on its card.
         var nt = c.querySelector("[data-game-notice]");
         if (!nt) {
           nt = document.createElement("p"); nt.className = "game-notice"; nt.setAttribute("data-game-notice", ""); nt.hidden = true;
@@ -3048,6 +3048,7 @@
     methodIn.addEventListener("change", handleLabel);
 
     function noticeText(g) {
+      if (g && g.notice_text) return g.notice_text;   // the server names the game's promotion (Midnight Party, Wager Bonus, ...)
       if (g && g.notice === "midnight")
         return "⚠️ Before you load or cash back: open the " + g.name + " app and choose Yes or No on the \"Midnight Party\" question.";
       return "";
