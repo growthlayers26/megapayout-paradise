@@ -1880,6 +1880,12 @@
     var id = getIdentity();
     if (!id || !window.chatReady || identityApplied) return;
     identityApplied = true;
+    // The chat keeps its own session. If it is still on an anonymous one from before this player signed in
+    // (or on someone else's), messages would arrive with no account attached: start the chat clean first.
+    if (store(true, ID_KEY + "_chat") !== id.identifier) {
+      try { window.$chatwoot.reset(); } catch (e) {}
+    }
+    store(false, ID_KEY + "_chat", id.identifier);
     window.$chatwoot.setUser(id.identifier, {
       name: id.name || undefined,
       // email deliberately NOT sent to the chat system: agents must never see player emails
@@ -2154,6 +2160,7 @@
   try { if (sessionStorage.getItem("reopen_chat_after_fix")) { sessionStorage.removeItem("reopen_chat_after_fix"); setTimeout(function () { toast("All fixed. Opening your chat…"); openChat(); }, 1500); } } catch (e) {}
   signin.querySelector("[data-signout]").addEventListener("click", function () {
     store(false, ID_KEY, null);
+    store(false, ID_KEY + "_chat", null);
     identityApplied = false;
     if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
     // Forget this player's chat in this browser, so the next person here starts fresh.
@@ -2459,7 +2466,7 @@
         revStatus.classList.add("is-error");
         if (res.status === 409 || res.status === 401) {
           // Signed in before reviews existed (or the sign-in is stale): sign in once more.
-          store(false, ID_KEY, null); identityApplied = false; renderAccount(); renderReferral(); renderReviewForm();
+          store(false, ID_KEY, null); store(false, ID_KEY + "_chat", null); identityApplied = false; renderAccount(); renderReferral(); renderReviewForm();
           revStatus.textContent = "Please sign in again, then post your review.";
           openSignin();
           return;
@@ -2901,6 +2908,10 @@
       // Otherwise phones use the sticky "Message us" bar, so the extra bubble is hidden there.
       hideMessageBubble: SIGNIN_ON || window.matchMedia("(max-width: 760px)").matches
     };
+    window.addEventListener("chatwoot:error", function () {
+      store(false, ID_KEY + "_chat", null);
+      identityApplied = false;
+    });
     window.addEventListener("chatwoot:ready", function () {
       window.chatReady = true;
       if (/[?&]chat=1/.test(location.search)) {
