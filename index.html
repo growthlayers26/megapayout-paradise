@@ -1523,6 +1523,7 @@
             <h3>Game Vault</h3>
             <p>Fish games and slots, the original vault floor.</p>
             <a class="btn btn-ghost btn-sm" data-game-dl href="https://download.gamevault999.com" target="_blank" rel="noopener noreferrer">Download</a>
+            <a class="btn btn-primary btn-sm game-msg" data-game-msg data-message href="#">Message us to load</a>
             <div class="game-live" data-game-live hidden>
               <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
               <div class="game-btns">
@@ -1542,6 +1543,7 @@
             <h3>Juwa</h3>
             <p>A deep library and smooth play.</p>
             <a class="btn btn-ghost btn-sm" data-game-dl href="https://dl.juwa777.com/" target="_blank" rel="noopener noreferrer">Download</a>
+            <a class="btn btn-primary btn-sm game-msg" data-game-msg data-message href="#">Message us to load</a>
             <div class="game-live" data-game-live hidden>
               <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
               <div class="game-btns">
@@ -1561,6 +1563,7 @@
             <h3>Milkyway</h3>
             <p>Big, bright and easy to pick up.</p>
             <a class="btn btn-ghost btn-sm" data-game-dl href="https://milkywayapp.xyz/" target="_blank" rel="noopener noreferrer">Download</a>
+            <a class="btn btn-primary btn-sm game-msg" data-game-msg data-message href="#">Message us to load</a>
             <div class="game-live" data-game-live hidden>
               <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
               <div class="game-btns">
@@ -1580,6 +1583,7 @@
             <h3>Fire Kirin</h3>
             <p>Fast-paced fish games.</p>
             <a class="btn btn-ghost btn-sm" data-game-dl href="https://start.firekirin.xyz:8580/" target="_blank" rel="noopener noreferrer">Download</a>
+            <a class="btn btn-primary btn-sm game-msg" data-game-msg data-message href="#">Message us to load</a>
             <div class="game-live" data-game-live hidden>
               <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
               <div class="game-btns">
@@ -1599,6 +1603,7 @@
             <h3>Cash Machine</h3>
             <p>Slots, fish games and more, with cash flying in.</p>
             <a class="btn btn-ghost btn-sm" data-game-dl href="https://www.cashmachine777.com/" target="_blank" rel="noopener noreferrer">Download</a>
+            <a class="btn btn-primary btn-sm game-msg" data-game-msg data-message href="#">Message us to load</a>
             <div class="game-live" data-game-live hidden>
               <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
               <div class="game-btns">
@@ -1618,6 +1623,26 @@
             <h3>Game Room</h3>
             <p>Classic Vegas slots and fish tables.</p>
             <a class="btn btn-ghost btn-sm" data-game-dl href="https://www.gameroom777.com/" target="_blank" rel="noopener noreferrer">Download</a>
+            <a class="btn btn-primary btn-sm game-msg" data-game-msg data-message href="#">Message us to load</a>
+            <div class="game-live" data-game-live hidden>
+              <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
+              <div class="game-btns">
+                <button class="btn btn-primary game-play" type="button" data-game-act="play">▶ Play</button>
+              </div>
+              <div class="game-more" data-game-more hidden>
+                <button type="button" class="link-btn" data-game-act="login">My login</button>
+                <button type="button" class="link-btn" data-game-act="cash">Move to wallet</button>
+                <button type="button" class="link-btn" data-game-act="out">Cash out</button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="game" data-api-game="orionstars" style="--g1:#6a2fb0;--g2:#1c0b3a">
+          <div class="game-logo"><span style="font:800 1.35rem/1.1 Poppins,system-ui,sans-serif;letter-spacing:.06em;text-align:center;color:#fff">ORION<br>STARS</span></div>
+          <div class="game-body">
+            <h3>Orion Stars</h3>
+            <p>Star-bright slots and fish games.</p>
+            <a class="btn btn-primary btn-sm game-msg" data-game-msg data-message href="#">Message us to load</a>
             <div class="game-live" data-game-live hidden>
               <p class="game-bal" data-game-bal-row hidden>In game: <strong data-game-bal>…</strong></p>
               <div class="game-btns">
@@ -1637,6 +1662,7 @@
             <h3>Dragon Fury</h3>
             <p>Our newest floor. Download, then ask us to load you up.</p>
             <a class="btn btn-ghost btn-sm" href="https://www.dragonfury.club/" target="_blank" rel="noopener noreferrer">Download</a>
+            <a class="btn btn-primary btn-sm game-msg" data-message href="#">Message us to load</a>
           </div>
         </article>
       </div>
@@ -3615,6 +3641,7 @@
         var on = enabled && liveGames.indexOf(k) >= 0, c = cards[k], d = c.querySelector("[data-game-dl]");
         c.querySelector("[data-game-live]").hidden = !on;
         if (d) d.hidden = on;
+        var gm = c.querySelector("[data-game-msg]"); if (gm) gm.hidden = on;
       });
       // The wallet card shows to everyone once the wallet is on; signed-out visitors get a sign-in prompt in it.
       box.hidden = !enabled;
