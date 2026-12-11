@@ -341,6 +341,65 @@
   .signin-actions { display: grid; gap: 10px; }
   .or-line { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; margin: 2px 0 14px; }
   .or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--line-strong); }
+  /* sign-in polish: big, clear, one step at a time (easy for older players) */
+  .auth-step { margin: 0 0 6px; font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--gold); }
+  .auth-step:empty { display: none; }
+  .auth-why { margin: 0 0 12px; font-size: 16px; color: var(--gold); font-weight: 600; }
+  #signin.auth-on .signin-out > .eyebrow, #signin.auth-on .signin-out > h2, #signin.auth-on .signin-out > .topup-lead { display: none; }
+  #signin.auth-on .auth-box { margin-top: 6px; }
+  .auth-note { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: rgba(255,193,7,.12); border: 1px solid rgba(255,193,7,.5); font-size: 16px; line-height: 1.45; color: var(--text); }
+  .auth-tabs button { font-size: 18px; min-height: 54px; }
+  .auth-form h3 { font-size: 28px; }
+  .auth-form .auth-sub { font-size: 17px; line-height: 1.45; color: var(--text); opacity: .85; }
+  .auth-label { font-size: 17px; }
+  .auth-form input { font-size: 19px; min-height: 58px; }
+  .auth-hint { font-size: 15px; line-height: 1.4; }
+  .auth-go { min-height: 58px; font-size: 19px; position: relative; }
+  .auth-box .link-btn { font-size: 16px; padding: 8px 4px; min-height: 44px; }
+  .is-bad, .auth-form input.is-bad { border-color: #ff8a80 !important; box-shadow: 0 0 0 2px rgba(255,138,128,.25); }
+  .field-err { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: #ff9d94; }
+  .field-err::before { content: "⚠ "; }
+  .btn.is-busy { color: transparent !important; pointer-events: none; }
+  .btn.is-busy::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+    border: 3px solid var(--gold-ink, #111); border-right-color: transparent; animation: authspin .7s linear infinite; }
+  @keyframes authspin { to { transform: rotate(360deg); } }
+  .otp { position: relative; margin-top: 4px; }
+  .otp input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; z-index: 2; font-size: 16px; caret-color: transparent; }
+  .otp-boxes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .otp-boxes span { height: 64px; border-radius: 12px; border: 1.5px solid var(--line-strong); background: rgba(0,0,0,.25); display: grid; place-items: center; font-size: 30px; font-weight: 700; color: var(--text); }
+  .otp-boxes span.is-cur { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,.3); }
+  .otp.is-bad .otp-boxes span { border-color: #ff8a80; }
+  .pw-meter { height: 6px; border-radius: 6px; background: rgba(255,255,255,.12); overflow: hidden; margin-top: 8px; }
+  .pw-meter i { display: block; height: 100%; width: 0; border-radius: 6px; transition: width .2s, background .2s; }
+  .auth-tel span { font-size: 19px; }
+  /* Sign In / Sign Up tabs */
+  .auth-box[hidden], .auth-box [hidden] { display: none !important; }
+  .auth-box { text-align: left; margin-bottom: 14px; }
+  .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 16px; background: rgba(0,0,0,.28); border: 1px solid var(--line-strong); margin-bottom: 18px; }
+  .auth-tabs button { font: inherit; font-size: 17px; font-weight: 700; padding: 12px 8px; border-radius: 12px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+  .auth-tabs button.is-on { background: linear-gradient(180deg, #74e3a3, #4fc987); color: #08140d; box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+  .auth-form { display: grid; gap: 6px; }
+  .auth-form h3 { font-size: 26px; margin: 0; }
+  .auth-form .auth-sub { margin: 0 0 8px; color: var(--muted); font-size: 15px; }
+  .auth-label { font-size: 15px; font-weight: 600; margin-top: 8px; }
+  .auth-form input { width: 100%; font: inherit; font-size: 17px; padding: 14px; border-radius: 14px; border: 1px solid var(--line-strong); background: rgba(0,0,0,.25); color: var(--text); }
+  .auth-form input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .auth-name { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .auth-tel { display: flex; border: 1px solid var(--line-strong); border-radius: 14px; background: rgba(0,0,0,.25); overflow: hidden; }
+  .auth-tel span { display: grid; place-items: center; padding: 0 16px; font-weight: 700; border-right: 1px solid var(--line-strong); }
+  .auth-tel input { border: 0; border-radius: 0; background: transparent; }
+  .auth-pw { position: relative; }
+  .auth-pw input { padding-right: 52px; }
+  .auth-pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border: 0; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+  .auth-hint { margin: 0; font-size: 13px; color: var(--muted); }
+  .auth-form input[name=code] { font-size: 26px; letter-spacing: 8px; text-align: center; }
+  .auth-go { width: 100%; margin-top: 14px; font-size: 18px; }
+  .auth-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; margin-top: 4px; }
+  .auth-row.center { justify-content: center; gap: 22px; margin-top: 10px; }
+  .email-fix { margin-top: 6px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--gold); background: rgba(0,0,0,.25); font-size: 15px; }
+  .email-fix strong { word-break: break-all; }
+  .email-fix-btns { display: flex; gap: 10px; margin-top: 10px; }
+  .email-fix-btns .btn { flex: 1; padding: 10px 12px; font-size: 15px; }
   .phone-form { display: grid; gap: 12px; margin-bottom: 14px; text-align: left; }
   .phone-form[hidden], .phone-form [hidden], .or-line[hidden], .inapp-note[hidden] { display: none; }
   .phone-form label { display: grid; gap: 6px; font-size: 15px; font-weight: 600; }
@@ -351,6 +410,11 @@
   .phone-form .phone-sent { margin: 0; font-size: 15px; }
   .phone-form .phone-links { display: flex; justify-content: center; gap: 18px; font-size: 14px; }
   .phone-form .phone-hint { margin: 0; font-size: 13px; color: var(--muted); }
+  .email-fix { margin-top: 10px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--gold); background: var(--surface-2); font-size: 15px; }
+  .email-fix[hidden] { display: none; }
+  .email-fix strong { word-break: break-all; }
+  .email-fix-btns { display: flex; gap: 10px; margin-top: 10px; }
+  .email-fix-btns .btn { flex: 1; padding: 10px 12px; font-size: 15px; }
   .inapp-note { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
 
 
@@ -1187,26 +1251,66 @@
       <button class="btn btn-ghost btn-sm" type="button" data-copy-link>Copy link</button>
     </div>
     <p class="inapp-note" data-inapp-note hidden>Google sign-in doesn't work inside the Facebook or Instagram app, so sign in with your phone number. It only takes a moment.</p>
-    <form class="phone-form" data-phone-form hidden novalidate>
-      <div data-phone-step1>
-        <label>Mobile number <input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="(555) 123-4567"></label>
-        <button class="btn btn-primary" type="submit" style="margin-top:14px">Text me a code</button>
-        <p class="phone-hint" style="margin-top:10px">US mobile numbers. We text you a 6-digit code to check it's yours. Standard text rates may apply.</p>
+    <div class="auth-box" data-auth-box hidden>
+      <p class="auth-why" data-auth-why hidden></p>
+      <p class="auth-note" data-auth-note role="alert" hidden></p>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" role="tab" data-auth-tab="signin">Sign In</button>
+        <button type="button" role="tab" data-auth-tab="signup">Sign Up</button>
       </div>
-      <div data-phone-step2 hidden>
-        <p class="phone-sent">We texted a 6-digit code to <strong data-phone-to></strong>.</p>
-        <label style="margin-top:12px">Code <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></label>
-        <button class="btn btn-primary" type="submit" style="margin-top:14px">Continue</button>
-        <div class="phone-links" style="margin-top:12px"><button class="link-btn" type="button" data-phone-resend>Send a new code</button><button class="link-btn" type="button" data-phone-change>Change number</button></div>
-      </div>
-      <div data-phone-step3 hidden>
-        <p class="phone-sent">Number checked ✓ Last step: create your account.</p>
-        <label style="margin-top:12px">First name <input name="name" autocomplete="given-name" maxlength="40" placeholder="Your first name"></label>
-        <label style="margin-top:12px">Email <input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="you@gmail.com"></label>
-        <button class="btn btn-primary" type="submit" style="margin-top:14px">Create my account</button>
-        <p class="phone-hint" style="margin-top:10px">We send your receipts and bonuses here.</p>
-      </div>
-    </form>
+      <p class="auth-step" data-auth-step aria-live="polite"></p>
+      <form class="auth-form" data-auth="signin" novalidate>
+        <h3 id="signin-title-in">Welcome back</h3>
+        <p class="auth-sub">Sign in with your mobile number and password.</p>
+        <label class="auth-label" for="si-phone">Mobile number</label>
+        <div class="auth-tel"><span>+1</span><input id="si-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="10-digit number"></div>
+        <label class="auth-label" for="si-pw">Password</label>
+        <div class="auth-pw"><input id="si-pw" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="Your password"><button type="button" data-pw-eye aria-label="Show password"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="auth-row"><span></span><button class="link-btn" type="button" data-auth-forgot>Forgot password?</button></div>
+        <button class="btn btn-primary auth-go" type="submit">Sign In →</button>
+      </form>
+      <form class="auth-form" data-auth="signup" novalidate hidden>
+        <h3>Create your account</h3>
+        <p class="auth-sub">It takes a minute, and your welcome gift is waiting.</p>
+        <span class="auth-label">Your real name</span>
+        <div class="auth-name"><input name="first" autocomplete="given-name" maxlength="30" placeholder="First name" aria-label="First name"><input name="last" autocomplete="family-name" maxlength="30" placeholder="Last name" aria-label="Last name"></div>
+        <p class="auth-hint">Use your real first and last name.</p>
+        <label class="auth-label" for="su-phone">Mobile number</label>
+        <div class="auth-tel"><span>+1</span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="10-digit number"></div>
+        <p class="auth-hint">We'll text you a 6-digit code to verify your number.</p>
+        <label class="auth-label" for="su-email">Email</label>
+        <input id="su-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="you@gmail.com">
+        <div class="email-fix" data-email-fix hidden>Did you mean <strong data-email-fix-to></strong>?
+          <div class="email-fix-btns"><button class="btn btn-primary" type="button" data-email-use>Yes, use it</button><button class="btn btn-ghost" type="button" data-email-keep>No, keep mine</button></div>
+        </div>
+        <p class="auth-hint">We send your receipts and bonuses here.</p>
+        <label class="auth-label" for="su-pw">Password</label>
+        <div class="auth-pw"><input id="su-pw" name="password" type="password" autocomplete="new-password" maxlength="128" placeholder="At least 8 characters"><button type="button" data-pw-eye aria-label="Show password"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="pw-meter" aria-hidden="true"><i></i></div><p class="auth-hint" data-pw-label>Use 8 or more characters. Mixing letters, numbers and symbols makes it stronger.</p>
+        <button class="btn btn-primary auth-go" type="submit">Create Account →</button>
+      </form>
+      <form class="auth-form" data-auth="number" novalidate hidden>
+        <h3 data-number-h>Reset your password</h3>
+        <p class="auth-sub" data-number-sub>Enter your mobile number and we'll text you a code.</p>
+        <label class="auth-label" for="nu-phone">Mobile number</label>
+        <div class="auth-tel"><span>+1</span><input id="nu-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="10-digit number"></div>
+        <button class="btn btn-primary auth-go" type="submit">Text me a code →</button>
+        <div class="auth-row center"><button class="link-btn" type="button" data-auth-back>Back to Sign In</button></div>
+      </form>
+      <form class="auth-form" data-auth="code" novalidate hidden>
+        <h3>Enter the 6-digit code</h3>
+        <p class="auth-sub">We texted a 6-digit code to <strong data-code-to></strong>. It can take up to a minute to arrive.</p>
+        <label class="auth-label" for="co-code">Code</label>
+        <div class="otp" data-otp><input id="co-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-label="6-digit code"><div class="otp-boxes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+        <div data-code-newpw hidden>
+          <label class="auth-label" for="co-pw">New password</label>
+          <div class="auth-pw"><input id="co-pw" name="password" type="password" autocomplete="new-password" maxlength="128" placeholder="At least 8 characters"><button type="button" data-pw-eye aria-label="Show password"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+          <div class="pw-meter" aria-hidden="true"><i></i></div><p class="auth-hint" data-pw-label>Use 8 or more characters. Mixing letters, numbers and symbols makes it stronger.</p>
+        </div>
+        <button class="btn btn-primary auth-go" type="submit" data-code-go>Verify →</button>
+        <div class="auth-row center"><button class="link-btn" type="button" data-code-resend>Send a new code</button><button class="link-btn" type="button" data-code-back>Change number</button></div>
+      </form>
+    </div>
     <div class="or-line" data-phone-or hidden><span>Already play with Google?</span></div>
     <div class="gsi-box" id="gsi-button"></div>
   </div>
@@ -1225,7 +1329,7 @@
     <button class="fix-chat" type="button" data-fix-chat>Chat not working? Tap to fix it</button>
   </div>
   <p class="signin-msg" role="status" aria-live="polite"></p>
-  <p class="topup-note">18+ only. Signing in adds you to our bonus and reminder emails. Unsubscribe anytime.</p>
+  <p class="topup-note">18+ only. Your account gets our bonus and reminder emails. Unsubscribe anytime.</p>
 </dialog>
 
 <main>
@@ -1973,11 +2077,11 @@
       body: JSON.stringify({ credential: resp.credential, device: deviceId() })
     })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ""); return j; }); })
-      .then(finishSignin)
+      .then(function (r) { if (r.phone_step) return googlePhoneStep(r); finishSignin(r); })
       .catch(function (e) {
         say(e.message || "We couldn't sign you in. Please try again in a minute.", true);
         if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
-        if (phoneForm && !phoneForm.hidden && phoneForm.phone) phoneForm.phone.focus();
+        if (/Sign Up/.test(e.message || "") && window.authView) { window.authView("signup"); say(e.message, true); }
       });
   }
 
@@ -2000,48 +2104,360 @@
     say("");
     var me = getIdentity();
     if (me && me.need_phone) return openAddPhone();
-    phoneMode = "signin";
+    codeFor = "";
     signinContext();
     renderAccount();
     var inApp = isInAppBrowser() && !getIdentity();
     signin.querySelector(".inapp").hidden = !inApp;
     document.getElementById("gsi-button").hidden = inApp;
-    showPhone(inApp);
-    phoneStep(1);
+    var had = false; try { had = !!localStorage.getItem(HAD_KEY); } catch (e) {}
+    fNum.querySelector("[data-auth-back]").textContent = "Back to Sign In";
+    authView(had || getIdentity() ? "signin" : "signup");   // new visitors land on Sign Up, returning ones on Sign In
+    showAuth(inApp);
     signin.showModal();
     if (!inApp && !getIdentity()) loadGoogle();
-    phoneCheckOn(function () { showPhone(inApp); });
+    phoneCheckOn(function () { showAuth(inApp); });
   }
 
-  // ===== Phone sign-in: a 6-digit code by text message (works inside the Facebook / Instagram app) =====
-  // New accounts: number -> code -> name + email. Old Google players add a number ("link" mode) and keep their account.
-  var phoneOn = null, phoneForm = signin.querySelector("[data-phone-form]"), phoneNum = "", phoneTicket = "", phoneMode = "signin";
+  // ===== Sign In / Sign Up =====
+  // Sign Up: real name, mobile, email, password -> a 6-digit code by text -> account made. Sign In: mobile + password.
+  // "Forgot password?" texts a code to set a new one. Old Google players add a number (code) and keep their account.
+  var phoneOn = null, authBox = signin.querySelector("[data-auth-box]"), authMode = "signin", phoneNum = "", codeFor = "";
+  var fIn = authBox.querySelector('[data-auth="signin"]'), fUp = authBox.querySelector('[data-auth="signup"]'),
+      fNum = authBox.querySelector('[data-auth="number"]'), fCode = authBox.querySelector('[data-auth="code"]');
+  var HAD_KEY = ID_KEY + "_had";
   function phoneCheckOn(done) {
     if (phoneOn !== null || !CHAT_URL) return;
     fetch(AUTH_BASE + "/health").then(function (r) { return r.json(); })
       .then(function (h) { phoneOn = !!h.phone; done(); }).catch(function () {});
   }
-  function showPhone(inApp) {
+  function googleVisible() {
+    var show = (authMode === "signin" || authMode === "signup") && !isInAppBrowser() && !getIdentity();
+    document.getElementById("gsi-button").hidden = !show;
+    var or = signin.querySelector("[data-phone-or]");
+    or.hidden = !show || authBox.hidden;
+    or.querySelector("span").textContent = "or";
+  }
+  function showAuth(inApp) {
     var on = !!phoneOn && !getIdentity();
-    phoneForm.hidden = !on;
-    signin.querySelector("[data-phone-or]").hidden = !on || inApp;
+    authBox.hidden = !on;
+    signin.classList.toggle("auth-on", on);
     signin.querySelector("[data-inapp-note]").hidden = !on || !inApp;
     if (on && inApp) signin.querySelector(".inapp").hidden = true;   // phone sign-in replaces "open in browser"
+    googleVisible();
   }
-  function phoneStep(n) {
-    n = n === true ? 2 : (n || 1);
-    [1, 2, 3].forEach(function (i) { phoneForm.querySelector("[data-phone-step" + i + "]").hidden = i !== n; });
-    if (!phoneForm.hidden && phoneMode === "signin") {   // Google is only an alternative to typing a number
-      document.getElementById("gsi-button").hidden = n > 1 || isInAppBrowser();
-      signin.querySelector("[data-phone-or]").hidden = n > 1 || isInAppBrowser();
+  function authView(mode) {
+    authMode = mode;
+    signin.classList.toggle("auth-on", !authBox.hidden);   // the forms carry their own title: no second heading above them
+    var why = authBox.querySelector("[data-auth-why]");
+    why.textContent = (mode === "signin" || mode === "signup") ? (window.gameAfterSignin ? "Sign in or create an account to play. Your game opens right after."
+      : window.topupAfterSignin ? "Sign in or create an account to top up. Top up opens right after." : "") : "";
+    why.hidden = !why.textContent;
+    [fIn, fUp, fNum, fCode].forEach(function (f) { f.hidden = f.getAttribute("data-auth") !== mode; });
+    authBox.querySelector(".auth-tabs").hidden = !(mode === "signin" || mode === "signup");
+    Array.prototype.forEach.call(authBox.querySelectorAll("[data-auth-tab]"), function (b) {
+      var on = b.getAttribute("data-auth-tab") === mode;
+      b.classList.toggle("is-on", on); b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    googleVisible();
+    if (typeof setStep === "function") setStep();
+    [fIn, fUp, fNum, fCode].forEach(clearForm);
+    if (mode !== "signin") authBox.querySelector("[data-auth-note]").hidden = true;
+    say("");
+  }
+  window.authView = authView;
+
+  // ----- polish: step counter, field errors, busy buttons, code boxes, resend timer, password strength
+  var stepEl = authBox.querySelector("[data-auth-step]");
+  function setStep() {
+    var t = "";
+    if (authMode === "signup") t = "Step 1 of 2 · Your details";
+    else if (authMode === "number") t = codeFor === "google" ? "Step 1 of 2 · Verify your phone" : codeFor === "reset" ? "Step 1 of 2 · Your number" : "";
+    else if (authMode === "code") t = "Step 2 of 2 · Enter the code";
+    stepEl.textContent = t;
+    var eb = signin.querySelector(".signin-out .eyebrow");
+    if (eb && codeFor !== "link") eb.textContent = authMode === "signup" || codeFor === "signup" ? "Sign up" : codeFor === "reset" ? "Account help" : codeFor === "google" ? "Almost done" : "Sign in";
+  }
+  function fieldHost(inp) { return inp.closest(".auth-tel, .auth-pw, .otp") || inp; }
+  function clearErr(inp) {
+    var host = fieldHost(inp), n = host.nextElementSibling;
+    host.classList.remove("is-bad"); inp.removeAttribute("aria-invalid");
+    if (n && n.classList.contains("field-err")) n.parentNode.removeChild(n);
+  }
+  function fieldErr(inp, msg) {
+    var host = fieldHost(inp), n = host.nextElementSibling;
+    if (inp.name === "first" || inp.name === "last") host = inp.parentNode;   // name boxes: message under the pair
+    n = host.nextElementSibling;
+    if (!(n && n.classList.contains("field-err"))) {
+      n = document.createElement("p"); n.className = "field-err"; n.setAttribute("role", "alert");
+      host.parentNode.insertBefore(n, host.nextSibling);
     }
-    if (n === 2) { phoneForm.code.value = ""; setTimeout(function () { phoneForm.code.focus(); }, 50); }
-    if (n === 3) setTimeout(function () { (phoneForm.name.value ? phoneForm.email : phoneForm.name).focus(); }, 50);
+    n.textContent = msg;
+    (inp.name === "first" || inp.name === "last" ? inp : host).classList.add("is-bad");
+    inp.setAttribute("aria-invalid", "true");
+    say("");
+    inp.focus();
+    return false;
   }
+  authBox.addEventListener("input", function (e) {
+    var t = e.target; if (!t || !t.name) return;
+    clearErr(t);
+    if (t.name === "first" || t.name === "last") {
+      t.classList.remove("is-bad");
+      var n = t.parentNode.nextElementSibling; if (n && n.classList.contains("field-err")) n.parentNode.removeChild(n);
+    }
+  });
+  function clearForm(f) {
+    Array.prototype.forEach.call(f.querySelectorAll(".field-err"), function (n) { n.parentNode.removeChild(n); });
+    Array.prototype.forEach.call(f.querySelectorAll(".is-bad"), function (n) { n.classList.remove("is-bad"); });
+  }
+  authBox.addEventListener("submit", function (e) { clearForm(e.target); }, true);   // a fresh check each time
+  // code boxes
+  var otpSpans = fCode.querySelectorAll(".otp-boxes span");
+  function otpPaint() {
+    var v = (fCode.code.value || "").replace(/\D/g, "").slice(0, 6);
+    if (v !== fCode.code.value) fCode.code.value = v;
+    var focus = document.activeElement === fCode.code;
+    Array.prototype.forEach.call(otpSpans, function (sp, i) {
+      sp.textContent = v[i] || "";
+      sp.classList.toggle("is-cur", focus && i === Math.min(v.length, 5));
+    });
+  }
+  ["input", "focus", "blur", "keyup"].forEach(function (ev) { fCode.code.addEventListener(ev, otpPaint); });
+  // resend countdown
+  var resendBtn = fCode.querySelector("[data-code-resend]"), resendTimer = null;
+  function resendWait(sec) {
+    clearInterval(resendTimer);
+    var left = sec;
+    function tick() {
+      if (left <= 0) { clearInterval(resendTimer); resendBtn.disabled = false; resendBtn.textContent = "Send a new code"; return; }
+      resendBtn.disabled = true; resendBtn.textContent = "Resend in 0:" + (left < 10 ? "0" : "") + left; left--;
+    }
+    tick(); resendTimer = setInterval(tick, 1000);
+  }
+  // password strength
+  function pwScore(p) {
+    var s = 0;
+    if (p.length >= 8) s++;
+    if (p.length >= 12) s++;
+    if (/[a-z]/i.test(p) && /\d/.test(p)) s++;
+    if (/[^a-z0-9]/i.test(p) || (/[a-z]/.test(p) && /[A-Z]/.test(p))) s++;
+    return p.length < 8 ? 0 : s;
+  }
+  Array.prototype.forEach.call(authBox.querySelectorAll('input[autocomplete="new-password"]'), function (inp) {
+    var wrap = inp.closest(".auth-pw"), bar = wrap.parentNode.querySelector(".pw-meter i"), label = wrap.parentNode.querySelector("[data-pw-label]");
+    if (!bar) return;
+    inp.addEventListener("input", function () {
+      var p = inp.value, sc = pwScore(p);
+      var lv = !p ? null : p.length < 8 ? ["Too short: " + (8 - p.length) + " more character" + (8 - p.length === 1 ? "" : "s"), "#ff8a80", 15]
+        : sc <= 1 ? ["Weak: add numbers or symbols", "#ffb74d", 40] : sc === 2 ? ["Good password", "#ffd54f", 70] : ["Strong password ✓", "#74e3a3", 100];
+      bar.style.width = lv ? lv[2] + "%" : "0"; bar.style.background = lv ? lv[1] : "";
+      label.textContent = lv ? lv[0] : "Use 8 or more characters. Mixing letters, numbers and symbols makes it stronger.";
+    });
+  });
+
+  // ----- Google sign-in: a verified mobile number is required before any access
+  var gTicket = "";
+  function googlePhoneStep(r) {
+    gTicket = r.gticket; codeFor = "google";
+    fNum.querySelector("[data-number-h]").textContent = "Verify your mobile number";
+    fNum.querySelector("[data-number-sub]").textContent = (r.name ? "Hi " + r.name + ", Google is connected. " : "Google is connected. ") +
+      "Last step: we'll text a 6-digit code to your phone.";
+    fNum.querySelector("[data-auth-back]").textContent = "Cancel";
+    fNum.phone.value = "";
+    authBox.hidden = false;
+    authView("number");
+    if (!signin.open) signin.showModal();
+    setTimeout(function () { fNum.phone.focus(); }, 50);
+  }
+  Array.prototype.forEach.call(authBox.querySelectorAll("[data-auth-tab]"), function (b) {
+    b.addEventListener("click", function () {
+      codeFor = ""; authView(b.getAttribute("data-auth-tab"));
+      var f = b.getAttribute("data-auth-tab") === "signup" ? fUp.first : fIn.phone;
+      setTimeout(function () { f.focus(); }, 30);
+    });
+  });
+  Array.prototype.forEach.call(authBox.querySelectorAll("[data-pw-eye]"), function (b) {
+    b.addEventListener("click", function () {
+      var inp = b.parentNode.querySelector("input"), show = inp.type === "password";
+      inp.type = show ? "text" : "password"; b.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    });
+  });
+  function digitsOf(inp) {
+    var d = (inp.value || "").replace(/\D/g, "");
+    if (d.length === 11 && d[0] === "1") d = d.slice(1);
+    return d.length === 10 ? d : "";
+  }
+  function bad(inp, msg) { if (inp) return fieldErr(inp, msg); say(msg, true); return false; }
+  function phonePost(path, body) {
+    return fetch(AUTH_BASE + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var er = new Error(j.error || "Please try again in a minute."); er.data = j; throw er; } return j; }); });
+  }
+  function busy(form, on, msg) {
+    var b = form.querySelector("[type=submit]");
+    b.disabled = on; b.classList.toggle("is-busy", on); b.setAttribute("aria-busy", on ? "true" : "false");
+    if (msg) say(msg); else if (!on && /…$/.test(signinMsg.textContent)) say("");
+  }
+  function phoneDone(id) {
+    try { localStorage.setItem(HAD_KEY, "1"); } catch (e) {}
+    codeFor = ""; phoneNum = "";
+    [fIn, fUp, fNum, fCode].forEach(function (f) { f.reset(); });
+    hideEmailFix();
+    authView("signin");
+    finishSignin(id);
+    if (!id.need_phone && !(signin.querySelector(".signin-state").hidden)) say("You're all set.");
+  }
+  function showCode(to) {
+    fCode.querySelector("[data-code-to]").textContent = to || "";
+    fCode.querySelector("[data-code-newpw]").hidden = codeFor !== "reset";
+    fCode.querySelector("[data-code-go]").textContent = codeFor === "reset" ? "Save new password →" : codeFor === "signup" ? "Verify & create account →" : "Verify & sign in →";
+    fCode.querySelector("[data-code-back]").textContent = codeFor === "signup" ? "Edit my details" : "Change number";
+    fCode.code.value = ""; fCode.password.value = "";
+    authView("code");
+    otpPaint(); resendWait(30);
+    say("");
+    setTimeout(function () { fCode.code.focus(); }, 50);
+  }
+
+  // Sign In
+  fIn.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = digitsOf(fIn.phone);
+    if (!d) return bad(fIn.phone, "Enter your 10-digit mobile number.");
+    if (!fIn.password.value) return bad(fIn.password, "Enter your password.");
+    busy(fIn, true, "Signing you in…");
+    phonePost("/login", { phone: d, password: fIn.password.value, device: deviceId() })
+      .then(phoneDone)
+      .catch(function (err) {
+        if (err.data && err.data.need_password) { say(err.message, true); fIn.querySelector("[data-auth-forgot]").focus(); }
+        else if (/password/i.test(err.message)) fieldErr(fIn.password, err.message);
+        else say(err.message, true);
+      })
+      .then(function () { busy(fIn, false); });
+  });
+  fIn.querySelector("[data-auth-forgot]").addEventListener("click", function () {
+    codeFor = "reset";
+    fNum.querySelector("[data-number-h]").textContent = "Reset your password";
+    fNum.querySelector("[data-number-sub]").textContent = "We'll text a 6-digit code to your phone so you can set a new password.";
+    fNum.phone.value = fIn.phone.value;
+    authView("number");
+    setTimeout(function () { fNum.phone.focus(); }, 30);
+  });
+  fNum.querySelector("[data-auth-back]").addEventListener("click", function () {
+    if (codeFor === "link") { signin.close(); return; }
+    if (codeFor === "google") { gTicket = ""; if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); }
+    codeFor = ""; authView("signin");
+  });
+  fNum.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = digitsOf(fNum.phone);
+    if (!d) return bad(fNum.phone, "Enter your 10-digit mobile number.");
+    phoneNum = d;
+    busy(fNum, true, "Sending your code…");
+    phonePost(codeFor === "reset" ? "/password/forgot" : "/phone/start", { phone: d })
+      .then(function (r) { showCode(r.to); })
+      .catch(function (err) { fieldErr(fNum.phone, err.message); })
+      .then(function () { busy(fNum, false); });
+  });
+
+  // Sign Up (with email typo help: gmial.com -> "Did you mean …@gmail.com?")
+  var keptEmail = "", emailFix = fUp.querySelector("[data-email-fix]");
+  function hideEmailFix() { emailFix.hidden = true; }
+  fUp.email.addEventListener("input", hideEmailFix);
+  fUp.querySelector("[data-email-use]").addEventListener("click", function () {
+    fUp.email.value = emailFix.getAttribute("data-suggest") || fUp.email.value;
+    hideEmailFix(); say("");
+    if (fUp.requestSubmit) fUp.requestSubmit();
+  });
+  fUp.querySelector("[data-email-keep]").addEventListener("click", function () {
+    keptEmail = fUp.email.value.trim().toLowerCase();
+    hideEmailFix(); say("");
+    if (fUp.requestSubmit) fUp.requestSubmit();
+  });
+  fUp.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var first = fUp.first.value.trim(), last = fUp.last.value.trim(), d = digitsOf(fUp.phone), em = fUp.email.value.trim();
+    if (first.length < 2) return bad(fUp.first, "Please enter your real first name.");
+    if (last.length < 2) return bad(fUp.last, "Please enter your real last name.");
+    if (!d) return bad(fUp.phone, "Enter your 10-digit mobile number.");
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)) return bad(fUp.email, "Please enter a valid email address, like name@gmail.com.");
+    if (fUp.password.value.length < 8) return bad(fUp.password, "Your password needs at least 8 characters.");
+    hideEmailFix();
+    phoneNum = d; codeFor = "signup";
+    busy(fUp, true, "Checking your details…");
+    phonePost("/signup", { first: first, last: last, phone: d, email: em, password: fUp.password.value, keep_email: em.toLowerCase() === keptEmail })
+      .then(function (r) { showCode(r.to); })
+      .catch(function (err) {
+        var j = err.data || {};
+        if (j.suggest) {
+          emailFix.setAttribute("data-suggest", j.suggest);
+          emailFix.querySelector("[data-email-fix-to]").textContent = j.suggest;
+          emailFix.hidden = false; say("");
+          return;
+        }
+        if (j.field && fUp[j.field]) fieldErr(fUp[j.field], err.message); else say(err.message, true);
+      })
+      .then(function () { busy(fUp, false); });
+  });
+
+  // The texted code (sign-up, new password, or adding a number to an old account)
+  fCode.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var code = (fCode.code.value || "").replace(/\D/g, "");
+    if (code.length < 6) return bad(fCode.code, "Enter the 6-digit code from the text message.");
+    var body = { phone: phoneNum, code: code, device: deviceId() }, path = "/signup/verify", me = getIdentity();
+    if (codeFor === "reset") {
+      if (fCode.password.value.length < 8) return bad(fCode.password, "Your new password needs at least 8 characters.");
+      path = "/password/reset"; body.password = fCode.password.value;
+    } else if (codeFor === "google") {
+      path = "/google/phone"; body.gticket = gTicket;
+    } else if (codeFor === "link") {
+      path = "/phone/check";
+      if (me) { body.identifier = me.identifier; body.identifier_hash = me.identifier_hash; }
+    }
+    busy(fCode, true, codeFor === "signup" ? "Creating your account…" : "Checking…");
+    phonePost(path, body)
+      .then(phoneDone)
+      .catch(function (err) {
+        if (/too long/.test(err.message)) { authView(codeFor === "google" ? "signin" : "signup"); say(err.message, true); return; }
+        if (/password/i.test(err.message) && codeFor === "reset") fieldErr(fCode.password, err.message);
+        else { fieldErr(fCode.code, err.message); fCode.code.value = ""; otpPaint(); }
+      })
+      .then(function () { busy(fCode, false); });
+  });
+  fCode.code.addEventListener("input", function () {   // the phone's "From Messages" fill submits by itself
+    if (codeFor !== "reset" && fCode.code.value.replace(/\D/g, "").length === 6 && fCode.requestSubmit) fCode.requestSubmit();
+  });
+  fCode.querySelector("[data-code-resend]").addEventListener("click", function () {
+    if (codeFor === "signup") { resendWait(30); phonePost("/signup", { first: fUp.first.value.trim(), last: fUp.last.value.trim(), phone: phoneNum,
+      email: fUp.email.value.trim(), password: fUp.password.value, keep_email: fUp.email.value.trim().toLowerCase() === keptEmail })
+      .then(function (r) { say("New code sent to " + (r.to || "your phone") + "."); }).catch(function (err) { say(err.message, true); }); return; }
+    resendWait(30);
+    phonePost(codeFor === "reset" ? "/password/forgot" : "/phone/start", { phone: phoneNum })
+      .then(function (r) { say("New code sent to " + (r.to || "your phone") + "."); })
+      .catch(function (err) { say(err.message, true); });
+  });
+  fCode.querySelector("[data-code-back]").addEventListener("click", function () {
+    authView(codeFor === "signup" ? "signup" : "number");
+  });
+
   function openAddPhone() {
+    // Every account needs a verified number before any access: sign this browser out and ask to sign in again
+    // (Google players then verify their number; everyone else signs in with number + password).
+    if (getIdentity()) {
+      store(false, ID_KEY, null); store(false, ID_KEY + "_chat", null); identityApplied = false;
+      document.cookie = "cw_conversation=; path=/; max-age=0";
+      renderAccount(); if (window.walletRefresh) window.walletRefresh();
+    }
+    try { localStorage.setItem(HAD_KEY, "1"); } catch (e) {}
+    openSignin();
+    var note = authBox.querySelector("[data-auth-note]");
+    note.textContent = "For your safety, every account now needs a verified mobile number. Please sign in again.";
+    note.hidden = false;
+    return;
     var id = getIdentity();
     if (!id) return;
-    phoneMode = "link";
+    codeFor = "link";
     var h = signin.querySelector("h2"), lead = signin.querySelector(".topup-lead");
     if (h && !h.dataset.orig) { h.dataset.orig = h.textContent; lead.dataset.orig = lead.textContent; }
     if (h) h.textContent = "Add your mobile number";
@@ -2051,74 +2467,15 @@
     signin.querySelector(".signin-state").hidden = true;
     signin.querySelector(".inapp").hidden = true;
     signin.querySelector("[data-inapp-note]").hidden = true;
-    signin.querySelector("[data-phone-or]").hidden = true;
-    document.getElementById("gsi-button").hidden = true;
-    phoneForm.hidden = false;
-    phoneStep(1);
+    authBox.hidden = false;
+    fNum.querySelector("[data-number-h]").textContent = "Your mobile number";
+    fNum.querySelector("[data-number-sub]").textContent = "We'll text you a 6-digit code to check it's yours.";
+    fNum.querySelector("[data-auth-back]").textContent = "Not now";
+    authView("number");
     if (!signin.open) { say(""); signin.showModal(); }
-    setTimeout(function () { phoneForm.phone.focus(); }, 50);
+    setTimeout(function () { fNum.phone.focus(); }, 50);
   }
   window.openAddPhone = openAddPhone;
-  function phoneDone(id) {
-    phoneMode = "signin"; phoneTicket = "";
-    phoneStep(1); phoneForm.reset();
-    finishSignin(id);
-    if (!id.need_phone && !(signin.querySelector(".signin-state").hidden)) say("You're all set.");
-  }
-  function phonePost(path, body) {
-    return fetch(AUTH_BASE + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "Please try again in a minute."); return j; }); });
-  }
-  function phoneSend(btn) {
-    var digits = (phoneForm.phone.value || "").replace(/\D/g, "");
-    if (digits.length === 11 && digits[0] === "1") digits = digits.slice(1);
-    if (digits.length !== 10) { say("Enter your 10-digit mobile number, like (555) 123-4567.", true); phoneForm.phone.focus(); return; }
-    phoneNum = digits;
-    if (btn) btn.disabled = true;
-    say("Sending your code…");
-    phonePost("/phone/start", { phone: digits })
-      .then(function (r) { phoneForm.querySelector("[data-phone-to]").textContent = r.to || ""; phoneStep(2); say("Code sent. It can take up to a minute to arrive."); })
-      .catch(function (e) { say(e.message, true); })
-      .then(function () { if (btn) btn.disabled = false; });
-  }
-  phoneForm.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var btn = e.submitter || phoneForm.querySelector("[data-phone-step1]:not([hidden]) button[type=submit], [data-phone-step2]:not([hidden]) button[type=submit], [data-phone-step3]:not([hidden]) button[type=submit]");
-    if (!phoneForm.querySelector("[data-phone-step1]").hidden) return phoneSend(btn);
-    if (!phoneForm.querySelector("[data-phone-step3]").hidden) {
-      var nm = phoneForm.name.value.trim(), em = phoneForm.email.value.trim();
-      if (nm.length < 2) { say("Please enter your first name.", true); phoneForm.name.focus(); return; }
-      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)) { say("Please enter a valid email address, like name@gmail.com.", true); phoneForm.email.focus(); return; }
-      btn.disabled = true;
-      say("Creating your account…");
-      phonePost("/phone/finish", { phone: phoneNum, ticket: phoneTicket, name: nm, email: em, device: deviceId() })
-        .then(phoneDone)
-        .catch(function (err) { say(err.message, true); if (/too long/.test(err.message)) phoneStep(1); })
-        .then(function () { btn.disabled = false; });
-      return;
-    }
-    var code = (phoneForm.code.value || "").replace(/\D/g, "");
-    if (code.length < 6) { say("Enter the 6-digit code from the text message.", true); phoneForm.code.focus(); return; }
-    btn.disabled = true;
-    say(phoneMode === "link" ? "Checking…" : "Signing you in…");
-    var body = { phone: phoneNum, code: code, device: deviceId() }, me = getIdentity();
-    if (phoneMode === "link" && me) { body.identifier = me.identifier; body.identifier_hash = me.identifier_hash; }
-    phonePost("/phone/check", body)
-      .then(function (r) {
-        if (r.identifier) return phoneDone(r);
-        phoneTicket = r.ticket || "";
-        if (r.name) phoneForm.name.value = r.name;
-        say("");
-        phoneStep(3);
-      })
-      .catch(function (err) { say(err.message, true); })
-      .then(function () { btn.disabled = false; });
-  });
-  phoneForm.code.addEventListener("input", function () {   // the phone's "From Messages" fill submits by itself
-    if (phoneForm.code.value.replace(/\D/g, "").length === 6) { if (phoneForm.requestSubmit) phoneForm.requestSubmit(); }
-  });
-  phoneForm.querySelector("[data-phone-resend]").addEventListener("click", function () { phoneSend(this); });
-  phoneForm.querySelector("[data-phone-change]").addEventListener("click", function () { phoneStep(1); say(""); phoneForm.phone.focus(); });
   // Old players who signed in before numbers were required: ask once per visit until it's added.
   (function () {
     var me = getIdentity();
@@ -2130,7 +2487,7 @@
           cur.need_phone = !!r.need_phone; if (r.phone) cur.phone = r.phone;
           store(false, ID_KEY, JSON.stringify(cur)); renderAccount();
         }
-        if (r.need_phone) setTimeout(function () { if (!signin.open) openAddPhone(); }, 1200);
+        if (r.need_phone) openAddPhone();
       }).catch(function () {});
   })();
 
@@ -2168,11 +2525,10 @@
     say("You're signed out.");
     document.cookie = "cw_conversation=; path=/; max-age=0";
     if (chatStarted) setTimeout(function () { location.reload(); }, 400);
-    phoneMode = "signin";
+    codeFor = "";
     signinContext();
-    document.getElementById("gsi-button").hidden = false;
-    phoneStep(1);
-    showPhone(isInAppBrowser());
+    authView("signin");
+    showAuth(isInAppBrowser());
     loadGoogle();
   });
   store(false, "mpp_chat_skip_signin", null); // clear the old "chat without signing in" choice
@@ -2908,8 +3264,9 @@
     if (!me) return loadChatWidget();
     fetch(AUTH_BASE + "/chat/token", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ identifier: me.identifier, identifier_hash: me.identifier_hash }) })
-      .then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+      .then(function (r) { return r.status === 428 ? { need_phone: true } : r.ok ? r.json() : {}; }).catch(function () { return {}; })
       .then(function (r) {
+        if (r && r.need_phone) { chatStarted = false; if (window.openAddPhone) window.openAddPhone(); return; }
         if (r && r.token) document.cookie = "cw_conversation=" + r.token + "; path=/; max-age=15552000; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
         loadChatWidget();
       });
