@@ -3711,6 +3711,7 @@
       d.textContent = done || (g.balance > 0 ? "You have " + money(g.balance) + " in " + gname() + "." : "");
       d.hidden = !d.textContent;
       dlg.querySelector("[data-gv-step3]").textContent = done || g.balance > 0 ? "Your money is there. Have fun!" : "Add money to your wallet, then tap Play again to put it in.";
+      dlg.querySelector("[data-gv-reset]").textContent = g.can_reset === false ? "Forgot it? Message us and we'll help" : "Forgot it? Get a new password";
       dlg.querySelector("[data-gv-user]").textContent = j.account;
       dlg.querySelector("[data-gv-pass]").textContent = j.password || "Same as before";   // a login our team gave you in chat, saved without its password
       dlg.querySelector("[data-gv-open]").href = j.play_url || (gv().play_url || "#");
@@ -4002,6 +4003,7 @@
     box.querySelector("[data-wallet-play]").addEventListener("click", pickGame);
     window.walletPlay = function () { if (enabled && liveGames.length) pickGame(); else { var g = document.getElementById("games"); if (g) g.scrollIntoView({ behavior: "smooth" }); } };
     dlg.querySelector("[data-gv-reset]").addEventListener("click", function () {
+      if (gv().can_reset === false) { dlg.close(); var m = document.querySelector("a[data-message]"); if (m) m.click(); return; }
       if (!confirm("Get a new " + gname() + " password? Your old one will stop working.")) return;
       note("One moment…");
       post("/games/password", { game: cur }).then(function (j) { j.play_url = gv().play_url; showLogin(j); note("New password set. Save it.", "ok"); })
