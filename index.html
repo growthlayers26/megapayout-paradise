@@ -1268,8 +1268,9 @@
       </button>
       <div class="pay-card pay-card-chime" data-gv-chime-card hidden>
         <span class="pay-head"><span class="pay-name">Send with Chime</span></span>
-        <span class="pay-sub">Send any amount from your Chime app. Type your name exactly as it shows on Chime, so we can find your payment.</span>
-        <label class="field" data-gv-payname-row><span data-gv-payname-label>Your first and last name on Chime <b>(required)</b></span>
+        <span class="pay-sub">Send any amount from your Chime app.</span>
+        <p class="pay-sub" data-gv-chime-known hidden>We'll find your payment by your name on Chime: <b data-gv-chime-known-name></b> <button type="button" class="link-btn" data-gv-chime-change>Not right? Change</button></p>
+        <label class="field" data-gv-payname-row><span data-gv-payname-label>Your first and last name, exactly as it shows on Chime, so we can find your payment <b>(required)</b></span>
           <input type="text" maxlength="60" autocomplete="name" placeholder="e.g. Tonya Reyes" data-gv-payname></label>
         <button class="btn btn-primary" type="submit" data-gv-provider="chime">Send with Chime →</button>
       </div>
@@ -3805,8 +3806,11 @@
         payBox.querySelector('[data-gv-provider="paypal"]').hidden = !payOn.paypal;
         payBox.querySelector("[data-gv-chime-card]").hidden = !payOn.chime;
         var pnRow = dlg.querySelector("[data-gv-payname-row]"), pnIn = dlg.querySelector("[data-gv-payname]");
-        pnRow.hidden = false;
-        if (!pnIn.value) { try { pnIn.value = localStorage.getItem("wallet_payname") || ""; } catch (x) {} }
+        // Ask for the name only once: when we already have it, show it with a Change link instead of the box.
+        var known = ((dl.names || {}).chime || "").trim(), knownRow = dlg.querySelector("[data-gv-chime-known]");
+        pnRow.hidden = !!known; knownRow.hidden = !known;
+        knownRow.querySelector("[data-gv-chime-known-name]").textContent = known;
+        pnIn.value = known;
       } else if (kind === "load") {
         show("amount", "Load " + gname(), "Load from your wallet");
         dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". Loads go straight into your " + gname() + " account.";
@@ -3921,6 +3925,11 @@
       act("deposit");
       return true;
     };
+    dlg.querySelector("[data-gv-chime-change]").addEventListener("click", function () {
+      dlg.querySelector("[data-gv-chime-known]").hidden = true;
+      dlg.querySelector("[data-gv-payname-row]").hidden = false;
+      dlg.querySelector("[data-gv-payname]").focus();
+    });
     dlg.querySelector("[data-gv-payname]").addEventListener("keydown", function (e) {
       if (e.key === "Enter") { e.preventDefault(); dlg.querySelector('[data-gv-provider="chime"]').click(); }
     });
@@ -3937,8 +3946,8 @@
         var lim = (st && st.deposit) || {};
         var pv = (e.submitter && e.submitter.getAttribute("data-gv-provider")) || provider || (payOn.card ? "stripe" : "paypal");
         var payRow = dlg.querySelector("[data-gv-payname-row]"), payIn = dlg.querySelector("[data-gv-payname]");
-        var sends = pv === "chime", payname = sends ? payIn.value.trim() : "";
-        if (sends && payname.split(/\s+/).filter(Boolean).length < 2) { note("Type your first and last name, the way it shows on your " + (pv === "chime" ? "Chime" : "PayPal") + ".", "err"); payIn.focus(); return; }
+        var sends = pv === "chime", payname = sends && !payRow.hidden ? payIn.value.trim() : "";
+        if (sends && !payRow.hidden && payname.split(/\s+/).filter(Boolean).length < 2) { note("Type your first and last name, the way it shows on your " + (pv === "chime" ? "Chime" : "PayPal") + ".", "err"); payIn.focus(); return; }
         busy = true; payBox.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
         note(pv === "paypal" ? "Opening PayPal…" : "Opening secure checkout…");
         post("/wallet/deposit", { provider: pv, payname: payname || undefined }).then(function (j) {
