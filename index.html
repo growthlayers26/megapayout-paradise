@@ -1274,8 +1274,8 @@
   </form>
   <div class="signin-out">
     <p class="eyebrow">Sign in</p>
-    <h2 id="signin-title">Sign in to chat with us</h2>
-    <p class="topup-lead">Sign in once and your chat, wallet and games follow you to every device.</p>
+    <h2 id="signin-title">Sign in to play</h2>
+    <p class="topup-lead">Sign in once and your wallet, games and chat follow you to every device.</p>
     <div class="inapp" hidden>
       <p>Google sign-in doesn't work inside the Facebook or Instagram app. Tap <strong>•••</strong> and choose <strong>Open in browser</strong>, then sign in there.</p>
       <button class="btn btn-ghost btn-sm" type="button" data-copy-link>Copy link</button>
@@ -2264,7 +2264,7 @@
     else if (authMode === "code") t = "Step 2 of 2 · Enter the code";
     stepEl.textContent = t;
     var eb = signin.querySelector(".signin-out .eyebrow");
-    if (eb && codeFor !== "link") eb.textContent = authMode === "signup" || codeFor === "signup" ? "Sign up" : codeFor === "reset" ? "Account help" : codeFor === "google" ? "Almost done" : "Sign in";
+    if (eb && codeFor !== "link") eb.textContent = phoneOn && (authMode === "signup" || codeFor === "signup") ? "Sign up" : codeFor === "reset" ? "Account help" : codeFor === "google" ? "Almost done" : "Sign in";
   }
   function fieldHost(inp) { return inp.closest(".auth-tel, .auth-pw, .otp") || inp; }
   function clearErr(inp) {
