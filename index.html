@@ -142,6 +142,8 @@
   .game h3 { font-size: 18px; margin-bottom: 6px; }
   .game p { color: var(--muted); font-size: 16px; margin: 0 0 18px; }
   .game .btn { margin-top: auto; align-self: flex-start; }
+  .game .btn + .btn { margin-top: 8px; }            /* two buttons sit together, not one at each end of the card */
+  .game .game-msg { line-height: 1.25; padding-top: 10px; padding-bottom: 10px; text-align: center; }
   .fine { color: var(--muted); font-size: 16px; margin: 0 0 22px; }
   /* Wallet + games played through the website */
   .wallet {
@@ -1083,9 +1085,10 @@
 
   /* Dragon Fury: one wide card on phones instead of a lone half card */
   @media (max-width: 760px) {
-    .games .game:last-child { grid-column: 1 / -1; flex-direction: row; }
-    .games .game:last-child .game-logo { flex: 0 0 44%; aspect-ratio: auto; }
-    .games .game:last-child .game-body { justify-content: center; }
+    .games .game:last-child, .games .game[data-api-game="orionstars"] { grid-column: 1 / -1; flex-direction: row; }
+    .games .game:last-child .game-logo, .games .game[data-api-game="orionstars"] .game-logo { flex: 0 0 44%; aspect-ratio: auto; }
+    .games .game:last-child .game-body, .games .game[data-api-game="orionstars"] .game-body { justify-content: center; }
+    .games .game:last-child .btn + .btn, .games .game[data-api-game="orionstars"] .btn + .btn { margin-top: 8px; }
   }
   .nav-bal.is-out .nav-bal-label { display: none; }
   .nav-bal.is-out strong { font: 700 16px Inter, sans-serif; letter-spacing: .03em; text-transform: uppercase; }
