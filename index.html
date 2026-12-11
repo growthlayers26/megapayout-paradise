@@ -339,6 +339,19 @@
   .account-row strong { display: block; }
   .account-row small { color: var(--muted); word-break: break-all; }
   .signin-actions { display: grid; gap: 10px; }
+  .or-line { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; margin: 2px 0 14px; }
+  .or-line::before, .or-line::after { content: ""; flex: 1; height: 1px; background: var(--line-strong); }
+  .phone-form { display: grid; gap: 12px; margin-bottom: 14px; text-align: left; }
+  .phone-form[hidden], .phone-form [hidden], .or-line[hidden], .inapp-note[hidden] { display: none; }
+  .phone-form label { display: grid; gap: 6px; font-size: 15px; font-weight: 600; }
+  .phone-form input { width: 100%; font: inherit; font-size: 18px; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); }
+  .phone-form input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .phone-form input[name=code] { font-size: 26px; letter-spacing: 8px; text-align: center; }
+  .phone-form .btn { width: 100%; }
+  .phone-form .phone-sent { margin: 0; font-size: 15px; }
+  .phone-form .phone-links { display: flex; justify-content: center; gap: 18px; font-size: 14px; }
+  .phone-form .phone-hint { margin: 0; font-size: 13px; color: var(--muted); }
+  .inapp-note { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
 
 
 
@@ -1168,12 +1181,28 @@
   <div class="signin-out">
     <p class="eyebrow">Sign in</p>
     <h2 id="signin-title">Sign in to chat with us</h2>
-    <p class="topup-lead">One Google sign-in keeps your chat on every device.</p>
+    <p class="topup-lead">Sign in once and your chat, wallet and games follow you to every device.</p>
     <div class="inapp" hidden>
       <p>Google sign-in doesn't work inside the Facebook or Instagram app. Tap <strong>•••</strong> and choose <strong>Open in browser</strong>, then sign in there.</p>
       <button class="btn btn-ghost btn-sm" type="button" data-copy-link>Copy link</button>
     </div>
     <div class="gsi-box" id="gsi-button"></div>
+    <p class="inapp-note" data-inapp-note hidden>Google sign-in doesn't work inside the Facebook or Instagram app, so sign in with your phone number. It only takes a moment.</p>
+    <div class="or-line" data-phone-or hidden><span>or use your phone number</span></div>
+    <form class="phone-form" data-phone-form hidden novalidate>
+      <div data-phone-step1>
+        <label>First name <input name="name" autocomplete="given-name" maxlength="40" placeholder="Your first name"></label>
+        <label style="margin-top:12px">Mobile number <input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="(555) 123-4567"></label>
+        <button class="btn btn-primary" type="submit" style="margin-top:14px">Text me a code</button>
+        <p class="phone-hint" style="margin-top:10px">US mobile numbers. Standard text rates may apply. Already play with Google? Keep using Google so your wallet stays the same.</p>
+      </div>
+      <div data-phone-step2 hidden>
+        <p class="phone-sent">We texted a 6-digit code to <strong data-phone-to></strong>.</p>
+        <label style="margin-top:12px">Code <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></label>
+        <button class="btn btn-primary" type="submit" style="margin-top:14px">Sign in</button>
+        <div class="phone-links" style="margin-top:12px"><button class="link-btn" type="button" data-phone-resend>Send a new code</button><button class="link-btn" type="button" data-phone-change>Change number</button></div>
+      </div>
+    </form>
   </div>
   <div class="signin-state" hidden>
     <p class="eyebrow">Signed in</p>
@@ -1491,7 +1520,7 @@
             <div><b data-spin-prog>$0/$100</b><small>Toward next spin</small></div>
             <div><b data-spin-earned>0</b><small>Spins collected</small></div>
           </div>
-          <p class="streak-status" data-spin-status role="status" aria-live="polite">Sign in with Google to claim your free spin.</p>
+          <p class="streak-status" data-spin-status role="status" aria-live="polite">Sign in to claim your free spin.</p>
           <div class="cta-row spin-cta">
             <button class="btn btn-primary" type="button" data-spin-go>Claim my free spin</button>
             <button class="btn btn-ghost" type="button" data-topup data-spin-topup hidden>Top up</button>
@@ -1542,7 +1571,7 @@
         <h3>Leave a review</h3>
         <p data-rev-intro>Played with us? Tell other players how it went. Reviews appear after our team checks them.</p>
         <div data-rev-out hidden>
-          <button class="btn btn-primary btn-sm" type="button" data-rev-signin>Sign in with Google to review</button>
+          <button class="btn btn-primary btn-sm" type="button" data-rev-signin>Sign in to review</button>
         </div>
         <form data-rev-form hidden novalidate>
           <fieldset class="star-pick" aria-label="Your rating">
@@ -1739,6 +1768,7 @@
   // Leave empty to keep the chat open to everyone (history then stays in that one browser).
   var GOOGLE_CLIENT_ID = "402043432894-n5ovikcrk0m8p7ci8sg24ilnnqnk6i31.apps.googleusercontent.com";
   var AUTH_URL = CHAT_URL + "/mpp-auth/google";
+  var AUTH_BASE = AUTH_URL.replace(/\/google$/, "");   // /phone/start, /phone/check, /health live beside it
   // ======================
 
   // Top up panel
@@ -1834,7 +1864,8 @@
       if (signedIn && id.avatar_url) { img.src = id.avatar_url; img.hidden = false; } else { img.hidden = true; }
     });
     signin.querySelector("[data-acct-name]").textContent = signedIn ? (id.name || "Player") : "";
-    signin.querySelector("[data-acct-email]").textContent = signedIn ? (id.email || "") : "";
+    signin.querySelector("[data-acct-email]").textContent = signedIn ? (id.email || id.phone || "") : "";
+    var optRow = signin.querySelector("[data-optin-acct]"); if (optRow && optRow.closest("label")) optRow.closest("label").hidden = signedIn && !id.email;
     signin.querySelector(".signin-out").hidden = signedIn;
     signin.querySelector(".signin-state").hidden = !signedIn;
   }
@@ -1895,6 +1926,36 @@
     document.head.appendChild(g);
   }
 
+  // Shared end of every sign-in (Google or phone): remember the player, then carry on with what they tapped.
+  function finishSignin(id) {
+    store(false, ID_KEY, JSON.stringify(id));
+    identityApplied = false;
+    renderAccount();
+    renderReferral();
+    renderReviewForm();
+    sendReferral(true);
+    say("");
+    applyIdentity();
+    if (window.walletRefresh) window.walletRefresh();
+    if (window.gameAfterSignin) {
+      var act = window.gameAfterSignin; window.gameAfterSignin = null;
+      signin.close();
+      window.walletAct(act);
+    } else if (window.topupAfterSignin) {
+      window.topupAfterSignin = false;
+      signin.close();
+      if (!(window.walletDeposit && window.walletDeposit())) topup.showModal();
+    } else if (claimAfterSignin) {
+      var k = claimAfterSignin; claimAfterSignin = null;
+      signin.close();
+      sendClaim(k, claimBtnAfterSignin);
+    } else if (openChatAfterSignin) {
+      openChatAfterSignin = false;
+      signin.close();
+      openChat();
+    }
+  }
+
   function onGoogleCredential(resp) {
     say("Signing you in…");
     fetch(AUTH_URL, {
@@ -1903,34 +1964,7 @@
       body: JSON.stringify({ credential: resp.credential, device: deviceId() })
     })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (id) {
-        store(false, ID_KEY, JSON.stringify(id));
-        identityApplied = false;
-        renderAccount();
-        renderReferral();
-        renderReviewForm();
-        sendReferral(true);
-        say("");
-        applyIdentity();
-        if (window.walletRefresh) window.walletRefresh();
-        if (window.gameAfterSignin) {
-          var act = window.gameAfterSignin; window.gameAfterSignin = null;
-          signin.close();
-          window.walletAct(act);
-        } else if (window.topupAfterSignin) {
-          window.topupAfterSignin = false;
-          signin.close();
-          if (!(window.walletDeposit && window.walletDeposit())) topup.showModal();
-        } else if (claimAfterSignin) {
-          var k = claimAfterSignin; claimAfterSignin = null;
-          signin.close();
-          sendClaim(k, claimBtnAfterSignin);
-        } else if (openChatAfterSignin) {
-          openChatAfterSignin = false;
-          signin.close();
-          openChat();
-        }
-      })
+      .then(finishSignin)
       .catch(function () { say("We couldn't sign you in. Please try again in a minute.", true); });
   }
 
@@ -1941,10 +1975,10 @@
     if (!h.dataset.orig) { h.dataset.orig = h.textContent; lead.dataset.orig = lead.textContent; }
     if (window.gameAfterSignin) {
       h.textContent = "Sign in to play";
-      lead.textContent = "Quick one-tap Google sign-in gives you your wallet and your own game logins.";
+      lead.textContent = "Sign in with Google or your phone number to get your wallet and your own game logins.";
     } else if (window.topupAfterSignin) {
       h.textContent = "Sign in to top up";
-      lead.textContent = "Quick one-tap Google sign-in keeps your deposits, bonuses and streak on your account. Top up opens right after.";
+      lead.textContent = "Sign in with Google or your phone number. Your deposits, bonuses and streak stay on your account, and Top up opens right after.";
     } else { h.textContent = h.dataset.orig; lead.textContent = lead.dataset.orig; }
   }
 
@@ -1955,9 +1989,66 @@
     var inApp = isInAppBrowser() && !getIdentity();
     signin.querySelector(".inapp").hidden = !inApp;
     document.getElementById("gsi-button").hidden = inApp;
+    showPhone(inApp);
     signin.showModal();
     if (!inApp && !getIdentity()) loadGoogle();
+    phoneCheckOn(function () { showPhone(inApp); });
   }
+
+  // ===== Phone sign-in: a 6-digit code by text message (works inside the Facebook / Instagram app) =====
+  var phoneOn = null, phoneForm = signin.querySelector("[data-phone-form]"), phoneNum = "";
+  function phoneCheckOn(done) {
+    if (phoneOn !== null || !CHAT_URL) return;
+    fetch(AUTH_BASE + "/health").then(function (r) { return r.json(); })
+      .then(function (h) { phoneOn = !!h.phone; done(); }).catch(function () {});
+  }
+  function showPhone(inApp) {
+    var on = !!phoneOn && !getIdentity();
+    phoneForm.hidden = !on;
+    signin.querySelector("[data-phone-or]").hidden = !on || inApp;
+    signin.querySelector("[data-inapp-note]").hidden = !on || !inApp;
+    if (on && inApp) signin.querySelector(".inapp").hidden = true;   // phone sign-in replaces "open in browser"
+  }
+  function phoneStep(two) {
+    phoneForm.querySelector("[data-phone-step1]").hidden = two;
+    phoneForm.querySelector("[data-phone-step2]").hidden = !two;
+    if (two) { phoneForm.code.value = ""; setTimeout(function () { phoneForm.code.focus(); }, 50); }
+  }
+  function phonePost(path, body) {
+    return fetch(AUTH_BASE + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "Please try again in a minute."); return j; }); });
+  }
+  function phoneSend(btn) {
+    var digits = (phoneForm.phone.value || "").replace(/\D/g, "");
+    if (digits.length === 11 && digits[0] === "1") digits = digits.slice(1);
+    if (!phoneForm.name.value.trim()) { say("Please enter your first name.", true); phoneForm.name.focus(); return; }
+    if (digits.length !== 10) { say("Enter your 10-digit mobile number, like (555) 123-4567.", true); phoneForm.phone.focus(); return; }
+    phoneNum = digits;
+    if (btn) btn.disabled = true;
+    say("Sending your code…");
+    phonePost("/phone/start", { phone: digits })
+      .then(function (r) { phoneForm.querySelector("[data-phone-to]").textContent = r.to || ""; phoneStep(true); say("Code sent. It can take up to a minute to arrive."); })
+      .catch(function (e) { say(e.message, true); })
+      .then(function () { if (btn) btn.disabled = false; });
+  }
+  phoneForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var btn = e.submitter || phoneForm.querySelector("button[type=submit]:not([hidden])");
+    if (!phoneForm.querySelector("[data-phone-step1]").hidden) return phoneSend(btn);
+    var code = (phoneForm.code.value || "").replace(/\D/g, "");
+    if (code.length < 6) { say("Enter the 6-digit code from the text message.", true); phoneForm.code.focus(); return; }
+    btn.disabled = true;
+    say("Signing you in…");
+    phonePost("/phone/check", { phone: phoneNum, code: code, name: phoneForm.name.value.trim(), device: deviceId() })
+      .then(function (id) { phoneStep(false); phoneForm.reset(); finishSignin(id); })
+      .catch(function (err) { say(err.message, true); })
+      .then(function () { btn.disabled = false; });
+  });
+  phoneForm.code.addEventListener("input", function () {   // the phone's "From Messages" fill submits by itself
+    if (phoneForm.code.value.replace(/\D/g, "").length === 6) { if (phoneForm.requestSubmit) phoneForm.requestSubmit(); }
+  });
+  phoneForm.querySelector("[data-phone-resend]").addEventListener("click", function () { phoneSend(this); });
+  phoneForm.querySelector("[data-phone-change]").addEventListener("click", function () { phoneStep(false); say(""); phoneForm.phone.focus(); });
 
   document.querySelectorAll("[data-signin], [data-signin-link]").forEach(function (b) {
     b.addEventListener("click", function (e) { e.preventDefault(); openChatAfterSignin = false; openSignin(); });
@@ -1990,6 +2081,8 @@
     renderReviewForm();
     if (window.walletRefresh) window.walletRefresh();
     say("You're signed out.");
+    phoneStep(false);
+    showPhone(isInAppBrowser());
     loadGoogle();
   });
   store(false, "mpp_chat_skip_signin", null); // clear the old "chat without signing in" choice
@@ -2282,7 +2375,7 @@
         if (res.status === 409 || res.status === 401) {
           // Signed in before reviews existed (or the sign-in is stale): sign in once more.
           store(false, ID_KEY, null); identityApplied = false; renderAccount(); renderReferral(); renderReviewForm();
-          revStatus.textContent = "Please sign in again with Google, then post your review.";
+          revStatus.textContent = "Please sign in again, then post your review.";
           openSignin();
           return;
         }
@@ -2433,7 +2526,7 @@
     spinBuild();
     card.classList.remove("is-ready"); card.classList.add("is-locked");
     var id = getIdentity();
-    if (!id || !CHAT_URL) { status.textContent = "Sign in with Google to claim your free spin."; btn.textContent = "Claim my free spin"; btn.disabled = false; btn.dataset.mode = "";
+    if (!id || !CHAT_URL) { status.textContent = "Sign in to claim your free spin."; btn.textContent = "Claim my free spin"; btn.disabled = false; btn.dataset.mode = "";
       spinSetPrizes(WELCOME_FALLBACK.prizes);
       spinSell(card, "out"); card.querySelector("[data-spin-odds]").textContent = "New-player odds: " + oddsLine(WELCOME_FALLBACK.prizes, WELCOME_FALLBACK.odds) + ". After your first deposit, prizes grow with your deposits. 18+"; return; }
     fetch(CHAT_URL + "/mpp-auth/streak", { method: "POST", headers: { "Content-Type": "application/json" },
