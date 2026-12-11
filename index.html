@@ -1388,7 +1388,7 @@
     </section>
     <label class="optin"><input type="checkbox" data-optin-acct> <span>Email me bonuses, streak reminders and promos (untick to unsubscribe)</span></label>
     <div class="signin-actions">
-      <a class="btn btn-primary" data-message href="#">Open my chat</a>
+      <button class="btn btn-primary" type="button" data-topup data-from-signin>Deposit now</button>
       <button class="btn btn-ghost" type="button" data-signout>Sign out</button>
     </div>
     <button class="fix-chat" type="button" data-fix-chat>Chat not working? Tap to fix it</button>
@@ -1960,6 +1960,7 @@
   document.querySelectorAll("[data-topup]").forEach(function (b) {
     b.addEventListener("click", function (e) {
       if (e) e.preventDefault();
+      if (b.hasAttribute("data-from-signin")) { var sg = document.getElementById("signin"); if (sg && sg.open) sg.close(); }
       // Top up is for signed-in players only: sign in with Google first, then Top up opens by itself.
       if (typeof SIGNIN_ON !== "undefined" && SIGNIN_ON && !getIdentity()) {
         window.topupAfterSignin = true; openChatAfterSignin = false; openSignin(); return;
