@@ -3471,14 +3471,22 @@
     if (SIGNIN_ON && !me) return;
     chatStarted = true;
     if (!me) return loadChatWidget();
-    fetch(AUTH_BASE + "/chat/token", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ identifier: me.identifier, identifier_hash: me.identifier_hash }) })
-      .then(function (r) { return r.status === 428 ? { need_phone: true } : r.ok ? r.json() : {}; }).catch(function () { return {}; })
-      .then(function (r) {
-        if (r && r.need_phone) { chatStarted = false; if (window.openAddPhone) window.openAddPhone(); return; }
-        if (r && r.token) document.cookie = "cw_conversation=" + r.token + "; path=/; max-age=15552000; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
-        loadChatWidget();
-      });
+    // The player's own session must come first: opening the chat without it makes a new, empty chat.
+    // A failed lookup is tried again (3 tries) before the chat opens on whatever session this browser already has.
+    function ask(left) {
+      fetch(AUTH_BASE + "/chat/token", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: me.identifier, identifier_hash: me.identifier_hash }) })
+        .then(function (r) { return r.status === 428 ? { need_phone: true } : r.status === 401 ? { signed_out: true } : r.ok ? r.json() : { retry: true }; },
+              function () { return { retry: true }; })
+        .then(function (r) {
+          if (r.need_phone) { chatStarted = false; if (window.openAddPhone) window.openAddPhone(); return; }
+          if (r.signed_out) { chatStarted = false; return; }   // signed out: the sign-in box takes over, no chat yet
+          if (r.retry && left > 0) { setTimeout(function () { ask(left - 1); }, 1500); return; }
+          if (r.token) document.cookie = "cw_conversation=" + r.token + "; path=/; max-age=15552000; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+          loadChatWidget();
+        });
+    }
+    ask(2);
   }
   window.startChat = startChat;
   function loadChatWidget() {
