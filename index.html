@@ -197,8 +197,15 @@
   .send-warn .link-btn { font-size: 16px; }
   .send-warn { margin: 4px 0 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid #f5b94a; background: rgba(245,185,74,.12); color: #ffd98a; font-size: 16px; font-weight: 600; line-height: 1.4; }
   [data-gv-view="send"] [data-gv-send-amt] { font-size: 20px; font-weight: 800; }
-  .pay-pick .btn { flex-direction: column; gap: 4px; }
-  .pay-pick .pm { display: block; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; opacity: .9; line-height: 1.3; }
+  .pay-pick { display: grid; gap: 12px; }
+  .pay-card { display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: 100%; padding: 18px 18px 16px; text-align: left; font: inherit; color: var(--text); cursor: pointer;
+    background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: 16px; transition: border-color .15s, transform .15s; }
+  .pay-card:hover, .pay-card:focus-visible { border-color: var(--gold); }
+  .pay-card:active { transform: scale(.99); }
+  .pay-card-main { border-color: var(--gold); background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); }
+  .pay-card .pay-accepts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pay-card .pay-sub { margin: 0; }
+  .chip-gpay { background: #fff; border-color: #fff; color: #3c4043; }
   .pay-fine { font-size: 15px; color: var(--muted); margin-top: 10px; line-height: 1.45; }
   .amt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .amt-chips button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); font: 600 16px Inter, sans-serif; cursor: pointer; }
@@ -1247,9 +1254,18 @@
     </div>
     <button class="btn btn-primary" type="submit" data-gv-go>Load</button>
     <div class="pay-pick" data-gv-pay hidden>
-      <button class="btn btn-primary" type="submit" data-gv-provider="stripe" hidden>Pay by card<small class="pm">Apple Pay · Google Pay · Cash App Pay · Link · Visa · Mastercard · Amex</small></button>
-      <button class="btn btn-paypal" type="submit" data-gv-provider="paypal" hidden>Pay with PayPal<small class="pm">PayPal · Apple Pay · Venmo · Pay Later · debit &amp; credit cards</small></button>
-      <button class="btn btn-ghost" type="submit" data-gv-provider="chime" hidden>Send with Chime<small class="pm">Send any amount from your Chime app</small></button>
+      <button class="pay-card pay-card-main" type="submit" data-gv-provider="stripe" hidden>
+        <span class="pay-head"><span class="pay-name">Pay by card</span><span class="pay-arrow" aria-hidden="true">→</span></span>
+        <span class="pay-accepts"><span class="chip chip-apple">Apple Pay</span><span class="chip chip-gpay">Google Pay</span><span class="chip chip-cashapp">Cash App Pay</span><span class="chip">Visa</span><span class="chip">Mastercard</span><span class="chip">Amex</span><span class="chip">Link</span></span>
+      </button>
+      <button class="pay-card" type="submit" data-gv-provider="paypal" hidden>
+        <span class="pay-head"><span class="pay-name">Pay with PayPal</span><span class="pay-arrow" aria-hidden="true">→</span></span>
+        <span class="pay-accepts"><span class="chip chip-paypal">PayPal</span><span class="chip chip-apple">Apple Pay</span><span class="chip">Venmo</span><span class="chip">Pay Later</span><span class="chip">Debit &amp; credit cards</span></span>
+      </button>
+      <button class="pay-card" type="submit" data-gv-provider="chime" hidden>
+        <span class="pay-head"><span class="pay-name">Send with Chime</span><span class="pay-arrow" aria-hidden="true">→</span></span>
+        <span class="pay-sub">Send any amount from your Chime app.</span>
+      </button>
       <p class="pay-fine">Card and PayPal: you type the amount on Stripe's or PayPal's own secure page, and pick the way that suits you. Chime: send any amount. Either way it's in your wallet by itself, then tap Play on any game.</p>
     </div>
   </form>
