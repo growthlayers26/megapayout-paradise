@@ -3,12 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mega Payout Paradise | Where Winning Feels Like Paradise</title>
-<meta name="description" content="Mega Payout Paradise is an online gaming lounge. Message us to get started, load your balance, and cash out under a clear policy. 18+, play responsibly.">
-<meta property="og:title" content="Mega Payout Paradise">
-<meta property="og:description" content="Where winning feels like paradise. Message us to get started. 18+.">
-<meta property="og:image" content="https://megapayoutparadise.online/assets/hero.jpg">
+<title>Mega Payout Paradise | 12 Days of Christmas: Free Play Gifts Every Day</title>
+<meta name="description" content="Mega Payout Paradise: Game Vault, Juwa, Milkyway, Fire Kirin and more, with a secure wallet and a team in chat. 12 Days of Christmas: deposit $20 any day Dec 14-25 and unwrap up to $5 Free Play. 18+, play responsibly.">
+<meta property="og:title" content="12 Days of Christmas at Mega Payout Paradise">
+<meta property="og:description" content="Unwrap up to $5 Free Play every day until Christmas. Deposit $20+ to open today's gift. 18+.">
+<!-- Christmas 2026 share card: after New Year switch og:image/twitter:image back to the normal cover and the title/description back -->
+<meta property="og:image" content="https://megapayoutparadise.online/assets/share-xmas.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="12 Days of Christmas at Mega Payout Paradise: up to $5 Free Play every day">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mega Payout Paradise">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://megapayoutparadise.online/assets/share-xmas.jpg">
 <meta property="og:url" content="https://megapayoutparadise.online/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Mega Payout Paradise","url":"https://megapayoutparadise.online/"},{"@type":"Organization","name":"Mega Payout Paradise","url":"https://megapayoutparadise.online/","logo":"https://megapayoutparadise.online/assets/logo.png"}]}</script>
 <link rel="canonical" href="https://megapayoutparadise.online/">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <script src="assets/vendor/spin-wheel-iife.js" defer></script>
@@ -21,7 +30,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap"></noscript>
 <style>
   :root {
     --bg: #0a1013;
@@ -1201,12 +1211,116 @@
   .wb-box b { color: var(--gold); }
   .wb-box .btn { min-height: 50px; width: 100%; }
   .wb-x { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; font-size: 22px; cursor: pointer; }
+  /* ===== Christmas 2026: 12 Days of Christmas (Dec 14-25) + snow, lights, hat and ornaments until Jan 1 (US Eastern).
+     The script at the end of the page switches all of it on and off by date, so no deploy is needed to go back to normal. ===== */
+  .xm-snow { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+  .xm-lights { position: absolute; left: 0; right: 0; bottom: -12px; height: 14px; display: flex; justify-content: space-around; align-items: flex-start;
+    border-top: 1px solid rgba(255,255,255,.22); pointer-events: none; z-index: 5; }
+  .xm-lights i { width: 7px; height: 10px; border-radius: 50% 50% 45% 45%; background: currentColor; box-shadow: 0 0 6px currentColor;
+    position: relative; margin-top: 2px; animation: xmTw 1.8s ease-in-out infinite; }
+  .xm-lights i::before { content: ""; position: absolute; left: 1px; right: 1px; top: -3px; height: 3px; border-radius: 1px; background: #5b6b62; }
+  .xm-lights i:nth-child(even) { margin-top: 4px; animation-delay: .9s; }
+  .xm-lights i:nth-child(3n) { animation-delay: .45s; }
+  @keyframes xmTw { 0%, 100% { opacity: 1; } 50% { opacity: .3; box-shadow: none; } }
+  .xm-hatted { position: relative; }
+  .xm-hat { position: absolute; width: 30px; height: 26px; left: -9px; top: -14px; transform: rotate(-24deg); pointer-events: none; z-index: 2; }
+  .xm-orn { position: absolute; top: 0; width: 22px; height: 52px; transform-origin: 50% 0; animation: xmSwing 3.4s ease-in-out infinite; pointer-events: none; z-index: 1; }
+  .xm-orn.o2 { animation-delay: -1.2s; height: 40px; } .xm-orn.o3 { animation-delay: -2.1s; height: 60px; }
+  @keyframes xmSwing { 0%, 100% { transform: rotate(7deg); } 50% { transform: rotate(-7deg); } }
+
+  .xm { position: relative; overflow: hidden; margin: 12px 0 8px; padding: 26px 14px 18px; border-radius: 22px; text-align: center; color: #fff;
+    scroll-margin-top: 84px; border: 1px solid rgba(246,211,107,.30);
+    background: radial-gradient(110% 70% at 50% -8%, rgba(214,40,57,.42), transparent 62%), radial-gradient(60% 50% at 100% 100%, rgba(31,122,77,.35), transparent 70%),
+      linear-gradient(180deg, #16281f 0%, #0b1511 100%);
+    box-shadow: 0 24px 50px -28px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.07); }
+  .xm[hidden] { display: none; }
+  .xm-eyebrow { display: inline-block; font: 600 12px/1 Poppins, Inter, system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--gold);
+    padding: 7px 12px; border-radius: 99px; background: rgba(0,0,0,.25); border: 1px solid rgba(246,211,107,.3); }
+  .xm h2 { margin: 12px 0 6px; font: 700 28px/1.12 Poppins, Inter, system-ui, sans-serif; color: #fff; }
+  .xm h2 em { font-style: normal; background: linear-gradient(180deg, #fff1bf, #f4c13c 60%, #c98f1a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .xm-sub { margin: 0 auto 16px; max-width: 34ch; font-size: 16px; line-height: 1.5; color: #d3e3da; }
+  .xm-today { max-width: 520px; margin: 0 auto 18px; padding: 14px 14px 16px; border-radius: 16px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.12); }
+  .xm-today.xm-flash { animation: xmFlash .9s; }
+  @keyframes xmFlash { 30% { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(246,211,107,.25); } }
+  .xm-today p { margin: 0; font-size: 16px; line-height: 1.45; color: #eef5f1; }
+  .xm-today p + p { margin-top: 6px; font-size: 14px; color: #b9cfc3; }
+  .xm-today .btn { margin-top: 12px; width: 100%; max-width: 320px; }
+  .xm-bar { height: 10px; margin: 10px 0 4px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .xm-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #d62839, #f4c13c); transition: width .9s ease; }
+  .xm-grid { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 10px; max-width: 520px; }
+  @media (min-width: 761px) { .xm-grid { grid-template-columns: repeat(6, 1fr); max-width: 720px; } .xm { padding: 30px 26px 22px; } .xm h2 { font-size: 32px; } }
+  .xm-box { display: grid; justify-items: center; gap: 6px; }
+  .xm-gift { --c: #d62839; --r: #f6d36b; position: relative; display: block; width: 100%; max-width: 74px; aspect-ratio: 1; padding: 0; border: 0; background: none;
+    cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .xm-gift:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 10px; }
+  .xm-body, .xm-lid { position: absolute; border-radius: 6px; background: linear-gradient(90deg, transparent 42%, var(--r) 42% 58%, transparent 58%), var(--c); }
+  .xm-body { left: 9%; right: 9%; bottom: 0; height: 64%; box-shadow: inset 0 -9px 0 rgba(0,0,0,.18), inset 0 2px 0 rgba(255,255,255,.12); }
+  .xm-lid { left: 2%; right: 2%; top: 24%; height: 17%; filter: brightness(1.14); box-shadow: 0 3px 0 rgba(0,0,0,.22); z-index: 2;
+    transition: transform .75s cubic-bezier(.2,1.5,.4,1), opacity .75s; }
+  .xm-bow { position: absolute; left: 50%; top: 7%; width: 48%; height: 21%; margin-left: -24%; z-index: 3; transition: transform .75s cubic-bezier(.2,1.5,.4,1), opacity .75s; }
+  .xm-bow::before, .xm-bow::after { content: ""; position: absolute; top: 0; width: 52%; height: 100%; box-sizing: border-box; border: 4px solid var(--r); border-radius: 50%; }
+  .xm-bow::before { left: 0; transform: rotate(-20deg); } .xm-bow::after { right: 0; transform: rotate(20deg); }
+  .xm-num { position: absolute; left: 0; right: 0; bottom: 17%; z-index: 1; font: 700 15px/1 Poppins, Inter, system-ui, sans-serif; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.55);
+    transition: opacity .3s; }
+  .xm-prize { position: absolute; left: 0; right: 0; top: 38%; z-index: 4; opacity: 0; transform: translateY(10px) scale(.4);
+    font: 800 19px/1 Poppins, Inter, system-ui, sans-serif; color: #ffe9a8; text-shadow: 0 2px 8px rgba(0,0,0,.7); transition: opacity .45s .3s, transform .55s .3s cubic-bezier(.2,1.6,.4,1); }
+  .xm-date { font-size: 12px; line-height: 1; color: #a9c1b4; white-space: nowrap; }
+  .xm-box:nth-child(4n+2) .xm-gift { --c: #1f7a4d; --r: #f4efe2; }
+  .xm-box:nth-child(4n+3) .xm-gift { --c: #c99a2e; --r: #b3122a; }
+  .xm-box:nth-child(4n+4) .xm-gift { --c: #2b5fa8; --r: #f6d36b; }
+  .xm-box.is-future .xm-gift { opacity: .5; filter: saturate(.55); cursor: default; }
+  .xm-box.is-missed .xm-gift { opacity: .3; filter: grayscale(1); cursor: default; }
+  .xm-box.is-missed .xm-date::after { content: " missed"; }
+  .xm-box.is-gone .xm-gift { opacity: .3; filter: grayscale(1); cursor: default; }
+  .xm-box.is-locked .xm-gift::after { content: ""; position: absolute; right: -3px; top: 14%; z-index: 5; width: 18px; height: 18px; border-radius: 50%;
+    background: #0b1511 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f6d36b' stroke-width='2.4'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / 11px no-repeat;
+    border: 1px solid rgba(246,211,107,.6); }
+  .xm-box.is-today .xm-date { color: #fff; font-weight: 700; }
+  .xm-box.is-ready .xm-gift { animation: xmWiggle 2.6s ease-in-out infinite; filter: drop-shadow(0 0 12px rgba(246,211,107,.8)); }
+  .xm-box.is-ready .xm-date { color: #ffe9a8; }
+  @keyframes xmWiggle { 0%, 66%, 100% { transform: rotate(0) scale(1); } 70% { transform: rotate(-8deg) scale(1.06); } 76% { transform: rotate(8deg) scale(1.06); }
+    82% { transform: rotate(-5deg); } 88% { transform: rotate(3deg); } }
+  .xm-box.is-opening .xm-gift { animation: xmShake .45s linear infinite; filter: drop-shadow(0 0 16px rgba(246,211,107,.95)); }
+  @keyframes xmShake { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-2px, 1px) rotate(-5deg); } 75% { transform: translate(2px, -1px) rotate(5deg); } }
+  .xm-box.is-opened .xm-lid { transform: translate(22%, -78%) rotate(28deg); opacity: 0; }
+  .xm-box.is-opened .xm-bow { transform: translate(-30%, -120%) rotate(-36deg); opacity: 0; }
+  .xm-box.is-opened .xm-prize { opacity: 1; transform: translateY(0) scale(1); }
+  .xm-box.is-opened .xm-num { opacity: 0; }
+  .xm-box.is-opened .xm-body { filter: brightness(.8); }
+  .xm-tiers { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 18px 0 8px; padding: 0; }
+  .xm-tiers li { padding: 7px 12px; border-radius: 99px; font-size: 14px; color: #e7f0eb; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.13); }
+  .xm-tiers b { color: var(--gold); }
+  .xm-fine { margin: 6px 0 0; font-size: 13px; color: #9fb5a9; }
+  .xm-burst { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 1001; }
+  .xm-burst i { position: absolute; left: -4px; top: -6px; width: 8px; height: 12px; border-radius: 2px; animation: xmFly 1.35s cubic-bezier(.12,.7,.35,1) forwards; }
+  .xm-burst i:nth-child(3n) { width: 7px; height: 7px; border-radius: 50%; }
+  @keyframes xmFly { 70% { opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+  .xm-reveal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(3,9,6,.74); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+    animation: xmFade .3s ease; }
+  @keyframes xmFade { from { opacity: 0; } }
+  .xm-card { position: relative; width: 100%; max-width: 340px; padding: 30px 22px 22px; border-radius: 24px; text-align: center; color: #fff;
+    background: radial-gradient(100% 60% at 50% 0%, rgba(214,40,57,.45), transparent 65%), #10201a; border: 1px solid rgba(246,211,107,.45);
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,.9); animation: xmPop .55s cubic-bezier(.2,1.5,.4,1); }
+  @keyframes xmPop { from { transform: scale(.55) translateY(30px); opacity: 0; } }
+  .xm-card .xm-amt { display: block; margin: 6px 0 4px; font: 800 64px/1 Poppins, Inter, system-ui, sans-serif;
+    background: linear-gradient(180deg, #fff3c4, #f4c13c 60%, #c98f1a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .xm-card h3 { margin: 0; font: 700 22px/1.2 Poppins, Inter, system-ui, sans-serif; }
+  .xm-card p { margin: 8px 0 0; color: #cfe0d6; font-size: 15px; line-height: 1.5; }
+  .xm-card .btn { width: 100%; margin-top: 16px; }
+  .xm-card .xm-x { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; font-size: 22px; cursor: pointer; }
+  .xm-pill { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 35;   /* under the install sheet (40) and other prompts, over the tab bar */ transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
+    padding: 11px 18px; border: 1px solid rgba(255,255,255,.28); border-radius: 99px; color: #fff; font: 600 15px/1 Poppins, Inter, system-ui, sans-serif; white-space: nowrap;
+    background: linear-gradient(90deg, #a50f24, #d62839); box-shadow: 0 12px 30px -8px rgba(214,40,57,.8); cursor: pointer; animation: xmBob 2.2s ease-in-out infinite; }
+  .xm-pill[hidden] { display: none; }
+  @keyframes xmBob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -5px); } }
+  @media (min-width: 761px) { .xm-pill { bottom: 28px; } }
+  @media (prefers-reduced-motion: reduce) { .xm-box.is-ready .xm-gift, .xm-orn, .xm-lights i, .xm-pill { animation: none !important; } }
 </style>
 </head>
 <body id="top">
 
 <aside class="side" aria-label="Menu">
-  <a class="brand" href="#lobby"><img src="assets/logo.png" alt=""><span>Mega Payout<br>Paradise</span></a>
+  <a class="brand" href="#lobby"><img src="assets/logo-96.webp" alt="" width="96" height="96" decoding="async"><span>Mega Payout<br>Paradise</span></a>
   <nav class="nav-links side-nav" aria-label="Main">
     <p class="side-label">Play</p>
     <a href="#lobby"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Lobby</a>
@@ -1231,7 +1345,7 @@
 <div class="shell">
 <header class="top">
   <div class="wrap nav">
-    <a class="brand brand-m" href="#lobby"><img src="assets/logo.png" alt=""><span>Mega Payout Paradise</span></a>
+    <a class="brand brand-m" href="#lobby"><img src="assets/logo-96.webp" alt="" width="96" height="96" decoding="async"><span>Mega Payout Paradise</span></a>
     <label class="search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" data-game-search></label>
     <div class="nav-actions">
       <a class="btn btn-ghost btn-sm nav-msg" data-message href="#">Message us</a>
@@ -1509,6 +1623,20 @@
           <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Play responsibly</li>
         </ul>
       </div>
+      <!-- 12 Days of Christmas (Dec 14-25): shown by the Christmas script at the end of the page -->
+      <section class="xm" id="xmas" hidden aria-labelledby="xm-h">
+        <span class="xm-eyebrow">&#127876; 12 Days of Christmas</span>
+        <h2 id="xm-h">Unwrap a gift<br><em>every day until Christmas</em></h2>
+        <p class="xm-sub" data-xm-sub>Deposit $20 or more any day from Dec 14 to 25 and open that day's gift box. Free Play goes straight into your wallet.</p>
+        <div class="xm-today" data-xm-today aria-live="polite"></div>
+        <ol class="xm-grid" data-xm-grid aria-label="Gift calendar, December 14 to 25"></ol>
+        <ul class="xm-tiers" aria-label="What's inside">
+          <li><b>$20+</b> deposit: $1&ndash;3</li>
+          <li><b>$50+</b>: $2&ndash;4</li>
+          <li><b>$100+</b>: $3&ndash;5</li>
+        </ul>
+        <p class="xm-fine">One gift per day, up to $60 in Free Play. Deposits count by US Eastern day. 18+, play responsibly.</p>
+      </section>
       <div class="banners">
         <div class="banner b-refer">
           <div class="banner-copy">
@@ -1601,7 +1729,7 @@
       </div>
       <div class="games">
         <article class="game" data-api-game="gamevault" style="--g1:#3a2f86;--g2:#191440">
-          <div class="game-logo"><img src="assets/games/gamevault-logo.png" alt="Game Vault" loading="lazy"></div>
+          <div class="game-logo"><img src="assets/games/gamevault-logo.webp" decoding="async" alt="Game Vault" loading="lazy"></div>
           <div class="game-body">
             <h3>Game Vault</h3>
             <p>Fish games and slots, the original vault floor.</p>
@@ -1623,7 +1751,7 @@
           </div>
         </article>
         <article class="game" data-api-game="juwa" style="--g1:#8a2a4b;--g2:#2e0f1c">
-          <div class="game-logo"><img src="assets/games/juwa-logo.png" alt="Juwa" loading="lazy"></div>
+          <div class="game-logo"><img src="assets/games/juwa-logo.webp" decoding="async" alt="Juwa" loading="lazy"></div>
           <div class="game-body">
             <h3>Juwa</h3>
             <p>A deep library and smooth play.</p>
@@ -1645,7 +1773,7 @@
           </div>
         </article>
         <article class="game" data-api-game="milkyway" style="--g1:#1f5fa8;--g2:#0d2346">
-          <div class="game-logo"><img src="assets/games/milkyway-logo.png" alt="Milkyway" loading="lazy"></div>
+          <div class="game-logo"><img src="assets/games/milkyway-logo.webp" decoding="async" alt="Milkyway" loading="lazy"></div>
           <div class="game-body">
             <h3>Milkyway</h3>
             <p>Big, bright and easy to pick up.</p>
@@ -1667,7 +1795,7 @@
           </div>
         </article>
         <article class="game" data-api-game="firekirin" style="--g1:#a8461f;--g2:#3b1306">
-          <div class="game-logo"><img src="assets/games/firekirin-logo.png" alt="Fire Kirin" loading="lazy"></div>
+          <div class="game-logo"><img src="assets/games/firekirin-logo.webp" decoding="async" alt="Fire Kirin" loading="lazy"></div>
           <div class="game-body">
             <h3>Fire Kirin</h3>
             <p>Fast-paced fish games.</p>
@@ -1689,7 +1817,7 @@
           </div>
         </article>
         <article class="game" data-api-game="cashmachine" style="--g1:#6b2a8a;--g2:#24082e">
-          <div class="game-logo"><img src="assets/games/cashmachine-logo.png" alt="Cash Machine" loading="lazy"></div>
+          <div class="game-logo"><img src="assets/games/cashmachine-logo.webp" decoding="async" alt="Cash Machine" loading="lazy"></div>
           <div class="game-body">
             <h3>Cash Machine</h3>
             <p>Slots, fish games and more, with cash flying in.</p>
@@ -1711,7 +1839,7 @@
           </div>
         </article>
         <article class="game" data-api-game="gameroom" style="--g1:#8a6a1f;--g2:#2b1f06">
-          <div class="game-logo"><img src="assets/games/gameroom-logo.png" alt="Game Room" loading="lazy"></div>
+          <div class="game-logo"><img src="assets/games/gameroom-logo.webp" decoding="async" alt="Game Room" loading="lazy"></div>
           <div class="game-body">
             <h3>Game Room</h3>
             <p>Classic Vegas slots and fish tables.</p>
@@ -1733,7 +1861,7 @@
           </div>
         </article>
         <article class="game" data-api-game="orionstars" style="--g1:#6a2fb0;--g2:#1c0b3a">
-          <div class="game-logo"><img src="assets/games/orionstars-logo.png" alt="Orion Stars" loading="lazy"></div>
+          <div class="game-logo"><img src="assets/games/orionstars-logo.webp" decoding="async" alt="Orion Stars" loading="lazy"></div>
           <div class="game-body">
             <h3>Orion Stars</h3>
             <p>Star-bright slots and fish games.</p>
@@ -1755,7 +1883,7 @@
           </div>
         </article>
         <article class="game" style="--g1:#1f7a5a;--g2:#0a2b20">
-          <div class="game-logo"><img src="assets/games/dragonfury-logo.png" alt="Dragon Fury" loading="lazy"></div>
+          <div class="game-logo"><img src="assets/games/dragonfury-logo.webp" decoding="async" alt="Dragon Fury" loading="lazy"></div>
           <div class="game-body">
             <h3>Dragon Fury</h3>
             <p>Our newest floor. Download, then ask us to load you up.</p>
@@ -1836,7 +1964,7 @@
           <div class="spin-bulbs" data-spin-bulbs aria-hidden="true"></div>
           <div class="spin-wheel" data-spin-wheel aria-hidden="true"></div>
           <div class="spin-pointer" aria-hidden="true"></div>
-          <div class="spin-hub" aria-hidden="true"><img src="assets/logo.png" alt="" width="256" height="256"></div>
+          <div class="spin-hub" aria-hidden="true"><img src="assets/logo.webp" alt="" width="256" loading="lazy" decoding="async" height="256"></div>
         </div>
         <div class="spin-panel">
           <div class="spin-count" data-spin-count hidden>
@@ -2004,7 +2132,7 @@
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <a class="brand" href="#lobby"><img src="assets/logo.png" alt="">Mega Payout Paradise</a>
+        <a class="brand" href="#lobby"><img src="assets/logo-96.webp" alt="" width="96" height="96" decoding="async">Mega Payout Paradise</a>
         <p>An online gaming lounge with a real team behind it.</p>
       </div>
       <div>
@@ -4263,6 +4391,244 @@
     });
     box.addEventListener("keydown", function (e) { if (e.key === "Escape") { box.value = ""; box.dispatchEvent(new Event("input")); } });
   })();
+</script>
+<script>
+/* Christmas 2026: snow, string lights, a Santa hat and ornaments until Jan 1 (US Eastern), plus the 12 Days of Christmas
+   gift calendar while the server says it runs (Dec 14-25). Turns itself off on Jan 1: nothing to deploy. */
+(function () {
+  if (Date.now() >= Date.UTC(2027, 0, 1, 5)) return;          // Jan 1 2027, midnight US Eastern
+  var API = "https://chat.megapayoutparadise.online" + "/mpp-auth", ID_KEY = "mpp_chat_identity";
+  var reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function ident() { try { return JSON.parse(localStorage.getItem(ID_KEY) || "null"); } catch (e) { return null; } }
+  function money(n) { n = Math.round(n * 100) / 100; return "$" + (n % 1 ? n.toFixed(2) : n); }
+  function label(iso) { var p = iso.split("-"); return MONTHS[+p[1] - 1] + " " + (+p[2]); }
+  document.documentElement.classList.add("xm-on");
+
+  // ---------- decorations ----------
+  function snow() {
+    if (reduce) return;
+    var c = el("canvas", "xm-snow"); c.setAttribute("aria-hidden", "true"); document.body.appendChild(c);
+    var x = c.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0, flakes = [], last = 0;
+    function size() { W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; c.style.width = W + "px"; c.style.height = H + "px"; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    size(); addEventListener("resize", size);
+    for (var i = 0, n = innerWidth < 760 ? 34 : 60; i < n; i++)
+      flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.4, s: .3 + Math.random() * .85, d: Math.random() * 6.28, a: .3 + Math.random() * .5 });
+    function tick(t) {
+      if (!document.hidden && t - last > 33) {                  // ~30 fps is plenty for snow and easy on phones
+        last = t; x.clearRect(0, 0, W, H); x.fillStyle = "#fff";
+        for (var i = 0; i < flakes.length; i++) {
+          var f = flakes[i]; f.y += f.s; f.d += .012; f.x += Math.sin(f.d) * .35;
+          if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+          x.globalAlpha = f.a; x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill();
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+  function lights() {
+    var h = $("header.top"); if (!h) return;
+    if (getComputedStyle(h).position === "static") h.style.position = "relative";
+    var colors = ["#ff4d5e", "#ffd34d", "#3ddc84", "#4dc3ff", "#ff8a3d"], row = el("div", "xm-lights"), n = Math.max(10, Math.round(innerWidth / 30));
+    row.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < n; i++) { var b = el("i"); b.style.color = colors[i % colors.length]; row.appendChild(b); }
+    h.appendChild(row);
+  }
+  var HAT = '<svg class="xm-hat" viewBox="0 0 64 56" aria-hidden="true"><path d="M6 44C12 22 30 6 52 11c-6 6-8 16-4 29z" fill="#d62839"/>' +
+            '<path d="M6 44C12 22 30 6 52 11" fill="none" stroke="#a50f24" stroke-width="3"/><circle cx="53" cy="11" r="7" fill="#fff"/>' +
+            '<rect x="1" y="37" width="54" height="15" rx="7.5" fill="#fff"/></svg>';
+  function hats() {
+    $$(".brand img").forEach(function (img) {
+      var b = img.parentNode; if (b.querySelector(".xm-hat")) return;
+      b.classList.add("xm-hatted"); img.insertAdjacentHTML("beforebegin", HAT);
+    });
+  }
+  function ornaments(box, spots) {
+    if (!box) return;
+    if (getComputedStyle(box).position === "static") box.style.position = "relative";
+    [["#d62839", "o1"], ["#f4c13c", "o2"], ["#2fb56a", "o3"]].forEach(function (o, i) {
+      if (!spots[i]) return;
+      var s = el("span", "xm-orn " + o[1], '<svg viewBox="0 0 22 52" width="22" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
+        '<line x1="11" y1="0" x2="11" y2="34" stroke="rgba(255,255,255,.45)" stroke-width="1"/><rect x="8" y="32" width="6" height="4" rx="1" fill="#d8b45a"/>' +
+        '<circle cx="11" cy="44" r="8" fill="' + o[0] + '"/><ellipse cx="8" cy="41" rx="2.6" ry="1.8" fill="#fff" opacity=".55"/></svg>');
+      s.style[spots[i][0]] = spots[i][1]; if (spots[i][2]) s.style.height = spots[i][2]; box.appendChild(s);
+    });
+  }
+  snow(); lights(); hats();
+  ornaments($("[data-lux]"), [["left", "10px"], ["left", "34px", "24px"], ["right", "12px"]]);
+
+  // ---------- 12 Days of Christmas ----------
+  var sec = $("#xmas"); if (!sec) return;
+  var grid = $("[data-xm-grid]", sec), todayBox = $("[data-xm-today]", sec), sub = $("[data-xm-sub]", sec);
+  var st = null, busy = false, pill = null, heroDone = false, heroOpen = null, heroMain = null;
+  ornaments(sec, [["left", "12px"], ["right", "36px", "24px"], ["right", "12px"]]);
+
+  function post(path) {
+    var id = ident();
+    return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identifier: id.identifier, identifier_hash: id.identifier_hash }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { j.status = r.status; throw j; } return j; }); });
+  }
+  function info() { return fetch(API + "/xmas/info").then(function (r) { return r.json(); }); }
+  var lastLoad = 0;
+  function load(force) {
+    if (!force && Date.now() - lastLoad < 4000) return Promise.resolve();
+    lastLoad = Date.now();
+    var id = ident(), p = id && id.identifier ? post("/xmas").catch(function () { return info(); }) : info();
+    return p.then(function (j) { st = j; render(); }).catch(function () {});
+  }
+  function days() {      // signed out: build the calendar from the dates alone
+    if (st.days) return st.days;
+    var out = [], d = new Date(st.start + "T12:00:00Z"), end = new Date(st.end + "T12:00:00Z");
+    for (var i = 1; d <= end; i++, d = new Date(d.getTime() + 864e5)) {
+      var iso = d.toISOString().slice(0, 10);
+      out.push({ day: iso, no: i, status: iso < st.today ? "gone" : iso > st.today ? "future" : "signin" });
+    }
+    return out;
+  }
+  function topup() { var b = $("[data-topup]"); if (b) b.click(); }
+  function signin() { var b = $("[data-signin]"); if (b) b.click(); }
+  function hero() {
+    var lux = $("[data-lux]"); if (!lux || heroDone) return;
+    heroDone = true;
+    var soon = st.phase === "soon", set = function (s, h) { var e = $(s, lux); if (e) e.innerHTML = h; };
+    set(".lux-eyebrow", soon ? "&#127876; Starts Dec 14" : "&#127876; 12 Days of Christmas");
+    set(".lux-title", soon ? "12 days of gifts<br><em>start " + (st.today === "2026-12-13" ? "tomorrow." : "Dec 14.") + "</em>" : "A gift every day<br><em>until Christmas.</em>");
+    set(".lux-sub", "Deposit $20 or more any day from Dec 14 to 25 and unwrap up to <b>$5 Free Play</b>.");
+    set(".lux-main", "Deposit &amp; open today's gift");
+    heroMain = $(".lux-main", lux);
+    if (heroMain && !soon) {
+      heroOpen = el("button", heroMain.className, "&#127873; Open today's gift"); heroOpen.type = "button"; heroOpen.style.display = "none";
+      heroOpen.addEventListener("click", function () { var li = $(".xm-box.is-today", grid), d = st.days && st.days.filter(function (x) { return x.day === st.today; })[0];
+        sec.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); if (d && li) setTimeout(function () { tap(d, li); }, reduce ? 0 : 650); });
+      heroMain.parentNode.insertBefore(heroOpen, heroMain);
+    }
+    var ghost = $(".lux-ghost", lux); if (ghost) { ghost.textContent = "See the gift calendar"; ghost.setAttribute("href", "#xmas"); }
+    set(".lux-fine", "First deposit? You get the 50% match too. Terms apply. 18+");
+  }
+  function render() {
+    if (!st || st.phase === "over") { sec.hidden = true; showPill(false); return; }
+    sec.hidden = false; hero();
+    var list = days(), signedIn = !!st.days, t = list.filter(function (d) { return d.day === st.today; })[0];
+    sub.textContent = st.phase === "soon" ? "Starts Dec 14. Deposit $20 or more any day until Christmas and open that day's gift box. Free Play goes straight into your wallet."
+      : "Day " + st.day + " of 12. Deposit $20 or more today and open today's gift box. Free Play goes straight into your wallet.";
+    grid.innerHTML = "";
+    list.forEach(function (d) {
+      var li = el("li", "xm-box is-" + (d.status === "signin" ? "locked" : d.status) + (d.day === st.today ? " is-today" : ""));
+      li.innerHTML = '<button type="button" class="xm-gift" aria-label="' + label(d.day) + ' gift: ' + say(d) + '">' +
+        '<span class="xm-body"></span><span class="xm-lid"></span><span class="xm-bow"></span><span class="xm-num">' + d.no + '</span>' +
+        '<span class="xm-prize">' + (d.prize ? money(d.prize) : "") + '</span></button><span class="xm-date">' + label(d.day) + '</span>';
+      li.querySelector("button").addEventListener("click", function () { tap(d, li); });
+      grid.appendChild(li);
+    });
+    var html = "";
+    if (st.phase === "soon") html = "<p>&#127873; The first gift box opens on <b>Dec 14</b>. Make a $20+ deposit that day to unlock it.</p>";
+    else if (!signedIn) html = "<p>Sign in, deposit <b>$20</b> or more today, and open today's gift.</p>" +
+      '<button type="button" class="btn btn-primary" data-xm-act="signin">Sign in to play</button>';
+    else if (t && t.status === "opened") html = "<p>&#127881; You opened today's gift: <b>" + money(t.prize) + " Free Play</b>.</p><p>" +
+      (st.day < 12 ? "Come back tomorrow for gift " + (st.day + 1) + " of 12." : "That was the last one. Merry Christmas!") + "</p>";
+    else if (t && t.status === "ready") html = "<p>&#127873; <b>Today's gift is ready!</b> You deposited " + money(st.deposited) + " today: this box holds $" +
+      st.range[0] + "&ndash;" + st.range[1] + " Free Play.</p>" + '<button type="button" class="btn btn-primary" data-xm-act="open">Open today\'s gift</button>';
+    else html = "<p>Today: <b>" + money(st.deposited) + "</b> of $20 deposited</p>" +
+      '<div class="xm-bar" aria-hidden="true"><i style="width:' + Math.min(100, st.deposited / (st.need || 20) * 100) + '%"></i></div>' +
+      "<p>Deposit " + money(st.left) + " more to unlock today's gift. Bigger deposits, bigger gifts.</p>" +
+      '<button type="button" class="btn btn-primary" data-xm-act="deposit">Deposit ' + money(Math.max(st.left, 0)) + ' &amp; unlock</button>';
+    if (signedIn && st.won > 0 && !(t && t.status === "opened")) html += "<p>You've won " + money(st.won) + " in Christmas gifts so far.</p>";
+    todayBox.innerHTML = html;
+    var act = $("[data-xm-act]", todayBox);
+    if (act) act.addEventListener("click", function () {
+      var a = act.getAttribute("data-xm-act");
+      if (a === "signin") signin(); else if (a === "deposit") topup(); else if (a === "open") tap(t, $(".xm-box.is-today", grid));
+    });
+    var ready = !!(signedIn && t && t.status === "ready");
+    showPill(ready);
+    if (heroOpen) { heroOpen.style.display = ready ? "" : "none"; heroMain.style.display = ready ? "none" : ""; }
+    if (location.hash === "#xmas" && !render.scrolled) { render.scrolled = true; setTimeout(function () { sec.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); }, 150); }
+  }
+  function say(d) {
+    return { opened: "opened, " + (d.prize ? money(d.prize) + " Free Play" : ""), ready: "ready to open", locked: "deposit $20 today to unlock",
+             signin: "sign in and deposit $20 today to unlock", missed: "missed", gone: "past", future: "coming soon" }[d.status] || "";
+  }
+  function nudge() { todayBox.classList.remove("xm-flash"); void todayBox.offsetWidth; todayBox.classList.add("xm-flash");
+    todayBox.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }
+  function tap(d, li) {
+    if (!d || !li) return;
+    if (d.status === "ready") return open(li);
+    if (d.status === "locked" || d.status === "signin") return nudge();
+  }
+  function open(li) {
+    if (busy) return; busy = true;
+    li.classList.add("is-opening");
+    var t0 = Date.now();
+    post("/xmas/open").then(function (j) {
+      setTimeout(function () {
+        li.classList.remove("is-opening");
+        li.querySelector(".xm-prize").textContent = money(j.prize);
+        li.classList.remove("is-ready", "is-locked"); li.classList.add("is-opened");
+        burst(li.querySelector(".xm-gift"));
+        if (!j.already) setTimeout(function () { reveal(j.prize, j.day || st.day); }, 650);
+        if (window.walletRefresh) window.walletRefresh();
+        setTimeout(function () { busy = false; load(true); }, 900);
+      }, Math.max(0, 700 - (Date.now() - t0)));
+    }).catch(function (e) {
+      li.classList.remove("is-opening"); busy = false;
+      todayBox.innerHTML = "<p>" + ((e && e.error) || "We couldn't open it right now. Please try again in a minute.") + "</p>";
+      if (e && e.status === 401) signin();
+      setTimeout(function () { load(true); }, 2500);
+    });
+  }
+  function burst(target) {
+    if (reduce || !target) return;
+    var r = target.getBoundingClientRect(), b = el("div", "xm-burst"), colors = ["#d62839", "#f4c13c", "#2fb56a", "#ffffff", "#4dc3ff", "#ff8a3d"];
+    b.style.left = (r.left + r.width / 2) + "px"; b.style.top = (r.top + r.height / 2) + "px";
+    for (var i = 0; i < 46; i++) {
+      var p = el("i"), a = Math.random() * 6.283, v = 70 + Math.random() * 150;
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty("--x", Math.cos(a) * v + "px"); p.style.setProperty("--y", (Math.sin(a) * v - 60 + Math.random() * 140) + "px");
+      p.style.setProperty("--r", (Math.random() * 720 - 360) + "deg"); p.style.animationDelay = (Math.random() * .08) + "s";
+      b.appendChild(p);
+    }
+    document.body.appendChild(b); setTimeout(function () { b.remove(); }, 1600);
+  }
+  function reveal(prize, day) {
+    var o = el("div", "xm-reveal"); o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Your Christmas gift");
+    o.innerHTML = '<div class="xm-card"><button type="button" class="xm-x" aria-label="Close">&times;</button>' +
+      '<h3>&#127876; Merry Christmas!</h3><span class="xm-amt" data-xm-amt>$0</span><p><b>Free Play</b> from gift ' + day + ' of 12 is in your wallet.' +
+      (day < 12 ? ' Come back tomorrow for the next one.' : ' That was the last gift. Thank you for playing with us!') + '</p>' +
+      '<a class="btn btn-primary" href="#games" data-xm-play>Pick a game and play</a></div>';
+    function close() { o.remove(); document.removeEventListener("keydown", esc); }
+    function esc(e) { if (e.key === "Escape") close(); }
+    o.addEventListener("click", function (e) { if (e.target === o || e.target.closest(".xm-x") || e.target.closest("[data-xm-play]")) close(); });
+    document.addEventListener("keydown", esc);
+    document.body.appendChild(o); o.querySelector("[data-xm-play]").focus({ preventScroll: true });
+    var amt = o.querySelector("[data-xm-amt]"), n = 0, steps = reduce ? 1 : 18, i = 0;
+    (function up() { i++; n = prize * i / steps; amt.textContent = money(i >= steps ? prize : Math.floor(n)); if (i < steps) setTimeout(up, 40); })();
+    burst(amt);
+  }
+  function showPill(on) {
+    if (!pill) {
+      pill = el("button", "xm-pill", "&#127873; Today's gift is ready. Open it!"); pill.type = "button"; pill.hidden = true;
+      pill.addEventListener("click", function () { todayBox.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); });
+      document.body.appendChild(pill);
+      if ("IntersectionObserver" in window)
+        new IntersectionObserver(function (es) { pill.dataset.seen = es[0].isIntersecting ? "1" : ""; pill.hidden = !pill.dataset.want || !!pill.dataset.seen; }).observe(todayBox);
+    }
+    pill.dataset.want = on ? "1" : ""; pill.hidden = !on || !!pill.dataset.seen;
+  }
+
+  // refresh after sign-in / sign-out (the site calls walletRefresh), when the tab comes back, and while today's box is still locked
+  var wr = window.walletRefresh;
+  if (wr) window.walletRefresh = function () { var p = wr.apply(this, arguments); setTimeout(function () { load(true); }, 400); return p; };
+  addEventListener("storage", function (e) { if (e.key === ID_KEY) load(true); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+  setInterval(function () { if (!document.hidden && st && st.phase === "on" && st.days && !busy) {
+    var t = st.days.filter(function (d) { return d.day === st.today; })[0]; if (t && t.status === "locked") load(); } }, 45000);
+  load(true);
+})();
 </script>
 </body>
 </html>
