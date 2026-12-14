@@ -1213,7 +1213,8 @@
   .wb-x { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; font-size: 22px; cursor: pointer; }
   /* ===== Christmas 2026: 12 Days of Christmas (Dec 14-25) + snow, lights, hat and ornaments until Jan 1 (US Eastern).
      The script at the end of the page switches all of it on and off by date, so no deploy is needed to go back to normal. ===== */
-  .xm-snow { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+  .xm-snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .xm > :not(.xm-snow) { position: relative; z-index: 1; }   /* the card's content sits above its snow */
   .xm-lights { position: absolute; left: 0; right: 0; bottom: -12px; height: 14px; display: flex; justify-content: space-around; align-items: flex-start;
     border-top: 1px solid rgba(255,255,255,.22); pointer-events: none; z-index: 5; }
   .xm-lights i { width: 7px; height: 10px; border-radius: 50% 50% 45% 45%; background: currentColor; box-shadow: 0 0 6px currentColor;
@@ -1250,7 +1251,7 @@
   .xm-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #d62839, #f4c13c); transition: width .9s ease; }
   .xm-grid { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 10px; max-width: 520px; }
   @media (min-width: 761px) { .xm-grid { grid-template-columns: repeat(6, 1fr); max-width: 720px; } .xm { padding: 30px 26px 22px; } .xm h2 { font-size: 32px; } }
-  .xm-box { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; min-width: 0; }
+  .xm-box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; min-width: 0; }
   /* larger text / page zoom: fewer, roomier columns so no day is ever cut off */
   @container xmcal (max-width: 250px) { .xm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @container xmcal (max-width: 170px) { .xm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -1262,7 +1263,10 @@
   .xm-lid { left: 2%; right: 2%; top: 24%; height: 17%; filter: brightness(1.14); box-shadow: 0 3px 0 rgba(0,0,0,.22); z-index: 2;
     transition: transform .75s cubic-bezier(.2,1.5,.4,1), opacity .75s; }
   .xm-bow { position: absolute; left: 50%; top: 7%; width: 48%; height: 21%; margin-left: -24%; z-index: 3; transition: transform .75s cubic-bezier(.2,1.5,.4,1), opacity .75s; }
-  .xm-bow::before, .xm-bow::after { content: ""; position: absolute; top: 0; width: 52%; height: 100%; box-sizing: border-box; border: 4px solid var(--r); border-radius: 50%; }
+  .xm-bow::before, .xm-bow::after { content: ""; position: absolute; top: 0; width: 54%; height: 100%; border-radius: 50%;
+    background: radial-gradient(ellipse 24% 26% at 50% 50%, rgba(0,0,0,.34) 80%, transparent 100%), var(--r); box-shadow: inset 0 -2px 0 rgba(0,0,0,.2); }
+  .xm-bow i { position: absolute; left: 50%; top: 30%; z-index: 1; width: 24%; height: 62%; margin-left: -12%; border-radius: 40%; background: var(--r);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), 0 1px 2px rgba(0,0,0,.3); }
   .xm-bow::before { left: 0; transform: rotate(-20deg); } .xm-bow::after { right: 0; transform: rotate(20deg); }
   .xm-num { position: absolute; left: 50%; bottom: 11%; z-index: 1; transform: translateX(-50%); box-sizing: border-box; min-width: 22px; height: 22px;
     padding: 0 5px; border-radius: 11px; background: #0b1511; border: 1.5px solid rgba(246,211,107,.75); box-shadow: 0 1px 3px rgba(0,0,0,.45);
@@ -1274,6 +1278,12 @@
   .xm-box:nth-child(4n+2) .xm-gift { --c: #1f7a4d; --r: #f4efe2; }
   .xm-box:nth-child(4n+3) .xm-gift { --c: #c99a2e; --r: #b3122a; }
   .xm-box:nth-child(4n+4) .xm-gift { --c: #2b5fa8; --r: #f6d36b; }
+  span.xm-gift { cursor: default; }
+  .xm-box[data-tip]::before { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% - 4px); z-index: 6; padding: 6px 10px; border-radius: 9px; white-space: nowrap;
+    font: 600 13px/1 Inter, system-ui, sans-serif; color: #fff; background: #0b1511; border: 1px solid rgba(246,211,107,.55); box-shadow: 0 6px 16px rgba(0,0,0,.5);
+    pointer-events: none; transform: translateX(-50%); animation: xmTip 1.8s ease forwards; }
+  @keyframes xmTip { 0% { opacity: 0; transform: translate(-50%, 4px); } 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
+  .xm-today:focus { outline: none; } .xm-today:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
   .xm-box.is-future .xm-gift { opacity: .5; filter: saturate(.55); cursor: default; }
   .xm-box.is-missed .xm-gift { opacity: .3; filter: grayscale(1); cursor: default; }
   .xm-box.is-missed .xm-date::after { content: " missed"; }
@@ -1301,9 +1311,11 @@
   .xm-burst i { position: absolute; left: -4px; top: -6px; width: 8px; height: 12px; border-radius: 2px; animation: xmFly 1.35s cubic-bezier(.12,.7,.35,1) forwards; }
   .xm-burst i:nth-child(3n) { width: 7px; height: 7px; border-radius: 50%; }
   @keyframes xmFly { 70% { opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
-  .xm-reveal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(3,9,6,.74); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  div.xm-reveal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(3,9,6,.74); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
     animation: xmFade .3s ease; }
   @keyframes xmFade { from { opacity: 0; } }
+  dialog.xm-reveal { width: calc(100% - 40px); max-width: 340px; padding: 0; border: 0; background: transparent; color: #fff; overflow: visible; }
+  dialog.xm-reveal::backdrop { background: rgba(3,9,6,.74); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); animation: xmFade .3s ease; }
   .xm-card { position: relative; width: 100%; max-width: 340px; padding: 30px 22px 22px; border-radius: 24px; text-align: center; color: #fff;
     background: radial-gradient(100% 60% at 50% 0%, rgba(214,40,57,.45), transparent 65%), #10201a; border: 1px solid rgba(246,211,107,.45);
     box-shadow: 0 30px 80px -20px rgba(0,0,0,.9); animation: xmPop .55s cubic-bezier(.2,1.5,.4,1); }
@@ -1313,10 +1325,12 @@
   .xm-card h3 { margin: 0; font: 700 22px/1.2 Poppins, Inter, system-ui, sans-serif; }
   .xm-card p { margin: 8px 0 0; color: #cfe0d6; font-size: 15px; line-height: 1.5; }
   .xm-card .btn { width: 100%; margin-top: 16px; }
-  .xm-card .xm-x { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; font-size: 22px; cursor: pointer; }
+  .xm-card .xm-x { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; min-height: 0; padding: 0; line-height: 1; border: 0; border-radius: 50%; background: rgba(255,255,255,.08); color: #fff; font-size: 22px; cursor: pointer; }
+  @media (max-width: 400px) { .xm-card { padding-top: 54px; } }   /* small phones: the title starts below the close button */
+  .xm-card .xm-x::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; }   /* 44x44 touch target */
   .xm-pill { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 35;   /* under the install sheet (40) and other prompts, over the tab bar */ transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
     padding: 11px 18px; border: 1px solid rgba(255,255,255,.28); border-radius: 99px; color: #fff; font: 600 15px/1 Poppins, Inter, system-ui, sans-serif; white-space: nowrap;
-    background: linear-gradient(90deg, #a50f24, #d62839); box-shadow: 0 12px 30px -8px rgba(214,40,57,.8); cursor: pointer; animation: xmBob 2.2s ease-in-out infinite; }
+    background: linear-gradient(90deg, #a50f24, #d62839); box-shadow: 0 12px 30px -8px rgba(214,40,57,.8); cursor: pointer; animation: xmBob 2.2s ease-in-out 3; }
   .xm-pill[hidden] { display: none; }
   @keyframes xmBob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -5px); } }
   @media (min-width: 761px) { .xm-pill { bottom: 28px; } }
@@ -4415,16 +4429,22 @@
   document.documentElement.classList.add("xm-on");
 
   // ---------- decorations ----------
-  function snow() {
-    if (reduce) return;
-    var c = el("canvas", "xm-snow"); c.setAttribute("aria-hidden", "true"); document.body.appendChild(c);
-    var x = c.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0, flakes = [], last = 0;
-    function size() { W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; c.style.width = W + "px"; c.style.height = H + "px"; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    size(); addEventListener("resize", size);
-    for (var i = 0, n = innerWidth < 760 ? 34 : 60; i < n; i++)
-      flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.4, s: .3 + Math.random() * .85, d: Math.random() * 6.28, a: .3 + Math.random() * .5 });
+  function snow(host) {      // snow falls inside the 12 Days card, behind its text and gift boxes; it only runs while the card is on screen
+    if (reduce || !host) return;
+    var c = el("canvas", "xm-snow"); c.setAttribute("aria-hidden", "true"); host.insertBefore(c, host.firstChild);
+    var x = c.getContext("2d"), dpr = Math.min(window.devicePixelRatio || 1, 2), W = 0, H = 0, flakes = [], last = 0, seen = true;
+    function size() {
+      var w = host.clientWidth, h = host.clientHeight; if (!w || !h || (w === W && h === H)) return;
+      W = w; H = h; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var n = Math.max(18, Math.min(60, Math.round(W * H / 7000)));
+      while (flakes.length < n) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.2, s: .25 + Math.random() * .7, d: Math.random() * 6.28, a: .25 + Math.random() * .45 });
+      flakes.length = n;
+    }
+    if ("ResizeObserver" in window) new ResizeObserver(size).observe(host); else addEventListener("resize", size);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }).observe(host);
+    size();
     function tick(t) {
-      if (!document.hidden && t - last > 33) {                  // ~30 fps is plenty for snow and easy on phones
+      if (seen && W && !document.hidden && t - last > 33) {     // ~30 fps is plenty for snow and easy on phones
         last = t; x.clearRect(0, 0, W, H); x.fillStyle = "#fff";
         for (var i = 0; i < flakes.length; i++) {
           var f = flakes[i]; f.y += f.s; f.d += .012; f.x += Math.sin(f.d) * .35;
@@ -4464,14 +4484,15 @@
       s.style[spots[i][0]] = spots[i][1]; if (spots[i][2]) s.style.height = spots[i][2]; box.appendChild(s);
     });
   }
-  snow(); lights(); hats();
+  lights(); hats();
   ornaments($("[data-lux]"), [["left", "10px"], ["left", "34px", "24px"], ["right", "12px"]]);
 
   // ---------- 12 Days of Christmas ----------
   var sec = $("#xmas"); if (!sec) return;
+  snow(sec);
   var grid = $("[data-xm-grid]", sec), todayBox = $("[data-xm-today]", sec), sub = $("[data-xm-sub]", sec);
   var st = null, busy = false, pill = null, heroDone = false, heroOpen = null, heroMain = null;
-  ornaments(sec, [["left", "12px"], ["right", "36px", "24px"], ["right", "12px"]]);
+  var cur = [], lastGrid = null, lastToday = null;     // redraw only on change: no repeat announcements, focus stays put
 
   function post(path) {
     var id = ident();
@@ -4522,19 +4543,21 @@
     var list = days(), signedIn = !!st.days, t = list.filter(function (d) { return d.day === st.today; })[0];
     sub.textContent = st.phase === "soon" ? "Starts Dec 14. Deposit $20 or more any day until Christmas and open that day's gift box. Free Play goes straight into your wallet."
       : "Day " + st.day + " of 12. Deposit $20 or more today and open today's gift box. Free Play goes straight into your wallet.";
-    grid.innerHTML = "";
-    list.forEach(function (d) {
-      var li = el("li", "xm-box is-" + (d.status === "signin" ? "locked" : d.status) + (d.day === st.today ? " is-today" : ""));
-      li.innerHTML = '<button type="button" class="xm-gift" aria-label="' + label(d.day) + ' gift: ' + say(d) + '">' +
-        '<span class="xm-body"></span><span class="xm-lid"></span><span class="xm-bow"></span><span class="xm-num">' + d.no + '</span>' +
-        '<span class="xm-prize">' + (d.prize ? money(d.prize) : "") + '</span></button><span class="xm-date">' + label(d.day) + '</span>';
-      li.querySelector("button").addEventListener("click", function () { tap(d, li); });
-      grid.appendChild(li);
-    });
+    cur = list;
+    var gh = list.map(function (d, i) {
+      var act = d.status === "ready" || d.status === "locked" || d.status === "signin", lab = label(d.day) + " gift: " + say(d);
+      var inner = '<span class="xm-body"></span><span class="xm-lid"></span><span class="xm-bow"><i></i></span><span class="xm-num">' + d.no + '</span>' +
+        '<span class="xm-prize">' + (d.prize ? money(d.prize) : "") + '</span>';
+      return '<li class="xm-box is-' + (d.status === "signin" ? "locked" : d.status) + (d.day === st.today ? " is-today" : "") + '" data-i="' + i + '">' +
+        (act ? '<button type="button" class="xm-gift" aria-label="' + lab + '">' + inner + '</button>'
+             : '<span class="xm-gift" role="img" aria-label="' + lab + '">' + inner + '</span>') +
+        '<span class="xm-date" aria-hidden="true">' + label(d.day) + '</span></li>';
+    }).join("");
+    if (gh !== lastGrid) { grid.innerHTML = gh; lastGrid = gh; }
     var html = "";
     if (st.phase === "soon") html = "<p>&#127873; The first gift box opens on <b>Dec 14</b>. Make a $20+ deposit that day to unlock it.</p>";
     else if (!signedIn) html = "<p>Sign in, deposit <b>$20</b> or more today, and open today's gift.</p>" +
-      '<button type="button" class="btn btn-primary" data-xm-act="signin">Sign in to play</button>';
+      '<button type="button" class="btn btn-primary" data-xm-act="signin">Sign in to open today&#39;s gift</button>';
     else if (t && t.status === "opened") html = "<p>&#127881; You opened today's gift: <b>" + money(t.prize) + " Free Play</b>.</p><p>" +
       (st.day < 12 ? "Come back tomorrow for gift " + (st.day + 1) + " of 12." : "That was the last one. Merry Christmas!") + "</p>";
     else if (t && t.status === "ready") html = "<p>&#127873; <b>Today's gift is ready!</b> You deposited " + money(st.deposited) + " today: this box holds $" +
@@ -4544,20 +4567,21 @@
       "<p>Deposit " + money(st.left) + " more to unlock today's gift. Bigger deposits, bigger gifts.</p>" +
       '<button type="button" class="btn btn-primary" data-xm-act="deposit">Deposit ' + money(Math.max(st.left, 0)) + ' &amp; unlock</button>';
     if (signedIn && st.won > 0 && !(t && t.status === "opened")) html += "<p>You've won " + money(st.won) + " in Christmas gifts so far.</p>";
-    todayBox.innerHTML = html;
-    var act = $("[data-xm-act]", todayBox);
-    if (act) act.addEventListener("click", function () {
-      var a = act.getAttribute("data-xm-act");
-      if (a === "signin") signin(); else if (a === "deposit") topup(); else if (a === "open") tap(t, $(".xm-box.is-today", grid));
-    });
+    setToday(html);
     var ready = !!(signedIn && t && t.status === "ready");
     showPill(ready);
     if (heroOpen) { heroOpen.style.display = ready ? "" : "none"; heroMain.style.display = ready ? "none" : ""; }
     if (location.hash === "#xmas" && !render.scrolled) { render.scrolled = true; setTimeout(function () { sec.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); }, 150); }
   }
   function say(d) {
-    return { opened: "opened, " + (d.prize ? money(d.prize) + " Free Play" : ""), ready: "ready to open", locked: "deposit $20 today to unlock",
-             signin: "sign in and deposit $20 today to unlock", missed: "missed", gone: "past", future: "coming soon" }[d.status] || "";
+    var dep = st.deposited > 0 ? "deposit " + money(Math.max(st.left, 0)) + " more today to unlock" : "deposit $20 today to unlock";
+    return { opened: "opened, " + (d.prize ? money(d.prize) + " Free Play" : ""), ready: "ready to open", locked: dep,
+             signin: "sign in and deposit $20 today to unlock", missed: "missed", gone: "closed", future: "opens " + label(d.day) }[d.status] || "";
+  }
+  function setToday(html) { if (html !== lastToday) { todayBox.innerHTML = html; lastToday = html; } }
+  function tip(li, text) {     // a tap on a box you can't open says why, for a moment
+    clearTimeout(li._tip); li.removeAttribute("data-tip"); void li.offsetWidth; li.setAttribute("data-tip", text);
+    li._tip = setTimeout(function () { li.removeAttribute("data-tip"); }, 1800);
   }
   function nudge() { todayBox.classList.remove("xm-flash"); void todayBox.offsetWidth; todayBox.classList.add("xm-flash");
     todayBox.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }
@@ -4565,6 +4589,7 @@
     if (!d || !li) return;
     if (d.status === "ready") return open(li);
     if (d.status === "locked" || d.status === "signin") return nudge();
+    tip(li, d.status === "future" ? "Opens " + label(d.day) : d.status === "opened" ? "Opened: " + money(d.prize) : d.status === "missed" ? "Missed" : "Closed");
   }
   function open(li) {
     if (busy) return; busy = true;
@@ -4582,12 +4607,12 @@
       }, Math.max(0, 700 - (Date.now() - t0)));
     }).catch(function (e) {
       li.classList.remove("is-opening"); busy = false;
-      todayBox.innerHTML = "<p>" + ((e && e.error) || "We couldn't open it right now. Please try again in a minute.") + "</p>";
+      setToday("<p>" + ((e && e.error) || "We couldn't open it right now. Please try again in a minute.") + "</p>");
       if (e && e.status === 401) signin();
       setTimeout(function () { load(true); }, 2500);
     });
   }
-  function burst(target) {
+  function burst(target, host) {
     if (reduce || !target) return;
     var r = target.getBoundingClientRect(), b = el("div", "xm-burst"), colors = ["#d62839", "#f4c13c", "#2fb56a", "#ffffff", "#4dc3ff", "#ff8a3d"];
     b.style.left = (r.left + r.width / 2) + "px"; b.style.top = (r.top + r.height / 2) + "px";
@@ -4598,22 +4623,37 @@
       p.style.setProperty("--r", (Math.random() * 720 - 360) + "deg"); p.style.animationDelay = (Math.random() * .08) + "s";
       b.appendChild(p);
     }
-    document.body.appendChild(b); setTimeout(function () { b.remove(); }, 1600);
+    (host || document.body).appendChild(b); setTimeout(function () { b.remove(); }, 1600);
   }
   function reveal(prize, day) {
-    var o = el("div", "xm-reveal"); o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Your Christmas gift");
+    var modal = typeof HTMLDialogElement === "function" && "showModal" in HTMLDialogElement.prototype;
+    var o = el(modal ? "dialog" : "div", "xm-reveal"), prev = document.activeElement, viaPlay = false;
+    o.setAttribute("aria-labelledby", "xm-rv-h");
+    if (!modal) { o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); }
     o.innerHTML = '<div class="xm-card"><button type="button" class="xm-x" aria-label="Close">&times;</button>' +
-      '<h3>&#127876; Merry Christmas!</h3><span class="xm-amt" data-xm-amt>$0</span><p><b>Free Play</b> from gift ' + day + ' of 12 is in your wallet.' +
+      '<h3 id="xm-rv-h">&#127876; Merry Christmas!</h3><span class="xm-amt" data-xm-amt>$0</span><p><b>Free Play</b> from gift ' + day + ' of 12 is in your wallet.' +
       (day < 12 ? ' Come back tomorrow for the next one.' : ' That was the last gift. Thank you for playing with us!') + '</p>' +
       '<a class="btn btn-primary" href="#games" data-xm-play>Pick a game and play</a></div>';
-    function close() { o.remove(); document.removeEventListener("keydown", esc); }
+    function done() {
+      document.removeEventListener("keydown", esc); o.remove();
+      if (viaPlay) return;                                   // the link takes them to the games
+      var back = prev && prev !== document.body && document.contains(prev) && prev.getClientRects().length ? prev : todayBox;
+      if (back === todayBox) todayBox.setAttribute("tabindex", "-1");
+      back.focus({ preventScroll: true });
+    }
+    function close() { if (!modal) return done(); if (o.open) o.close(); }
     function esc(e) { if (e.key === "Escape") close(); }
-    o.addEventListener("click", function (e) { if (e.target === o || e.target.closest(".xm-x") || e.target.closest("[data-xm-play]")) close(); });
-    document.addEventListener("keydown", esc);
-    document.body.appendChild(o); o.querySelector("[data-xm-play]").focus({ preventScroll: true });
+    if (modal) o.addEventListener("close", done); else document.addEventListener("keydown", esc);
+    o.addEventListener("click", function (e) {
+      if (e.target.closest("[data-xm-play]")) viaPlay = true;
+      if (viaPlay || e.target === o || e.target.closest(".xm-x")) close();
+    });
+    document.body.appendChild(o);
+    if (modal) o.showModal();
+    o.querySelector("[data-xm-play]").focus({ preventScroll: true });
     var amt = o.querySelector("[data-xm-amt]"), n = 0, steps = reduce ? 1 : 18, i = 0;
     (function up() { i++; n = prize * i / steps; amt.textContent = money(i >= steps ? prize : Math.floor(n)); if (i < steps) setTimeout(up, 40); })();
-    burst(amt);
+    burst(amt, o);
   }
   function showPill(on) {
     if (!pill) {
@@ -4625,6 +4665,16 @@
     }
     pill.dataset.want = on ? "1" : ""; pill.hidden = !on || !!pill.dataset.seen;
   }
+
+  grid.addEventListener("click", function (e) {
+    var g = e.target.closest(".xm-gift"); if (!g) return;
+    var li = g.closest(".xm-box"); tap(cur[+li.getAttribute("data-i")], li);
+  });
+  todayBox.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-xm-act]"); if (!b) return;
+    var a = b.getAttribute("data-xm-act"), li = $(".xm-box.is-today", grid);
+    if (a === "signin") signin(); else if (a === "deposit") topup(); else if (a === "open" && li) tap(cur[+li.getAttribute("data-i")], li);
+  });
 
   // refresh after sign-in / sign-out (the site calls walletRefresh), when the tab comes back, and while today's box is still locked
   var wr = window.walletRefresh;
