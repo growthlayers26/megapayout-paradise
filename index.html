@@ -693,6 +693,29 @@
   .install-later { background: none; border: 0; color: var(--muted); font-size: 16px; padding: 6px; cursor: pointer; }
   @keyframes installPulse { 50% { box-shadow: 0 0 0 6px rgba(233,196,106,.18); } }
   @media (prefers-reduced-motion: reduce) { .install .install-go { animation: none; } }
+  /* "Turn on notifications" step (asked after sign-in and once a day until it's on) */
+  .nsheet { width: min(420px, calc(100vw - 24px)); margin: auto auto calc(16px + env(safe-area-inset-bottom)); padding: 20px 18px 14px; color: var(--text);
+    border-radius: 20px; border: 1px solid transparent;
+    background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, linear-gradient(135deg, var(--gold), rgba(255,255,255,.08) 45%, var(--gold)) border-box;
+    box-shadow: 0 20px 60px rgba(0,0,0,.55), 0 0 40px rgba(233,196,106,.12); }
+  .nsheet::backdrop { background: rgba(5,6,14,.7); }
+  @media (min-width: 761px) { .nsheet { margin: auto; } }
+  .nsheet .install-hero { padding-right: 0; }
+  .nsheet .install-badge { font-size: 13px; padding: 3px 5px; letter-spacing: 0; }
+  .nsheet .install-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+  .nsheet .install-go { width: 100%; font-size: 18px; padding: 14px; animation: installPulse 2.4s ease-in-out infinite; }
+  .nsheet .install-go:disabled { animation: none; opacity: .7; }
+  @media (prefers-reduced-motion: reduce) { .nsheet .install-go { animation: none; } }
+  .nsheet-note { margin: 12px 0 0; font-size: 16px; line-height: 1.45; color: var(--muted); }
+  .nsheet-note b { color: var(--text); }
+  .nsheet ol.nsheet-note { padding-left: 22px; color: var(--text); }
+  .nsheet-bonus { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 16px; color: var(--text);
+    background: rgba(255, 196, 70, .10); border: 1px solid rgba(255, 196, 70, .38); }
+  .nsheet-bonus b { color: var(--gold); }
+  .nsheet ol.nsheet-note li { margin: 3px 0; }
+  .tabbar [data-message] { position: relative; }
+  .tabbar [data-message].has-unread::after { content: ""; position: absolute; top: 5px; left: calc(50% + 6px); width: 11px; height: 11px;
+    border-radius: 50%; background: #ff4d4f; box-shadow: 0 0 0 2px var(--surface-2); }
   .ios-share-arrow { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; animation: iosBounce 1.2s ease-in-out infinite; }
   .ios-share-arrow span { background: var(--gold, #f4c13c); color: #1a1305; font: 700 16px sans-serif; padding: 6px 12px; border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
   .ios-share-arrow b { color: var(--gold, #f4c13c); font-size: 34px; line-height: 1; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
@@ -1643,7 +1666,7 @@
     </section>
     <label class="optin"><input type="checkbox" data-optin-acct> <span>Email me bonuses, streak reminders and promos (untick to unsubscribe)</span></label>
     <div class="push-row" data-push-row hidden>
-      <label class="optin"><input type="checkbox" data-push-acct> <span data-push-label>Notify me on this phone when you reply or my deposit is in</span></label>
+      <label class="optin"><input type="checkbox" data-push-acct> <span data-push-label>Notify me on this phone about replies, deposits and offers</span></label>
       <p class="push-help" data-push-help hidden></p>
       <button class="btn btn-ghost btn-sm push-how" type="button" data-push-how hidden>Show me how</button>
     </div>
@@ -2229,7 +2252,7 @@
   </div>
   <ul class="install-perks">
     <li><span aria-hidden="true">⚡</span> Top up and reach your games faster</li>
-    <li><span aria-hidden="true">🔔</span> Get a ping when we reply or your deposit is in</li>
+    <li><span aria-hidden="true">🔔</span> Get a ping when we reply, your deposit is in, or there's a new offer</li>
     <li><span aria-hidden="true">🔥</span> Never miss a day of your <b>streak reward</b></li>
   </ul>
   <ol class="install-steps" data-install-steps-android hidden>
@@ -2484,6 +2507,8 @@
       signin.close();
       openChat();
     }
+    // Part of signing up / in: the "Turn on notifications" step (it waits until whatever they tapped is done).
+    if (window.pushUI) setTimeout(function () { window.pushUI.ask("signin"); }, 900);
   }
 
   function onGoogleCredential(resp) {
@@ -3707,23 +3732,25 @@
   })();
 
   // ===== Phone notifications =====
-  // A signed-in player can get a notification on this phone when an agent replies or a deposit is in (our chat
-  // server sends them). We only ask after the player used the chat or sent a deposit, never when the page opens.
-  // iPhone only allows them in the home-screen app, so Safari gets the "Add to Home Screen" steps instead.
+  // Every signed-in player is asked to turn them on: right after signing up or in, then once a day until they do
+  // (after a deposit, sooner). It is a clear one-tap step, never a lock-out: phones decide, and iPhone only allows
+  // them in the home-screen app, so Safari gets the "Add to Home Screen" steps. Blocked ones get the steps to unblock,
+  // at most once a week. A phone that already allowed them is signed up without asking.
   (function () {
-    var API = CHAT_URL + "/mpp-auth", WANT = "mpp_push_want", NUDGE = "mpp_push_nudge";
+    var API = CHAT_URL + "/mpp-auth", WANT = "mpp_push_want", ASKED = "mpp_push_ask";
     var ua = navigator.userAgent || "";
-    var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1 && !/Android/.test(ua));
     var isPhone = /iPhone|iPod|Android/.test(ua);
     var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
     var inApp = /(FBAN|FBAV|FB_IAB|FBIOS|Instagram|MicroMessenger|Snapchat)|Line\//i.test(ua);
     var can = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && !inApp;
     var homeFirst = !can && isIOS && !standalone && !inApp;     // iPhone Safari: add to Home Screen first
-    var key = null, keyJob = null;
+    var device = isPhone ? "phone" : "computer";
+    var key = null, keyJob = null, bonus = 0;   // bonus: Free Play the first time a player turns them on (from the server)
 
     function loadKey() {
       if (!keyJob) keyJob = fetch(API + "/push/key").then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) { key = j && j.on && j.key ? j.key : ""; return key; })
+        .then(function (j) { key = j && j.on && j.key ? j.key : ""; bonus = key ? (+j.bonus || 0) : 0; return key; })
         .catch(function () { keyJob = null; return ""; });
       return keyJob;
     }
@@ -3781,23 +3808,28 @@
         return post({ on: false, endpoint: sub.endpoint }).catch(function () {}).then(function () { return sub.unsubscribe(); });
       });
     }
-    // Every visit: if this phone has them on, tell the server again (it may have been reset, or a new player signed in).
+    // Every visit: a phone that allowed notifications is (re)signed up for this player, unless they switched it off here.
     var synced = "";
     function sync() {
       var id = getIdentity();
-      if (!can || store(true, WANT) !== "1" || Notification.permission !== "granted" || !id || synced === id.identifier) return;
+      if (!can || store(true, WANT) === "0" || Notification.permission !== "granted" || !id || synced === id.identifier) return;
       synced = id.identifier;
-      loadKey().then(function (k) { if (k) return subscribe(); }).catch(function () {});
+      loadKey().then(function (k) { if (k) return subscribe().then(function () { store(false, WANT, "1"); }); }).catch(function () {});
     }
     function signedOut() {
       var id = getIdentity();
       if (!id || !can) return;
       current().then(function (sub) { if (sub) return post({ on: false, endpoint: sub.endpoint }, id); }).catch(function () {});
     }
+    function isOn() {
+      return current().then(function (sub) { return !!sub && Notification.permission === "granted" && store(true, WANT) !== "0"; })
+        .catch(function () { return false; });
+    }
 
+    // ---- account panel switch ----
     var row = document.querySelector("[data-push-row]");
     var box = row && row.querySelector("[data-push-acct]"), help = row && row.querySelector("[data-push-help]"), how = row && row.querySelector("[data-push-how]");
-    if (row && !isPhone) row.querySelector("[data-push-label]").textContent = "Notify me on this computer when you reply or my deposit is in";
+    if (row && !isPhone) row.querySelector("[data-push-label]").textContent = "Notify me on this computer about replies, deposits and offers";
     function say(text) { help.hidden = !text; help.textContent = text || ""; }
     function render() {
       sync();
@@ -3808,18 +3840,21 @@
         if (!k || !getIdentity()) { row.hidden = true; return; }
         row.hidden = false;
         box.closest("label").hidden = homeFirst; how.hidden = !homeFirst;
-        if (homeFirst) return say("Want a ping when we reply? On iPhone, add Mega Payout to your Home Screen first, then turn on notifications in the app.");
+        if (homeFirst) return say("Get notified about replies, deposits and offers: on iPhone, add Mega Payout to your Home Screen first, then turn them on in the app.");
         if (Notification.permission === "denied") {
           box.checked = false; box.disabled = true;
           return say("Notifications are blocked for this site. You can allow them in your " + (isPhone ? "phone" : "browser") + " settings.");
         }
         box.disabled = false; say("");
-        current().then(function (sub) { box.checked = !!sub && Notification.permission === "granted" && store(true, WANT) === "1"; });
+        isOn().then(function (on) { box.checked = on; });
       });
     }
     if (box) box.addEventListener("change", function () {
-      if (!box.checked) { turnOff().then(function () { toast("Notifications are off for this " + (isPhone ? "phone." : "computer.")); }); return; }
-      turnOn().then(function () { toast("Notifications are on. We'll ping you when we reply."); })
+      if (!box.checked) { turnOff().then(function () { toast("Notifications are off for this " + device + "."); }); return; }
+      turnOn().then(function (r) {
+        var got = landed(r);
+        toast(got ? "Notifications are on. " + money(got) + " Free Play is in your wallet! 🎉" : "Notifications are on. We'll ping you when we reply.");
+      })
         .catch(function (e) {
           box.checked = false; render();
           toast(e && e.blocked ? "Notifications weren't allowed. You can turn them on in your settings anytime." : "Couldn't turn on notifications. Please try again.");
@@ -3827,52 +3862,214 @@
     });
     if (how) how.addEventListener("click", function () { if (window.showInstall) window.showInstall(); });
 
-    // The one-tap card, after the player used the chat or sent a deposit (at most every 3 days, 4 times in all).
-    function nudge(why) {
-      if (!getIdentity() || !(can || homeFirst) || document.querySelector(".push-nudge, .optin-nudge")) return;
-      if (can && (Notification.permission !== "default" || store(true, WANT) === "0")) return;
-      var seen = (store(true, NUDGE) || "0:0").split(":"), times = +seen[0] || 0, last = +seen[1] || 0;
-      if (times >= 4 || Date.now() - last < 3 * 864e5) return;
-      loadKey().then(function (k) {
-        var inst = document.querySelector(".install");
-        if (!k || document.querySelector("dialog[open]") || document.querySelector(".push-nudge") ||
-            (window.$chatwoot && window.$chatwoot.isOpen) || (inst && !inst.hidden)) return;
-        store(false, NUDGE, (times + 1) + ":" + Date.now());
-        var n = document.createElement("div");
-        n.className = "optin-nudge push-nudge"; n.setAttribute("role", "dialog"); n.setAttribute("aria-label", "Notifications");
-        var head = why === "deposit" ? "Want a ping when it's in?" : "Get a ping when we reply.";
-        var text = homeFirst ? "On iPhone, first add Mega Payout to your Home Screen. Then turn on notifications in the app."
-          : why === "deposit" ? "We'll notify you on this " + (isPhone ? "phone" : "computer") + " the moment your deposit is in your wallet."
-          : "We'll notify you on this " + (isPhone ? "phone" : "computer") + " when an agent answers or your deposit is in.";
-        n.innerHTML = '<p><strong></strong> <span></span></p><div><button class="btn btn-primary btn-sm" type="button" data-go></button>' +
-          '<button class="btn btn-ghost btn-sm" type="button" data-x>Not now</button></div>';
-        n.querySelector("strong").textContent = head;
-        n.querySelector("span").textContent = text;
-        n.querySelector("[data-go]").textContent = homeFirst ? "Show me how" : "Turn on";
-        document.body.appendChild(n);
-        n.querySelector("[data-x]").onclick = function () { n.remove(); };
-        n.querySelector("[data-go]").onclick = function () {
-          n.remove();
-          if (homeFirst) { if (window.showInstall) window.showInstall(); return; }
-          turnOn().then(function () { toast("Notifications are on. We'll ping you when we reply."); render(); })
-            .catch(function (e) { if (!(e && e.blocked)) toast("Couldn't turn on notifications. Please try again."); render(); });
-        };
+    // ---- the "Turn on notifications" step ----
+    var GAP = { signin: 10 * 60e3, deposit: 4 * 3600e3, chat: 20 * 3600e3, load: 20 * 3600e3 };
+    var sheet = null, waiting = null;
+    function el(sel) { return sheet.querySelector(sel); }
+    function build() {
+      sheet = document.createElement("dialog");
+      sheet.className = "nsheet";
+      sheet.setAttribute("aria-labelledby", "nsheet-title");
+      sheet.innerHTML =
+        '<div class="install-hero"><div class="install-icon"><img src="assets/icons/icon-192.png" alt=""><span class="install-badge" aria-hidden="true">🔔</span></div>' +
+        '<div><strong id="nsheet-title" data-n-title></strong><small data-n-sub></small></div></div>' +
+        '<p class="nsheet-bonus" data-n-bonus hidden></p>' +
+        '<ul class="install-perks" data-n-perks>' +
+        '<li><span aria-hidden="true">💬</span> Replies from our team, right away</li>' +
+        '<li><span aria-hidden="true">💰</span> Your deposit is in, your cashout is sent</li>' +
+        '<li><span aria-hidden="true">📣</span> New offers and free play drops</li></ul>' +
+        '<p class="nsheet-note" data-n-note></p><ol class="nsheet-note" data-n-steps hidden></ol>' +
+        '<div class="install-actions"><button class="btn btn-primary install-go" type="button" data-n-go></button>' +
+        '<button class="install-later" type="button" data-n-later>Not now</button></div>';
+      document.body.appendChild(sheet);
+      el("[data-n-later]").addEventListener("click", function () { sheet.close(); });
+      sheet.addEventListener("cancel", function () { store(false, ASKED, String(Date.now())); });
+    }
+    function fill(title, sub, note, steps, go, perks) {
+      el("[data-n-title]").textContent = title;
+      el("[data-n-sub]").textContent = sub;
+      el("[data-n-note]").textContent = note || ""; el("[data-n-note]").hidden = !note;
+      var ol = el("[data-n-steps]"); ol.innerHTML = ""; ol.hidden = !steps;
+      (steps || []).forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ol.appendChild(li); });
+      el("[data-n-perks]").hidden = !perks;
+      var nb = el("[data-n-bonus]"); nb.hidden = !(perks && bonus > 0);
+      nb.innerHTML = '<span aria-hidden="true">🎁</span> <b>' + money(bonus) + ' Free Play</b> the first time you turn them on';
+      var b = el("[data-n-go]"); b.textContent = go; b.disabled = false;
+      el("[data-n-later]").hidden = false; el("[data-n-later]").textContent = "Not now";
+    }
+    function blockedSteps() {
+      if (isIOS) return ["Open your iPhone's Settings", "Tap Notifications, then " + "Mega Payout", "Turn on Allow Notifications"];
+      if (isPhone) return ["Tap the lock or ⓘ icon next to the web address", "Tap Permissions, then Notifications", "Choose Allow"];
+      return ["Click the lock icon next to the web address", "Set Notifications to Allow", "Come back here and tap the button below"];
+    }
+    function showBlocked() {
+      fill("Notifications are blocked", "Your " + device + " is blocking our messages.",
+        "You'd miss our replies and your deposit alerts. To allow them:", blockedSteps(), "I've allowed them", false);
+      el("[data-n-go]").onclick = function () {
+        if (Notification.permission === "granted") return go();
+        toast("Still blocked. Follow the steps above, then tap the button again.");
+      };
+    }
+    function money(n) { return "$" + (Math.round(n * 100) % 100 ? n.toFixed(2) : String(Math.round(n))); }
+    function landed(r) {   // the server paid the Free Play: show it in the wallet now
+      var got = r && +r.bonus > 0 ? +r.bonus : 0;
+      if (got && window.walletRefresh) setTimeout(window.walletRefresh, 300);
+      return got;
+    }
+    function showDone(r) {
+      var got = landed(r);
+      fill("You're all set! 🎉", got ? money(got) + " Free Play is in your wallet." : "We just sent you a test notification.",
+        got ? "We just sent you a test notification. You can turn them off anytime in your account." : "You can turn them off anytime in your account.",
+        null, "Done", false);
+      el("[data-n-later]").hidden = true;
+      el("[data-n-go]").onclick = function () { sheet.close(); };
+      render();
+    }
+    function go() {
+      var b = el("[data-n-go]"); b.disabled = true; b.textContent = "Turning on…";
+      turnOn().then(showDone).catch(function (e) {
+        if (e && e.blocked && Notification.permission === "denied") return showBlocked();
+        if (e && e.blocked) { sheet.close(); return; }   // they closed the phone's question without choosing: ask another day
+        b.disabled = false; b.textContent = "Try again";
+        toast("Couldn't turn on notifications. Check your connection and try again.");
       });
     }
-    // The player just closed the chat: that's when a "we'll let you know" makes sense.
+    function open(why) {
+      if (!sheet) build();
+      if (homeFirst) {
+        fill("Get notifications on your iPhone", "iPhone only sends them to apps on your Home Screen.",
+          "It takes 10 seconds: add Mega Payout to your Home Screen, open it from there, and tap Turn on.", null, "Show me how", true);
+        el("[data-n-go]").onclick = function () { sheet.close(); if (window.showInstall) window.showInstall(); };
+      } else if (Notification.permission === "denied") {
+        showBlocked();
+      } else if (why === "deposit") {
+        fill("Want a ping when it's in?", "We'll notify you the moment your deposit lands.",
+          "You can turn them off anytime in your account.", null, "Turn on notifications", true);
+        el("[data-n-go]").onclick = go;
+      } else {
+        fill("Turn on notifications", "So you never miss a message from us.",
+          "You can turn them off anytime in your account.", null, "Turn on notifications", true);
+        el("[data-n-go]").onclick = go;
+      }
+      store(false, ASKED, String(Date.now()));
+      sheet.showModal();
+      el("[data-n-go]").focus();
+    }
+    function busy(why) {
+      var dlg = [].slice.call(document.querySelectorAll("dialog[open]")).filter(function (d) { return !(why === "signin" && d.id === "signin"); });
+      var inst = document.querySelector(".install");
+      return dlg.length || document.hidden || (window.$chatwoot && window.$chatwoot.isOpen) || (inst && !inst.hidden);
+    }
+    // Ask now if it's time and nothing else is on screen; otherwise wait a little for the player to finish.
+    function ask(why) {
+      why = GAP[why] ? why : "chat";
+      if (!getIdentity() || !(can || homeFirst) || (sheet && sheet.open)) return;
+      clearTimeout(waiting);
+      Promise.all([loadKey(), isOn()]).then(function (r) {
+        if (!r[0] || r[1] || !getIdentity()) return;
+        if (can && Notification.permission === "granted" && store(true, WANT) !== "0") return sync();   // allowed already: no question
+        var last = +store(true, ASKED) || 0, gap = GAP[why];
+        if (can && Notification.permission === "denied") gap = 7 * 864e5;        // blocked: the unblock steps, weekly at most
+        else if (store(true, WANT) === "0") gap = 14 * 864e5;                       // they switched it off themselves
+        if (Date.now() - last < gap) return;
+        var tries = 0;
+        (function attempt() {
+          if (!getIdentity() || (sheet && sheet.open)) return;
+          if (!busy(why)) return open(why);
+          if (++tries < (why === "load" ? 30 : 90)) waiting = setTimeout(attempt, 2000);
+        })();
+      });
+    }
+    // The player just closed the chat, or the page has been open a moment: good times to ask.
     var chatWasOpen = false;
     setInterval(function () {
-      var open = !!(window.$chatwoot && window.$chatwoot.isOpen);
-      if (chatWasOpen && !open) setTimeout(function () { nudge("chat"); }, 1000);
-      chatWasOpen = open;
+      var o = !!(window.$chatwoot && window.$chatwoot.isOpen);
+      if (chatWasOpen && !o) setTimeout(function () { ask("chat"); }, 1000);
+      chatWasOpen = o;
     }, 1500);
+    setTimeout(function () { ask("load"); }, 3500);
     // Tapping a notification while the site is open: the service worker asks us to open the chat.
     if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", function (e) {
       if (e.data && e.data.type === "open-chat" && typeof openChat === "function") openChat();
     });
 
-    window.pushUI = { render: render, nudge: nudge, signedOut: signedOut };
+    window.pushUI = { render: render, ask: ask, nudge: ask, signedOut: signedOut };
     render();
+  })();
+
+  // ===== New chat messages =====
+  // When we write to the player (an agent or the bot), our own chime plays and the chat opens by itself. If they're
+  // in the middle of something (a deposit form, typing), it opens as soon as they're done, with a dot on Chat meanwhile.
+  // Coming back with a reply they haven't read also opens it. Phones that are locked get the notification instead.
+  (function () {
+    var ctx = null, done = {}, pending = 0, timer = null;
+    // Our chime instead of the chat's own "ding" (the chat plays its sound through this one function).
+    try { Object.defineProperty(window, "playAudioAlert", { configurable: true, get: function () { return function () {}; }, set: function () {} }); } catch (e) {}
+    function unlock() {
+      try {
+        if (!ctx) {
+          if (navigator.audioSession) navigator.audioSession.type = "ambient";   // iPhone: the silent switch mutes it
+          ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (ctx.state === "suspended") ctx.resume();
+      } catch (e) {}
+    }
+    ["pointerdown", "touchstart", "keydown"].forEach(function (ev) { document.addEventListener(ev, unlock, { passive: true }); });
+    function chime() {   // a bright two-note bell
+      if (!ctx || ctx.state !== "running") return;
+      var t = ctx.currentTime + 0.02, out = ctx.createGain();
+      out.gain.value = 0.2; out.connect(ctx.destination);
+      [[1046.5, 0], [1568, 0.12]].forEach(function (n) {
+        [[1, 1], [2.01, 0.22], [3.02, 0.06]].forEach(function (h) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "sine"; o.frequency.value = n[0] * h[0];
+          g.gain.setValueAtTime(0.0001, t + n[1]);
+          g.gain.exponentialRampToValueAtTime(h[1], t + n[1] + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + n[1] + 0.6);
+          o.connect(g); g.connect(out); o.start(t + n[1]); o.stop(t + n[1] + 0.65);
+        });
+      });
+    }
+    window.chatChime = chime;
+    function dot(on) {
+      document.querySelectorAll(".tabbar [data-message]").forEach(function (a) { a.classList.toggle("has-unread", on); });
+    }
+    function chatOpen() { return !!(window.$chatwoot && window.$chatwoot.isOpen); }
+    function busy() {
+      var a = document.activeElement;
+      return document.querySelector("dialog[open]") || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+    }
+    function arrived() {
+      if (chatOpen()) return;
+      dot(true);
+      pending = Date.now();
+      clearTimeout(timer);
+      (function tryOpen() {
+        if (!pending || chatOpen()) return;
+        if (Date.now() - pending > 10 * 60e3) { pending = 0; return; }    // left alone for 10 minutes: just the dot
+        if (busy() || document.hidden) { timer = setTimeout(tryOpen, 1500); return; }
+        pending = 0;
+        if (typeof openChat === "function") openChat();
+      })();
+    }
+    window.addEventListener("chatwoot:on-message", function (e) {
+      var m = e.detail || {};
+      if (m.message_type !== 1 || m.private || !m.id || done[m.id]) return;   // only messages from us, each once
+      done[m.id] = 1;
+      if (!document.hidden) chime();
+      arrived();
+    });
+    window.addEventListener("chatwoot:opened", function () { pending = 0; dot(false); });
+    window.chatUnreadCheck = function () {
+      var id = getIdentity();
+      if (!id || chatOpen()) return;
+      var body = { identifier: id.identifier, identifier_hash: id.identifier_hash };
+      if (id.sess_at) { body.sess_at = id.sess_at; body.sess_sig = id.sess_sig; }
+      fetch(CHAT_URL + "/mpp-auth/chat/unread", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (r) { return r.ok ? r.json() : {}; })
+        .then(function (j) { if (j && j.unread) arrived(); })
+        .catch(function () {});
+    };
   })();
 
   function renderReferral() {
@@ -4017,7 +4214,9 @@
       launcherTitle: "Chat with us",
       // With sign-in on, the chat opens only from our buttons (so players sign in first).
       // Otherwise phones use the sticky "Message us" bar, so the extra bubble is hidden there.
-      hideMessageBubble: SIGNIN_ON || window.matchMedia("(max-width: 760px)").matches
+      hideMessageBubble: SIGNIN_ON || window.matchMedia("(max-width: 760px)").matches,
+      // A new message from us opens the chat itself (see "New chat messages"), not the chat's small preview.
+      showUnreadMessagesDialog: false
     };
     window.addEventListener("chatwoot:ready", function () {
       window.chatReady = true;
@@ -4027,6 +4226,7 @@
       }
       applyIdentity();
       if (window.openChatWhenReady) { window.openChatWhenReady = false; openChat(); }
+      else if (window.chatUnreadCheck) setTimeout(window.chatUnreadCheck, 1200);   // a reply waiting from earlier: open it
     });
     var s = document.createElement("script");
     s.src = CHAT_URL + "/packs/js/sdk.js";
