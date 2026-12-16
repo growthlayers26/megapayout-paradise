@@ -657,6 +657,8 @@
   @media (min-width: 761px) { .optin-nudge { left: auto; right: 24px; bottom: 24px; } }
   .optin { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 14px; font-size: 16px; color: var(--muted); cursor: pointer; text-align: left; }
   .optin input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--gold); }
+  .push-help { margin: -6px 0 12px; font-size: 15px; color: var(--muted); text-align: left; }
+  .push-how { margin: -4px 0 14px; }
   /* live streak tracker: neutral until reached */
   .streak li:not(.done):not(.next):not(.reached) { background: var(--surface-2) !important; border-color: var(--line) !important; box-shadow: none !important; transform: none !important; }
   .streak li:not(.done):not(.next):not(.reached) b { color: var(--text) !important; }
@@ -1640,6 +1642,11 @@
       <p class="acct-msg" data-acct-msg role="status" aria-live="polite"></p>
     </section>
     <label class="optin"><input type="checkbox" data-optin-acct> <span>Email me bonuses, streak reminders and promos (untick to unsubscribe)</span></label>
+    <div class="push-row" data-push-row hidden>
+      <label class="optin"><input type="checkbox" data-push-acct> <span data-push-label>Notify me on this phone when you reply or my deposit is in</span></label>
+      <p class="push-help" data-push-help hidden></p>
+      <button class="btn btn-ghost btn-sm push-how" type="button" data-push-how hidden>Show me how</button>
+    </div>
     <div class="signin-actions">
       <button class="btn btn-primary" type="button" data-topup data-from-signin>Deposit now</button>
       <button class="btn btn-ghost" type="button" data-signout>Sign out</button>
@@ -2222,7 +2229,7 @@
   </div>
   <ul class="install-perks">
     <li><span aria-hidden="true">⚡</span> Top up and reach your games faster</li>
-    <li><span aria-hidden="true">💬</span> Your host is right there whenever you need them</li>
+    <li><span aria-hidden="true">🔔</span> Get a ping when we reply or your deposit is in</li>
     <li><span aria-hidden="true">🔥</span> Never miss a day of your <b>streak reward</b></li>
   </ul>
   <ol class="install-steps" data-install-steps-android hidden>
@@ -3058,6 +3065,7 @@
     if (!signin.open) signin.showModal();
   };
   signin.querySelector("[data-signout]").addEventListener("click", function () {
+    if (window.pushUI) window.pushUI.signedOut();   // before the identity is gone: this phone stops getting this account's pings
     store(false, ID_KEY, null);
     store(false, ID_KEY + "_chat", null);
     identityApplied = false;
@@ -3181,6 +3189,12 @@
     var deferred = null, shown = false;
 
     function canShow() { return isPhone && !installed && !inApp && !recentlyDismissed; }
+    window.showInstall = function () {   // asked for (e.g. iPhone notifications need the home-screen app)
+      if (!isPhone || installed || inApp) return false;
+      recentlyDismissed = false; shown = false; show();
+      if (!deferred) setTimeout(function () { if (goBtn.dataset.step !== "shown") showSteps(); }, 50);
+      return true;
+    };
     function show() {
       if (shown || !canShow()) return;
       // Don't cover a panel the player is using; try again a bit later.
@@ -3647,6 +3661,7 @@
 
   // Email opt-in switch in the account panel
   function renderPrefs() {
+    if (window.pushUI) window.pushUI.render();
     var id = getIdentity(), box = document.querySelector("[data-optin-acct]");
     if (!box || !id || !CHAT_URL) return;
     fetch(CHAT_URL + "/mpp-auth/prefs", { method: "POST", headers: { "Content-Type": "application/json" },
@@ -3689,6 +3704,175 @@
         .then(function (j) { box.checked = !!j.marketing; toast(j.marketing ? "You're in! We'll email you bonuses and reminders." : "Done. No more promo emails."); })
         .catch(function () { box.checked = !box.checked; toast("Couldn't save. Please try again."); });
     });
+  })();
+
+  // ===== Phone notifications =====
+  // A signed-in player can get a notification on this phone when an agent replies or a deposit is in (our chat
+  // server sends them). We only ask after the player used the chat or sent a deposit, never when the page opens.
+  // iPhone only allows them in the home-screen app, so Safari gets the "Add to Home Screen" steps instead.
+  (function () {
+    var API = CHAT_URL + "/mpp-auth", WANT = "mpp_push_want", NUDGE = "mpp_push_nudge";
+    var ua = navigator.userAgent || "";
+    var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    var isPhone = /iPhone|iPod|Android/.test(ua);
+    var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    var inApp = /(FBAN|FBAV|FB_IAB|FBIOS|Instagram|MicroMessenger|Snapchat)|Line\//i.test(ua);
+    var can = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && !inApp;
+    var homeFirst = !can && isIOS && !standalone && !inApp;     // iPhone Safari: add to Home Screen first
+    var key = null, keyJob = null;
+
+    function loadKey() {
+      if (!keyJob) keyJob = fetch(API + "/push/key").then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { key = j && j.on && j.key ? j.key : ""; return key; })
+        .catch(function () { keyJob = null; return ""; });
+      return keyJob;
+    }
+    function bytes(k) {
+      var t = atob(k.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((k.length + 3) % 4)), a = new Uint8Array(t.length);
+      for (var i = 0; i < t.length; i++) a[i] = t.charCodeAt(i);
+      return a;
+    }
+    function sameKey(sub) {
+      try {
+        var a = new Uint8Array(sub.options.applicationServerKey), b = bytes(key);
+        if (a.length !== b.length) return false;
+        for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+        return true;
+      } catch (e) { return true; }   // the browser doesn't say: keep it
+    }
+    function post(body, id) {
+      id = id || getIdentity();
+      if (!id) return Promise.reject(new Error("signed out"));
+      body.identifier = id.identifier; body.identifier_hash = id.identifier_hash;
+      if (id.sess_at && !body.sess_at) { body.sess_at = id.sess_at; body.sess_sig = id.sess_sig; }
+      return fetch(API + "/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || "error"); return j; }); });
+    }
+    function current() {
+      return can ? navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); }) : Promise.resolve(null);
+    }
+    function subscribe() {
+      return navigator.serviceWorker.ready.then(function (r) {
+        return r.pushManager.getSubscription().then(function (sub) {
+          if (sub && sameKey(sub)) return sub;
+          return (sub ? sub.unsubscribe() : Promise.resolve()).then(function () {
+            return r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(key) });
+          });
+        });
+      }).then(function (sub) { return post({ on: true, subscription: sub.toJSON() }); });
+    }
+    // Straight from a tap: phones only show the "Allow notifications?" question then.
+    function turnOn() {
+      if (!can || !key) return Promise.reject(new Error("unsupported"));
+      var asked = Notification.permission === "granted" ? Promise.resolve("granted") : new Promise(function (done) {
+        var p = Notification.requestPermission(done);
+        if (p && p.then) p.then(done);
+      });
+      return asked.then(function (perm) {
+        if (perm !== "granted") { var e = new Error(perm); e.blocked = true; throw e; }
+        store(false, WANT, "1");
+        return subscribe();
+      });
+    }
+    function turnOff() {
+      store(false, WANT, "0");
+      return current().then(function (sub) {
+        if (!sub) return;
+        return post({ on: false, endpoint: sub.endpoint }).catch(function () {}).then(function () { return sub.unsubscribe(); });
+      });
+    }
+    // Every visit: if this phone has them on, tell the server again (it may have been reset, or a new player signed in).
+    var synced = "";
+    function sync() {
+      var id = getIdentity();
+      if (!can || store(true, WANT) !== "1" || Notification.permission !== "granted" || !id || synced === id.identifier) return;
+      synced = id.identifier;
+      loadKey().then(function (k) { if (k) return subscribe(); }).catch(function () {});
+    }
+    function signedOut() {
+      var id = getIdentity();
+      if (!id || !can) return;
+      current().then(function (sub) { if (sub) return post({ on: false, endpoint: sub.endpoint }, id); }).catch(function () {});
+    }
+
+    var row = document.querySelector("[data-push-row]");
+    var box = row && row.querySelector("[data-push-acct]"), help = row && row.querySelector("[data-push-help]"), how = row && row.querySelector("[data-push-how]");
+    if (row && !isPhone) row.querySelector("[data-push-label]").textContent = "Notify me on this computer when you reply or my deposit is in";
+    function say(text) { help.hidden = !text; help.textContent = text || ""; }
+    function render() {
+      sync();
+      if (!row) return;
+      var id = getIdentity();
+      if (!id || !(can || homeFirst)) { row.hidden = true; return; }
+      loadKey().then(function (k) {
+        if (!k || !getIdentity()) { row.hidden = true; return; }
+        row.hidden = false;
+        box.closest("label").hidden = homeFirst; how.hidden = !homeFirst;
+        if (homeFirst) return say("Want a ping when we reply? On iPhone, add Mega Payout to your Home Screen first, then turn on notifications in the app.");
+        if (Notification.permission === "denied") {
+          box.checked = false; box.disabled = true;
+          return say("Notifications are blocked for this site. You can allow them in your " + (isPhone ? "phone" : "browser") + " settings.");
+        }
+        box.disabled = false; say("");
+        current().then(function (sub) { box.checked = !!sub && Notification.permission === "granted" && store(true, WANT) === "1"; });
+      });
+    }
+    if (box) box.addEventListener("change", function () {
+      if (!box.checked) { turnOff().then(function () { toast("Notifications are off for this " + (isPhone ? "phone." : "computer.")); }); return; }
+      turnOn().then(function () { toast("Notifications are on. We'll ping you when we reply."); })
+        .catch(function (e) {
+          box.checked = false; render();
+          toast(e && e.blocked ? "Notifications weren't allowed. You can turn them on in your settings anytime." : "Couldn't turn on notifications. Please try again.");
+        });
+    });
+    if (how) how.addEventListener("click", function () { if (window.showInstall) window.showInstall(); });
+
+    // The one-tap card, after the player used the chat or sent a deposit (at most every 3 days, 4 times in all).
+    function nudge(why) {
+      if (!getIdentity() || !(can || homeFirst) || document.querySelector(".push-nudge, .optin-nudge")) return;
+      if (can && (Notification.permission !== "default" || store(true, WANT) === "0")) return;
+      var seen = (store(true, NUDGE) || "0:0").split(":"), times = +seen[0] || 0, last = +seen[1] || 0;
+      if (times >= 4 || Date.now() - last < 3 * 864e5) return;
+      loadKey().then(function (k) {
+        var inst = document.querySelector(".install");
+        if (!k || document.querySelector("dialog[open]") || document.querySelector(".push-nudge") ||
+            (window.$chatwoot && window.$chatwoot.isOpen) || (inst && !inst.hidden)) return;
+        store(false, NUDGE, (times + 1) + ":" + Date.now());
+        var n = document.createElement("div");
+        n.className = "optin-nudge push-nudge"; n.setAttribute("role", "dialog"); n.setAttribute("aria-label", "Notifications");
+        var head = why === "deposit" ? "Want a ping when it's in?" : "Get a ping when we reply.";
+        var text = homeFirst ? "On iPhone, first add Mega Payout to your Home Screen. Then turn on notifications in the app."
+          : why === "deposit" ? "We'll notify you on this " + (isPhone ? "phone" : "computer") + " the moment your deposit is in your wallet."
+          : "We'll notify you on this " + (isPhone ? "phone" : "computer") + " when an agent answers or your deposit is in.";
+        n.innerHTML = '<p><strong></strong> <span></span></p><div><button class="btn btn-primary btn-sm" type="button" data-go></button>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-x>Not now</button></div>';
+        n.querySelector("strong").textContent = head;
+        n.querySelector("span").textContent = text;
+        n.querySelector("[data-go]").textContent = homeFirst ? "Show me how" : "Turn on";
+        document.body.appendChild(n);
+        n.querySelector("[data-x]").onclick = function () { n.remove(); };
+        n.querySelector("[data-go]").onclick = function () {
+          n.remove();
+          if (homeFirst) { if (window.showInstall) window.showInstall(); return; }
+          turnOn().then(function () { toast("Notifications are on. We'll ping you when we reply."); render(); })
+            .catch(function (e) { if (!(e && e.blocked)) toast("Couldn't turn on notifications. Please try again."); render(); });
+        };
+      });
+    }
+    // The player just closed the chat: that's when a "we'll let you know" makes sense.
+    var chatWasOpen = false;
+    setInterval(function () {
+      var open = !!(window.$chatwoot && window.$chatwoot.isOpen);
+      if (chatWasOpen && !open) setTimeout(function () { nudge("chat"); }, 1000);
+      chatWasOpen = open;
+    }, 1500);
+    // Tapping a notification while the site is open: the service worker asks us to open the chat.
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", function (e) {
+      if (e.data && e.data.type === "open-chat" && typeof openChat === "function") openChat();
+    });
+
+    window.pushUI = { render: render, nudge: nudge, signedOut: signedOut };
+    render();
   })();
 
   function renderReferral() {
@@ -4244,6 +4428,7 @@
     dlg.querySelector("[data-gv-send-done]").addEventListener("click", function () {
       dlg.close();
       toast("Thanks! We'll add it to your wallet as soon as it arrives.");
+      if (window.pushUI) setTimeout(function () { window.pushUI.nudge("deposit"); }, 2500);
       var start = st ? st.balance : 0, tries = 0;
       var t = setInterval(function () {
         tries++;

@@ -2,7 +2,7 @@
 // Pages: always try the network first (so players see the latest offers), fall back
 // to the last copy if they're offline. Site images/icons: serve the saved copy and
 // refresh it in the background. Chat, sign-in, payments and other sites are never touched.
-var CACHE = "mpp-v38";
+var CACHE = "mpp-v39";
 var PRECACHE = [
   "/",
   "/privacy.html",
@@ -54,4 +54,36 @@ self.addEventListener("fetch", function (event) {
       })
     );
   }
+});
+
+// Phone notifications from our chat server: an agent's reply, a deposit that's in. Tapping one opens the chat.
+self.addEventListener("push", function (event) {
+  var d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : "" }; }
+  event.waitUntil(self.registration.showNotification(d.title || "Mega Payout Paradise", {
+    body: d.body || "You have a new message.",
+    icon: "/assets/icons/icon-192.png",
+    badge: "/assets/icons/badge-96.png",
+    tag: "chat",
+    renotify: true,
+    data: { url: d.url || "/?chat=1" }
+  }));
+});
+
+self.addEventListener("notificationclick", function (event) {
+  event.notification.close();
+  var url;
+  try { url = new URL((event.notification.data && event.notification.data.url) || "/?chat=1", self.location.origin); } catch (e) { url = null; }
+  if (!url || url.origin !== self.location.origin) url = new URL("/?chat=1", self.location.origin);
+  var chat = url.searchParams.get("chat") === "1";
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+    var open = list.filter(function (c) { return new URL(c.url).origin === self.location.origin; });
+    var home = open.filter(function (c) { return new URL(c.url).pathname === "/"; })[0];
+    if (home) {   // the site is already open: bring it up and open the chat there
+      if (chat) home.postMessage({ type: "open-chat" });
+      return home.focus();
+    }
+    if (open[0] && open[0].navigate) return open[0].navigate(url.href).then(function (c) { return c && c.focus(); });
+    return self.clients.openWindow(url.href);
+  }));
 });
