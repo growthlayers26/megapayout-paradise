@@ -2718,9 +2718,9 @@
   });
 
   // ----- Google sign-in: a verified mobile number is required before any access
-  var gTicket = "";
+  var gTicket = "", gStep = null;
   function googlePhoneStep(r) {
-    gTicket = r.gticket; codeFor = "google";
+    gTicket = r.gticket; gStep = r; codeFor = "google";
     fNum.querySelector("[data-number-h]").textContent = r.phone_spin ? "Add your mobile number" : "Verify your mobile number";
     fNum.querySelector("[data-number-sub]").textContent = r.phone_spin
       ? (r.name ? "Welcome back, " + r.name + "! " : "Welcome back! ") + "Every account now needs a mobile number. Your balance and games stay the same."
@@ -2765,7 +2765,7 @@
   function phoneDone(id) {
     var going = !!(window.gameAfterSignin || window.topupAfterSignin || claimAfterSignin || openChatAfterSignin);   // on their way somewhere: just the toast
     try { localStorage.setItem(HAD_KEY, "1"); } catch (e) {}
-    codeFor = ""; phoneNum = "";
+    codeFor = ""; phoneNum = ""; codeClear();
     [fIn, fUp, fNum, fCode].forEach(function (f) { f.reset(); });
     hideEmailFix();
     authView("signin");
@@ -2781,15 +2781,43 @@
     var card = document.getElementById("spin");
     if (card) setTimeout(function () { card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); }, 350);
   }
-  function showCode(to) {
+  // The code screen survives the page reloading: phones often reload it while the player opens Messages to read the code.
+  // Kept on this device for 10 minutes (how long a code works). Never the code itself or a password.
+  var CODE_KEY = ID_KEY + "_code", CODE_MS = 10 * 60 * 1000;
+  function codeSave(to) {
+    var s = { f: codeFor, p: phoneNum, to: to || "", at: Date.now() };
+    if (codeFor === "google") { s.g = gTicket; s.n = (gStep && gStep.name) || ""; s.sp = !!(gStep && gStep.phone_spin); }
+    if (codeFor === "link") s.who = (getIdentity() || {}).identifier || "";
+    if (codeFor === "signup") { s.fi = fUp.first.value.trim(); s.la = fUp.last.value.trim(); s.em = fUp.email.value.trim(); }
+    var box = codeFor === "signup" ? fUp.sms_ok : codeFor === "reset" ? null : fNum.sms_ok;
+    s.sms = !!(box && box.checked);   // their own tick on the offer-texts box, kept as they left it
+    try { localStorage.setItem(CODE_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function codeClear() { try { localStorage.removeItem(CODE_KEY); } catch (e) {} }
+  function codeSaved() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(CODE_KEY) || "null"); } catch (e) {}
+    if (s && s.f && s.p && Date.now() - s.at < CODE_MS) return s;
+    codeClear(); return null;
+  }
+  function codeResume(s) {   // back on the code screen as they left it, resend timer included
+    codeFor = s.f; phoneNum = s.p;
+    if (s.f === "signup") { fUp.first.value = s.fi || ""; fUp.last.value = s.la || ""; fUp.email.value = s.em || ""; fUp.phone.value = s.p; fUp.sms_ok.checked = !!s.sms; }
+    else { fNum.phone.value = s.p; if (s.f !== "reset") fNum.sms_ok.checked = !!s.sms; }
+    showCode(s.to, s.at);
+    say("Your code still works. Enter it below.");
+    window.quietUntil = Date.now() + 60000;   // no other popups over the code screen
+  }
+  function showCode(to, at) {
     fCode.querySelector("[data-code-to]").textContent = to || "";
     fCode.querySelector("[data-code-newpw]").hidden = codeFor !== "reset";
     fCode.querySelector("[data-code-go]").textContent = codeFor === "reset" ? "Save new password →" : codeFor === "signup" ? "Verify & create account →" : codeFor === "link" ? "Verify & add my number →" : "Verify & sign in →";
     fCode.querySelector("[data-code-back]").textContent = codeFor === "signup" ? "Edit my details" : "Change number";
     fCode.code.value = ""; fCode.password.value = "";
     authView("code");
-    otpPaint(); resendWait(30);
+    otpPaint(); resendWait(at ? Math.max(0, 30 - Math.round((Date.now() - at) / 1000)) : 30);
     say("");
+    if (!at) codeSave(to);
     setTimeout(function () { fCode.code.focus(); }, 50);
   }
 
@@ -2809,11 +2837,14 @@
       })
       .then(function () { busy(fIn, false); });
   });
-  fIn.querySelector("[data-auth-forgot]").addEventListener("click", function () {
+  function resetStep() {
     codeFor = "reset";
     fNum.querySelector("[data-number-h]").textContent = "Reset your password";
     fNum.querySelector("[data-number-sub]").textContent = "We'll text a 6-digit code to your phone so you can set a new password.";
     numberGift(false); numberConsent(false);
+  }
+  fIn.querySelector("[data-auth-forgot]").addEventListener("click", function () {
+    resetStep();
     fNum.phone.value = fIn.phone.value;
     authView("number");
     setTimeout(function () { fNum.phone.focus(); }, 30);
@@ -2906,6 +2937,7 @@
     phonePost(path, body)
       .then(phoneDone)
       .catch(function (err) {
+        if (/too long/.test(err.message) || (err.data && err.data.signin)) codeClear();
         if (/too long/.test(err.message)) { authView(codeFor === "google" ? "signin" : "signup"); say(err.message, true); return; }
         if (/password/i.test(err.message) && codeFor === "reset") fieldErr(fCode.password, err.message);
         else { fieldErr(fCode.code, err.message); fCode.code.value = ""; otpPaint(); }
@@ -2916,15 +2948,17 @@
     if (codeFor !== "reset" && fCode.code.value.replace(/\D/g, "").length === 6 && fCode.requestSubmit) fCode.requestSubmit();
   });
   fCode.querySelector("[data-code-resend]").addEventListener("click", function () {
+    if (codeFor === "signup" && !fUp.password.value) { codeClear(); authView("signup"); return bad(fUp.password, "Type your password again, then tap Create Account for a new code."); }
     if (codeFor === "signup") { resendWait(30); phonePost("/signup", { first: fUp.first.value.trim(), last: fUp.last.value.trim(), phone: phoneNum,
       email: fUp.email.value.trim(), password: fUp.password.value, keep_email: fUp.email.value.trim().toLowerCase() === keptEmail, same_ok: sameOk, ms: 99999 })
-      .then(function (r) { say("New code sent to " + (r.to || "your phone") + "."); }).catch(function (err) { say(err.message, true); }); return; }
+      .then(function (r) { codeSave(r.to); say("New code sent to " + (r.to || "your phone") + "."); }).catch(function (err) { say(err.message, true); }); return; }
     resendWait(30);
     phonePost(codeFor === "reset" ? "/password/forgot" : "/phone/start", { phone: phoneNum })
-      .then(function (r) { say("New code sent to " + (r.to || "your phone") + "."); })
+      .then(function (r) { codeSave(r.to); say("New code sent to " + (r.to || "your phone") + "."); })
       .catch(function (err) { say(err.message, true); });
   });
   fCode.querySelector("[data-code-back]").addEventListener("click", function () {
+    codeClear();
     authView(codeFor === "signup" ? "signup" : "number");
   });
 
@@ -2935,6 +2969,7 @@
     // a texted code checks it, and their 1 free spin for adding it is waiting once it's done.
     var id = getIdentity();
     if (!id) { openSignin(); return; }
+    if (signin.open && authMode === "code" && codeFor === "link") return;   // already on the code screen: keep what they typed
     codeFor = "link";
     var h = signin.querySelector("h2"), lead = signin.querySelector(".topup-lead");
     if (h && !h.dataset.orig) { h.dataset.orig = h.textContent; lead.dataset.orig = lead.textContent; }
@@ -2952,6 +2987,8 @@
     fNum.querySelector("[data-auth-back]").textContent = "Not now";
     fNum.phone.value = "";
     numberGift(!!id.phone_spin); numberConsent(true);
+    var s = codeSaved();
+    if (s && s.f === "link" && s.who === id.identifier) { if (!signin.open) signin.showModal(); codeResume(s); return; }
     authView("number");
     if (!signin.open) { say(""); signin.showModal(); }
     setTimeout(function () { fNum.phone.focus(); }, 50);
@@ -2971,12 +3008,22 @@
         if (r.need_phone) openAddPhone();
       }).catch(function () {});
   })();
+  (function () {
+    var s = codeSaved();
+    if (!s || s.f === "link") return;
+    if (getIdentity()) { codeClear(); return; }
+    openSignin();
+    authBox.hidden = false; signin.querySelector(".inapp").hidden = true;   // a code was just texted, so number sign-in is on
+    if (s.f === "google") googlePhoneStep({ gticket: s.g, name: s.n, phone_spin: s.sp });
+    else if (s.f === "reset") resetStep();
+    codeResume(s);
+  })();
 
   document.querySelectorAll("[data-signin], [data-signin-link]").forEach(function (b) {
     b.addEventListener("click", function (e) { e.preventDefault(); openChatAfterSignin = false; openSignin(); });
   });
   signin.addEventListener("click", function (e) { if (e.target === signin) signin.close(); });
-  signin.addEventListener("close", function () { openChatAfterSignin = false; if (getIdentity() === null) { claimAfterSignin = null; window.topupAfterSignin = false; window.gameAfterSignin = null; window.spinAfterSignin = false; } });
+  signin.addEventListener("close", function () { codeClear(); openChatAfterSignin = false; if (getIdentity() === null) { claimAfterSignin = null; window.topupAfterSignin = false; window.gameAfterSignin = null; window.spinAfterSignin = false; } });
   signin.querySelectorAll("[data-message]").forEach(function (a) { a.addEventListener("click", function () { signin.close(); }); });
   // One-tap repair for "I can't send a message": resets the chat connection and refreshes the app's
   // saved copy of the site (the usual cause on installed phone apps), keeps the player signed in.
@@ -3143,7 +3190,7 @@
     say("You're signed out.");
     document.cookie = "cw_conversation=; path=/; max-age=0";
     if (chatStarted) setTimeout(function () { location.reload(); }, 400);
-    codeFor = "";
+    codeFor = ""; codeClear();
     signinContext();
     authView("signin");
     showAuth(isInAppBrowser());
