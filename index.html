@@ -1366,6 +1366,31 @@
   .xm-tiers li { padding: 7px 12px; border-radius: 99px; font-size: 14px; color: #e7f0eb; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.13); }
   .xm-tiers b { color: var(--gold); }
   .xm-fine { margin: 6px 0 0; font-size: 13px; color: #9fb5a9; }
+  /* New Year prize draw card (#draw) */
+  .nyd { position: relative; overflow: hidden; margin: 12px 0 8px; padding: 24px 16px 18px; border-radius: 22px; text-align: center; color: #fff;
+    scroll-margin-top: 84px; border: 1px solid rgba(246,211,107,.30);
+    background: radial-gradient(90% 60% at 50% -10%, rgba(244,193,60,.22), transparent 60%), radial-gradient(70% 60% at 0% 100%, rgba(77,110,255,.22), transparent 70%),
+      linear-gradient(180deg, #121a33 0%, #0a0f1e 100%);
+    box-shadow: 0 24px 50px -28px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.07); }
+  .nyd[hidden] { display: none; }
+  .nyd-art { display: block; width: 128px; height: auto; margin: 14px auto 0; filter: drop-shadow(0 10px 18px rgba(0,0,0,.55)); }
+  .nyd h2 { margin: 10px 0 6px; font: 700 26px/1.15 var(--font-head); color: #fff; }
+  .nyd h2 em { font-style: normal; background: linear-gradient(180deg, #fff1bf, #f4c13c 60%, #c98f1a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .nyd-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 10px; margin: -4px 0 2px; font-size: 15px; font-weight: 600;
+    color: #f4c13c; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(244,193,60,.45); }
+  .nyd-link:hover { text-decoration-color: #f4c13c; }
+  .nyd-link:focus-visible { outline: 2px solid #f4c13c; outline-offset: 2px; border-radius: 8px; }
+  .nyd-sub { margin: 0 auto 14px; max-width: 34ch; font-size: 16px; line-height: 1.5; color: #cfd6ea; }
+  .nyd-me { max-width: 520px; margin: 0 auto 12px; padding: 14px 14px 16px; border-radius: 16px; background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.12); }
+  .nyd-me:empty { display: none; }
+  .nyd-me p { margin: 0; font-size: 16px; line-height: 1.45; color: #eef1fa; }
+  .nyd-me p + p { margin-top: 6px; font-size: 14px; color: #b8c0d8; }
+  .nyd-me .btn { margin-top: 12px; width: 100%; max-width: 320px; }
+  .nyd-bar { height: 10px; margin: 10px 0 4px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .nyd-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #6d8bff, #f4c13c); transition: width .9s ease; }
+  .nyd-fine { margin: 6px auto 0; max-width: 46ch; font-size: 13px; line-height: 1.45; color: #9aa3bf; }
+  @media (min-width: 761px) { .nyd { padding: 28px 26px 22px; } .nyd h2 { font-size: 30px; } }
+  @media (prefers-reduced-motion: reduce) { .nyd-bar i { transition: none; } }
   .xm-burst { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 1001; }
   .xm-burst i { position: absolute; left: -4px; top: -6px; width: 8px; height: 12px; border-radius: 2px; animation: xmFly 1.35s cubic-bezier(.12,.7,.35,1) forwards; }
   .xm-burst i:nth-child(3n) { width: 7px; height: 7px; border-radius: 50%; }
@@ -1724,6 +1749,22 @@
           <li><b>$100+</b>: $3&ndash;5</li>
         </ul>
         <p class="xm-fine">One gift per day, up to $60 in Free Play. Deposits count by US Eastern day. 18+, play responsibly.</p>
+      </section>
+      <section class="nyd" id="draw" hidden aria-labelledby="nyd-h">
+        <span class="xm-eyebrow">&#127878; New Year prize draw</span>
+        <svg class="nyd-art" viewBox="0 0 160 100" aria-hidden="true">
+          <defs><pattern id="nyd-dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.6" fill="#3a3a40"/></pattern></defs>
+          <rect x="22" y="8" width="116" height="10" rx="5" fill="#26262b"/>
+          <circle cx="62" cy="13" r="2.4" fill="#e3b04b"/><circle cx="80" cy="13" r="2.4" fill="#e3b04b"/><circle cx="98" cy="13" r="2.4" fill="#e3b04b"/>
+          <rect x="6" y="16" width="148" height="78" rx="16" fill="#18181c" stroke="#e3b04b" stroke-opacity=".7" stroke-width="2"/>
+          <rect x="16" y="26" width="128" height="58" rx="8" fill="url(#nyd-dots)"/>
+          <rect x="16" y="26" width="128" height="58" rx="8" fill="none" stroke="#000" stroke-opacity=".5"/>
+        </svg>
+        <h2 id="nyd-h">Win a Marshall<br><em>Emberton III speaker</em></h2>
+        <a class="nyd-link" href="https://www.marshall.com/us/en/product/emberton-iii" target="_blank" rel="noopener noreferrer">See photos on marshall.com <span aria-hidden="true">&#8599;</span></a>
+        <p class="nyd-sub" data-nyd-sub>Every $600 you deposit in December is 1 entry. One winner is drawn on New Year&#39;s Day.</p>
+        <div class="nyd-me" data-nyd-me aria-live="polite"></div>
+        <p class="nyd-fine">Deposits from Dec 1 to Dec 31, 11:59 PM Eastern count. 1 entry per $600 deposited. One winner, drawn at random on Jan 1, 2027 and told in chat. 18+.</p>
       </section>
       <div class="banners">
         <div class="banner b-refer">
@@ -5184,6 +5225,72 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
   setInterval(function () { if (!document.hidden && st && st.phase === "on" && st.days && !busy) {
     var t = st.days.filter(function (d) { return d.day === st.today; })[0]; if (t && t.status === "locked") load(); } }, 45000);
+  load(true);
+})();
+</script>
+<script>
+/* New Year prize draw card: 1 entry per $600 deposited in December, one winner drawn on Jan 1 (auth/draw.py on the chat server). */
+(function () {
+  if (Date.now() >= Date.UTC(2027, 0, 8, 5)) return;          // gone after Jan 7, US Eastern
+  var API = "https://chat.megapayoutparadise.online" + "/mpp-auth", ID_KEY = "mpp_chat_identity";
+  var sec = document.getElementById("draw"); if (!sec) return;
+  var me = sec.querySelector("[data-nyd-me]"), sub = sec.querySelector("[data-nyd-sub]");
+  var st = null, last = null, lastLoad = 0, reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  function ident() { try { return JSON.parse(localStorage.getItem(ID_KEY) || "null"); } catch (e) { return null; } }
+  function money(n) { n = Math.round(n * 100) / 100; return "$" + (n % 1 ? n.toFixed(2) : n); }
+  function ent(k) { return k + (k === 1 ? " entry" : " entries"); }
+  function btn(act, label) { return '<button type="button" class="btn btn-primary" data-nyd-act="' + act + '">' + label + "</button>"; }
+  function info() { return fetch(API + "/draw/info").then(function (r) { return r.json(); }); }
+  function load(force) {
+    if (!force && Date.now() - lastLoad < 4000) return;
+    lastLoad = Date.now();
+    var id = ident(), p = id && id.identifier
+      ? fetch(API + "/draw", { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifier: id.identifier, identifier_hash: id.identifier_hash }) })
+          .then(function (r) { if (!r.ok) throw r; return r.json(); }).catch(info)
+      : info();
+    p.then(function (j) { st = j; render(); }).catch(function () {});
+  }
+  function render() {
+    if (!st || !st.show || st.phase === "soon") { sec.hidden = true; return; }
+    sec.hidden = false;
+    var signed = typeof st.entries === "number", n = st.entries || 0, step = st.step || 600, html;
+    if (st.phase === "on") {
+      sub.textContent = "Every $" + step + " you deposit in December is 1 entry. One winner is drawn on New Year's Day.";
+      if (!signed) html = "<p>More deposits, more chances. Deposits count until Dec 31 at 11:59 PM Eastern.</p>" + btn("signin", "Sign in to see your entries");
+      else {
+        var pct = Math.max(0, Math.min(100, (st.deposited - n * step) / step * 100));
+        html = (n ? "<p>&#127903;&#65039; You're in with <b>" + ent(n) + "</b>.</p>"
+                  : "<p>Your December deposits: <b>" + money(st.deposited) + "</b> of $" + step + "</p>") +
+          '<div class="nyd-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+          "<p>" + (n ? money(st.deposited) + " deposited in December. Deposit " + money(st.left) + " more for entry " + (n + 1) + "."
+                     : "Deposit " + money(st.left) + " more by Dec 31 for your first entry.") + "</p>" +
+          btn("deposit", n ? "Top up for another entry" : "Deposit " + money(st.left) + " &amp; enter");
+      }
+    } else if (st.phase === "closed") {
+      sub.textContent = "Entries are closed. We draw the winner on New Year's Day.";
+      html = signed && n ? "<p>You're in with <b>" + ent(n) + "</b>. Good luck!</p><p>We'll tell the winner in chat.</p>" : "<p>We'll tell the winner in chat.</p>";
+    } else {
+      sub.textContent = "We drew the winner on New Year's Day.";
+      html = st.won ? "<p>&#127881; <b>You won the speaker!</b></p><p>Check your chat. We'll ask where to send it.</p>" + btn("chat", "Open chat")
+                    : "<p>The winner has been told in chat. Thank you for playing, and happy New Year!</p>";
+    }
+    if (html !== last) { me.innerHTML = html; last = html; }
+    if (location.hash === "#draw" && !render.scrolled) {
+      render.scrolled = true;
+      setTimeout(function () { sec.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); }, 150);
+    }
+  }
+  me.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-nyd-act]"); if (!b) return;
+    var a = b.getAttribute("data-nyd-act"), t = document.querySelector(a === "signin" ? "[data-signin]" : a === "deposit" ? "[data-topup]" : "[data-message]");
+    if (t) t.click();
+  });
+  // refresh after sign-in / sign-out and deposits (the site calls walletRefresh), and when the tab comes back
+  var wr = window.walletRefresh;
+  if (wr) window.walletRefresh = function () { var p = wr.apply(this, arguments); setTimeout(function () { load(true); }, 400); return p; };
+  addEventListener("storage", function (e) { if (e.key === ID_KEY) load(true); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
   load(true);
 })();
 </script>
