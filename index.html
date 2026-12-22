@@ -709,6 +709,14 @@
   .nsheet-note { margin: 12px 0 0; font-size: 16px; line-height: 1.45; color: var(--muted); }
   .nsheet-note b { color: var(--text); }
   .nsheet ol.nsheet-note { padding-left: 22px; color: var(--text); }
+  .auth-gift { margin: 2px 0 14px; padding: 10px 12px; border-radius: 12px; font-size: 16px; line-height: 1.4; color: var(--text);
+    background: rgba(255,196,70,.10); border: 1px solid rgba(255,196,70,.38); }
+  .auth-gift b { color: var(--gold); }
+  .auth-opt { font-weight: 500; opacity: .7; }
+  .auth-consent { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 2px; text-align: left; cursor: pointer; }
+  .auth-consent input { width: 24px; height: 24px; margin: 1px 0 0; flex: none; accent-color: var(--gold); }
+  .auth-consent span { font-size: 15px; line-height: 1.45; color: var(--muted); }
+  .auth-consent b { display: block; font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
   .nsheet-bonus { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 16px; color: var(--text);
     background: rgba(255, 196, 70, .10); border: 1px solid rgba(255, 196, 70, .38); }
   .nsheet-bonus b { color: var(--gold); }
@@ -1590,24 +1598,27 @@
         <label class="auth-label" for="su-phone">Mobile number</label>
         <div class="auth-tel"><span>+1</span><input id="su-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="10-digit number"></div>
         <p class="auth-hint">We'll text you a 6-digit code to verify your number.</p>
-        <label class="auth-label" for="su-email">Email</label>
+        <label class="auth-label" for="su-email">Email <span class="auth-opt">(optional)</span></label>
         <input id="su-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="you@gmail.com">
         <div class="email-fix" data-email-fix hidden>Did you mean <strong data-email-fix-to></strong>?
           <div class="email-fix-btns"><button class="btn btn-primary" type="button" data-email-use>Yes, use it</button><button class="btn btn-ghost" type="button" data-email-keep>No, keep mine</button></div>
         </div>
-        <p class="auth-hint">We send your receipts and bonuses here.</p>
+        <p class="auth-hint">For receipts and bonus emails. No email? Just leave it blank.</p>
         <label class="auth-label" for="su-pw">Password</label>
         <div class="auth-pw"><input id="su-pw" name="password" type="password" autocomplete="new-password" maxlength="128" placeholder="At least 8 characters"><button type="button" data-pw-eye aria-label="Show password"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <div class="pw-meter" aria-hidden="true"><i></i></div><p class="auth-hint" data-pw-label>Use 8 or more characters. Mixing letters, numbers and symbols makes it stronger.</p>
         <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+                <label class="auth-consent"><input type="checkbox" name="sms_ok"><span><b>Text me bonuses and offers</b> from Mega Payout Paradise. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Not required to play.</span></label>
         <button class="btn btn-primary auth-go" type="submit">Create Account →</button>
         <p class="auth-terms">By creating an account, you confirm you're 18 or older and agree to our <a href="#policies" data-close-signin>Terms and Privacy Policy</a>.</p>
       </form>
       <form class="auth-form" data-auth="number" novalidate hidden>
         <h3 data-number-h>Reset your password</h3>
         <p class="auth-sub" data-number-sub>Enter your mobile number and we'll text you a code.</p>
+        <p class="auth-gift" data-number-gift hidden><span aria-hidden="true">🎁</span> <b>1 free Lucky Spin</b> when you add your number</p>
         <label class="auth-label" for="nu-phone">Mobile number</label>
         <div class="auth-tel"><span>+1</span><input id="nu-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="10-digit number"></div>
+                <label class="auth-consent" data-number-consent hidden><input type="checkbox" name="sms_ok"><span><b>Text me bonuses and offers</b> from Mega Payout Paradise. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Not required to play.</span></label>
         <button class="btn btn-primary auth-go" type="submit">Text me a code →</button>
         <div class="auth-row center"><button class="link-btn" type="button" data-auth-back>Back to Sign In</button></div>
       </form>
@@ -1665,6 +1676,7 @@
       <p class="acct-msg" data-acct-msg role="status" aria-live="polite"></p>
     </section>
     <label class="optin"><input type="checkbox" data-optin-acct> <span>Email me bonuses, streak reminders and promos (untick to unsubscribe)</span></label>
+    <label class="optin" hidden><input type="checkbox" data-sms-acct> <span><b>Text me bonuses and offers</b> from Mega Payout Paradise. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Not required to play.</span></label>
     <div class="push-row" data-push-row hidden>
       <label class="optin"><input type="checkbox" data-push-acct> <span data-push-label>Notify me on this phone about replies, deposits and offers</span></label>
       <p class="push-help" data-push-help hidden></p>
@@ -2506,9 +2518,14 @@
       openChatAfterSignin = false;
       signin.close();
       openChat();
+    } else if (window.spinAfterSignin) {
+      window.spinAfterSignin = false;
+      signin.close();
+      if (id.new_account) sendClaim("free-play", null);   // their welcome spin, ready right away, and the wheel
+      else if (!id.phone_spin) { var sc = document.getElementById("spin"); if (sc) setTimeout(function () { sc.scrollIntoView({ behavior: "smooth", block: "center" }); }, 350); }
     }
     // Part of signing up / in: the "Turn on notifications" step (it waits until whatever they tapped is done).
-    if (window.pushUI) setTimeout(function () { window.pushUI.ask("signin"); }, 900);
+    if (window.pushUI && !id.phone_spin) setTimeout(function () { window.pushUI.ask("signin"); }, 900);
   }
 
   function onGoogleCredential(resp) {
@@ -2704,9 +2721,11 @@
   var gTicket = "";
   function googlePhoneStep(r) {
     gTicket = r.gticket; codeFor = "google";
-    fNum.querySelector("[data-number-h]").textContent = "Verify your mobile number";
-    fNum.querySelector("[data-number-sub]").textContent = (r.name ? "Hi " + r.name + ", Google is connected. " : "Google is connected. ") +
-      "Last step: we'll text a 6-digit code to your phone.";
+    fNum.querySelector("[data-number-h]").textContent = r.phone_spin ? "Add your mobile number" : "Verify your mobile number";
+    fNum.querySelector("[data-number-sub]").textContent = r.phone_spin
+      ? (r.name ? "Welcome back, " + r.name + "! " : "Welcome back! ") + "Every account now needs a mobile number. Your balance and games stay the same."
+      : (r.name ? "Hi " + r.name + ", Google is connected. " : "Google is connected. ") + "Last step: we'll text a 6-digit code to your phone.";
+    numberGift(!!r.phone_spin); numberConsent(true);
     fNum.querySelector("[data-auth-back]").textContent = "Cancel";
     fNum.phone.value = "";
     authBox.hidden = false;
@@ -2744,6 +2763,7 @@
     if (msg) say(msg); else if (!on && /…$/.test(signinMsg.textContent)) say("");
   }
   function phoneDone(id) {
+    var going = !!(window.gameAfterSignin || window.topupAfterSignin || claimAfterSignin || openChatAfterSignin);   // on their way somewhere: just the toast
     try { localStorage.setItem(HAD_KEY, "1"); } catch (e) {}
     codeFor = ""; phoneNum = "";
     [fIn, fUp, fNum, fCode].forEach(function (f) { f.reset(); });
@@ -2751,11 +2771,20 @@
     authView("signin");
     finishSignin(id);
     if (!id.need_phone && !(signin.querySelector(".signin-state").hidden)) say("You're all set.");
+    if (id.phone_spin) spinGift(going);
+  }
+  function spinGift(going) {   // their 1 free spin for adding a number
+    window.quietUntil = Date.now() + 20000;   // no other popups while they spin
+    toast("Number added \u2713 Your free spin is ready \ud83c\udf81");
+    if (going) return;
+    signin.close();
+    var card = document.getElementById("spin");
+    if (card) setTimeout(function () { card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); }, 350);
   }
   function showCode(to) {
     fCode.querySelector("[data-code-to]").textContent = to || "";
     fCode.querySelector("[data-code-newpw]").hidden = codeFor !== "reset";
-    fCode.querySelector("[data-code-go]").textContent = codeFor === "reset" ? "Save new password →" : codeFor === "signup" ? "Verify & create account →" : "Verify & sign in →";
+    fCode.querySelector("[data-code-go]").textContent = codeFor === "reset" ? "Save new password →" : codeFor === "signup" ? "Verify & create account →" : codeFor === "link" ? "Verify & add my number →" : "Verify & sign in →";
     fCode.querySelector("[data-code-back]").textContent = codeFor === "signup" ? "Edit my details" : "Change number";
     fCode.code.value = ""; fCode.password.value = "";
     authView("code");
@@ -2784,6 +2813,7 @@
     codeFor = "reset";
     fNum.querySelector("[data-number-h]").textContent = "Reset your password";
     fNum.querySelector("[data-number-sub]").textContent = "We'll text a 6-digit code to your phone so you can set a new password.";
+    numberGift(false); numberConsent(false);
     fNum.phone.value = fIn.phone.value;
     authView("number");
     setTimeout(function () { fNum.phone.focus(); }, 30);
@@ -2833,13 +2863,13 @@
     if (first.length < 2) return bad(fUp.first, "Please enter your real first name.");
     if (last.length < 2) return bad(fUp.last, "Please enter your real last name.");
     if (!d) return bad(fUp.phone, "Enter your 10-digit mobile number.");
-    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)) return bad(fUp.email, "Please enter a valid email address, like name@gmail.com.");
+    if (em && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)) return bad(fUp.email, "Please enter a valid email address, like name@gmail.com, or leave it blank.");
     if (fUp.password.value.length < 8) return bad(fUp.password, "Your password needs at least 8 characters.");
     hideEmailFix();
     phoneNum = d; codeFor = "signup";
     busy(fUp, true, "Checking your details…");
     phonePost("/signup", { first: first, last: last, phone: d, email: em, password: fUp.password.value, keep_email: em.toLowerCase() === keptEmail, same_ok: sameOk,
-      website: fUp.website.value, ms: upShownAt ? Date.now() - upShownAt : -1, device: deviceId() })
+      website: fUp.website.value, ms: upShownAt ? Date.now() - upShownAt : -1, device: deviceId(), sms_ok: fUp.sms_ok.checked, sms_v: "v1" })
       .then(function (r) { if (r.identifier) { busy(fUp, false); phoneDone(r); return; } showCode(r.to); })
       .catch(function (err) {
         var j = err.data || {};
@@ -2870,6 +2900,8 @@
       path = "/phone/check";
       if (me) { body.identifier = me.identifier; body.identifier_hash = me.identifier_hash; }
     }
+    var smsBox = codeFor === "signup" ? fUp.sms_ok : codeFor === "reset" ? null : fNum.sms_ok;
+    if (smsBox && smsBox.checked) { body.sms_ok = true; body.sms_v = "v1"; }
     busy(fCode, true, codeFor === "signup" ? "Creating your account…" : "Checking…");
     phonePost(path, body)
       .then(phoneDone)
@@ -2896,22 +2928,13 @@
     authView(codeFor === "signup" ? "signup" : "number");
   });
 
+  function numberGift(on) { fNum.querySelector("[data-number-gift]").hidden = !on; }
+  function numberConsent(on) { var c = fNum.querySelector("[data-number-consent]"); c.hidden = !on; c.querySelector("input").checked = false; }
   function openAddPhone() {
-    // Every account needs a verified number before any access: sign this browser out and ask to sign in again
-    // (Google players then verify their number; everyone else signs in with number + password).
-    if (getIdentity()) {
-      store(false, ID_KEY, null); store(false, ID_KEY + "_chat", null); identityApplied = false;
-      document.cookie = "cw_conversation=; path=/; max-age=0";
-      renderAccount(); if (window.walletRefresh) window.walletRefresh();
-    }
-    try { localStorage.setItem(HAD_KEY, "1"); } catch (e) {}
-    openSignin();
-    var note = authBox.querySelector("[data-auth-note]");
-    note.textContent = "For your safety, every account now needs a verified mobile number. Please sign in again.";
-    note.hidden = false;
-    return;
+    // Old players stay signed in and add their number right here (nothing else works until it's verified);
+    // a texted code checks it, and their 1 free spin for adding it is waiting once it's done.
     var id = getIdentity();
-    if (!id) return;
+    if (!id) { openSignin(); return; }
     codeFor = "link";
     var h = signin.querySelector("h2"), lead = signin.querySelector(".topup-lead");
     if (h && !h.dataset.orig) { h.dataset.orig = h.textContent; lead.dataset.orig = lead.textContent; }
@@ -2923,9 +2946,12 @@
     signin.querySelector(".inapp").hidden = true;
     signin.querySelector("[data-inapp-note]").hidden = true;
     authBox.hidden = false;
-    fNum.querySelector("[data-number-h]").textContent = "Your mobile number";
-    fNum.querySelector("[data-number-sub]").textContent = "We'll text you a 6-digit code to check it's yours.";
+    fNum.querySelector("[data-number-h]").textContent = "Add your mobile number";
+    fNum.querySelector("[data-number-sub]").textContent = (id.name ? "Hi " + String(id.name).split(" ")[0] + "! " : "") +
+      "Every account now needs one. Your balance and games stay the same. We'll text a 6-digit code to check it's yours.";
     fNum.querySelector("[data-auth-back]").textContent = "Not now";
+    fNum.phone.value = "";
+    numberGift(!!id.phone_spin); numberConsent(true);
     authView("number");
     if (!signin.open) { say(""); signin.showModal(); }
     setTimeout(function () { fNum.phone.focus(); }, 50);
@@ -2938,8 +2964,8 @@
     phonePost("/me", { identifier: me.identifier, identifier_hash: me.identifier_hash })
       .then(function (r) {
         var cur = getIdentity(); if (!cur || cur.identifier !== me.identifier) return;
-        if (!!cur.need_phone !== !!r.need_phone || (r.phone && cur.phone !== r.phone)) {
-          cur.need_phone = !!r.need_phone; if (r.phone) cur.phone = r.phone;
+        if (!!cur.need_phone !== !!r.need_phone || (r.phone && cur.phone !== r.phone) || !!cur.phone_spin !== !!r.phone_spin) {
+          cur.need_phone = !!r.need_phone; cur.phone_spin = !!r.phone_spin; if (r.phone) cur.phone = r.phone;
           store(false, ID_KEY, JSON.stringify(cur)); renderAccount();
         }
         if (r.need_phone) openAddPhone();
@@ -2950,7 +2976,7 @@
     b.addEventListener("click", function (e) { e.preventDefault(); openChatAfterSignin = false; openSignin(); });
   });
   signin.addEventListener("click", function (e) { if (e.target === signin) signin.close(); });
-  signin.addEventListener("close", function () { openChatAfterSignin = false; if (getIdentity() === null) { claimAfterSignin = null; window.topupAfterSignin = false; window.gameAfterSignin = null; } });
+  signin.addEventListener("close", function () { openChatAfterSignin = false; if (getIdentity() === null) { claimAfterSignin = null; window.topupAfterSignin = false; window.gameAfterSignin = null; window.spinAfterSignin = false; } });
   signin.querySelectorAll("[data-message]").forEach(function (a) { a.addEventListener("click", function () { signin.close(); }); });
   // One-tap repair for "I can't send a message": resets the chat connection and refreshes the app's
   // saved copy of the site (the usual cause on installed phone apps), keeps the player signed in.
@@ -2980,10 +3006,21 @@
     acctInfo = r;
     acct.querySelector('[data-acct-v="phone"]').textContent = r.phone || "Not added";
     acct.querySelector('[data-acct-v="email"]').textContent = r.email || "Not added";
+    var smsBox = document.querySelector("[data-sms-acct]");
+    if (smsBox) { smsBox.checked = !!r.sms_ok; smsBox.closest("label").hidden = !r.phone; }
+    acct.querySelector('[data-acct-edit="email"]').textContent = r.email ? "Change" : "Add";
     acct.querySelector('[data-acct-v="password"]').textContent = r.has_password ? "••••••••" : "Not set";
     acct.querySelector('[data-acct-edit="password"]').textContent = r.has_password ? "Change" : "Set";
     acct.querySelector("[data-acct-cur]").hidden = !r.has_password;
   }
+  var smsAcct = document.querySelector("[data-sms-acct]");
+  if (smsAcct) smsAcct.addEventListener("change", function () {
+    var on = smsAcct.checked; smsAcct.disabled = true;
+    acctPost("/account/sms", { on: on, sms_v: "v1" })
+      .then(function (r) { acctInfo = Object.assign({}, acctInfo, { sms_ok: r.sms_ok }); toast(r.sms_ok ? "Offer texts on \u2713 Untick any time to stop" : "Offer texts off"); })
+      .catch(function (err) { smsAcct.checked = !on; toast(err.message); })
+      .then(function () { smsAcct.disabled = false; });
+  });
   function acctLoad() {
     if (!getIdentity()) return;
     acctPost("/account").then(acctShow).catch(function () {});
@@ -3054,7 +3091,9 @@
     acctPost("/account/phone/verify", { phone: d, code: f.code.value.replace(/\D/g, "") })
       .then(function (r) {
         var id = getIdentity(); if (id) { id.phone = r.phone; store(false, ID_KEY, JSON.stringify(id)); }
-        acctClose(); acctShow(Object.assign({}, acctInfo, { phone: r.phone })); acctSay("Number changed. Sign in with " + r.phone + " from now on.", "ok");
+        acctClose(); acctShow(Object.assign({}, acctInfo, { phone: r.phone }));
+        acctSay(r.phone_spin ? "Number added. Your free spin is ready on the home page \ud83c\udf81" : "Number changed. Sign in with " + r.phone + " from now on.", "ok");
+        if (r.phone_spin) { toast("Number added \u2713 Your free spin is ready \ud83c\udf81"); if (window.renderSpin) window.renderSpin(); }
       })
       .catch(function (err) { acctSay(err.message, "error"); f.code.focus(); })
       .then(function () { acctBusy(f, false); });
@@ -3223,7 +3262,8 @@
     function show() {
       if (shown || !canShow()) return;
       // Don't cover a panel the player is using; try again a bit later.
-      if (document.querySelector("dialog[open]") || (window.$chatwoot && window.$chatwoot.isOpen)) { setTimeout(show, 5000); return; }
+      if (document.querySelector("dialog[open]") || (window.$chatwoot && window.$chatwoot.isOpen) ||
+          Date.now() < (window.quietUntil || 0)) { setTimeout(show, 5000); return; }   // quietUntil: a free spin is waiting on the wheel
       shown = true; box.hidden = false;
       requestAnimationFrame(function () { box.classList.add("is-in"); });
     }
@@ -3551,6 +3591,7 @@
       itemLabelFont: "'Plus Jakarta Sans', sans-serif", itemLabelFontSizeMax: 26, lineWidth: 2, lineColor: gold, borderWidth: 0, rotation: 0
     });
   }
+  window.renderSpin = renderSpin;
   function renderSpin() {
     var card = document.querySelector("[data-spin]"); if (!card) return;
     var status = card.querySelector("[data-spin-status]"), btn = card.querySelector("[data-spin-go]");
@@ -3609,7 +3650,7 @@
     var btn = card.querySelector("[data-spin-go]"), status = card.querySelector("[data-spin-status]");
     btn.addEventListener("click", function () {
       var id = getIdentity();
-      if (!id) { openSignin(); return; }
+      if (!id) { window.spinAfterSignin = true; openSignin(); return; }   // after signing in they land back on the wheel
       if (btn.dataset.mode === "chat") { openChat(); return; }
       if (btn.dataset.mode === "play") { if (window.walletPlay) window.walletPlay(); else { var g = document.getElementById("games"); if (g) g.scrollIntoView({ behavior: "smooth" }); } return; }
       if (btn.dataset.mode !== "spin" || spinBusy) return;
@@ -4141,6 +4182,7 @@
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {
         if (res.ok && res.j.spin) {   // welcome gift: the spin is ready right now, take them to the wheel
+          window.quietUntil = Date.now() + 20000;   // no other popups while they spin
           toast("Your free spin is ready! Tap Spin the wheel.");
           var sc = document.querySelector("[data-spin]");
           if (sc) sc.scrollIntoView({ behavior: "smooth", block: "start" });
