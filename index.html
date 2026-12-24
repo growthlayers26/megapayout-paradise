@@ -708,6 +708,23 @@
   @media (prefers-reduced-motion: reduce) { .nsheet .install-go { animation: none; } }
   .nsheet-note { margin: 12px 0 0; font-size: 16px; line-height: 1.45; color: var(--muted); }
   .nsheet-note b { color: var(--text); }
+  /* review popup after a payout (shares the notification sheet's look) */
+  .rsheet .install-go { animation: none; }
+  .rsheet-stars { display: flex; justify-content: center; gap: 2px; margin: 18px 0 2px; }
+  .rsheet-stars button { flex: 1; max-width: 56px; height: 52px; border: 0; background: none; padding: 0; font-size: 40px; line-height: 1;
+    color: rgba(255,255,255,.22); cursor: pointer; border-radius: 12px; transition: transform .15s ease, color .15s ease; }
+  .rsheet-stars button.on { color: var(--gold); }
+  .rsheet-stars button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .rsheet-stars button:active { transform: scale(.88); }
+  .rsheet-hint { text-align: center; margin: 0; min-height: 24px; font-size: 16px; color: var(--muted); }
+  .rsheet textarea { width: 100%; min-height: 96px; margin-top: 10px; padding: 12px; border-radius: 10px; border: 1px solid var(--line-strong);
+    background: rgba(0,0,0,.28); color: var(--text); font: inherit; font-size: 17px; line-height: 1.45; resize: vertical; }
+  .rsheet textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .rsheet .rev-count { margin: 4px 0 0; }
+  .rsheet-msg { min-height: 0; margin: 6px 0 0; font-size: 16px; color: #ff8a80; }
+  .rsheet-msg:empty { display: none; }
+  .rsheet-never { background: none; border: 0; color: var(--muted); font-size: 14px; padding: 6px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .rsheet-stars button { transition: none; } .rsheet-stars button:active { transform: none; } }
   .nsheet ol.nsheet-note { padding-left: 22px; color: var(--text); }
   .auth-gift { margin: 2px 0 14px; padding: 10px 12px; border-radius: 12px; font-size: 16px; line-height: 1.4; color: var(--text);
     background: rgba(255,196,70,.10); border: 1px solid rgba(255,196,70,.38); }
@@ -3544,6 +3561,153 @@
   });
   loadReviews();
   renderReviewForm();
+
+  // ===== Ask for a review after a payout =====
+  // The chat server decides when (auth/review_ask.py): once per cashout, from 10 minutes after it's sent, never after
+  // a review or "Don't ask me again", at most 3 times. The popup waits for a quiet moment, never follows another popup
+  // on the same visit, and asks everyone the same way. A tap on the review notification opens /?review=1: shown right away.
+  (function () {
+    if (!CHAT_URL) return;
+    var ASK_URL = CHAT_URL + "/mpp-auth/review/ask", ASKED_URL = CHAT_URL + "/mpp-auth/review/asked";
+    var sheet = null, current = null, rating = 0, checkedAt = 0, shown = false, done = false;
+    var fromPush = /[?&]review=1(&|$)/.test(location.search);
+    if (fromPush && window.history && history.replaceState) {
+      try { var u = new URL(location.href); u.searchParams.delete("review"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) {}
+    }
+    var HINT = ["Tap a star", "Sorry to hear that", "Sorry to hear that", "Thanks. What would make it better?", "Great!", "Awesome! 🎉"];
+    var PLACE = ["", "Sorry about that. What went wrong? Our team reads every review.", "Sorry about that. What went wrong? Our team reads every review.",
+                 "What would make it a 5?", "What did you like? The cashout, the team, your favorite games…", "What did you like? The cashout, the team, your favorite games…"];
+
+    function post(url, extra) {
+      var id = getIdentity();
+      if (!id) return Promise.reject(new Error("signed out"));
+      return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.assign({ identifier: id.identifier, identifier_hash: id.identifier_hash }, extra || {})) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, status: r.status, body: b }; }); });
+    }
+    function tell(action) { if (current) post(ASKED_URL, { action: action, payout: current.payout }).catch(function () {}); }
+    function money(n) { return "$" + (Math.round(n * 100) % 100 ? n.toFixed(2) : String(Math.round(n))); }
+    function el(q) { return sheet.querySelector(q); }
+    function say(t) { if (typeof toast === "function") toast(t); }
+
+    function build() {
+      sheet = document.createElement("dialog");
+      sheet.className = "nsheet rsheet";
+      sheet.setAttribute("aria-labelledby", "rsheet-title");
+      var stars = "";
+      for (var n = 1; n <= 5; n++) stars += '<button type="button" role="radio" aria-checked="false" data-star="' + n + '" aria-label="' + n + (n === 1 ? " star" : " stars") + '">★</button>';
+      sheet.innerHTML =
+        '<div class="install-hero"><div class="install-icon"><img src="assets/icons/icon-192.png" alt=""><span class="install-badge" aria-hidden="true">⭐</span></div>' +
+        '<div><strong id="rsheet-title" data-r-title></strong><small data-r-sub></small></div></div>' +
+        '<div data-r-ask><div class="rsheet-stars" role="radiogroup" aria-label="Your rating">' + stars + '</div>' +
+        '<p class="rsheet-hint" data-r-hint aria-live="polite"></p>' +
+        '<form data-r-form hidden novalidate><label class="sr-only" for="rsheet-text">Your review</label>' +
+        '<textarea id="rsheet-text" maxlength="600" rows="3"></textarea>' +
+        '<p class="rev-count"><span data-r-chars>0</span>/600</p><p class="rsheet-msg" data-r-msg role="alert"></p>' +
+        '<div class="install-actions"><button class="btn btn-primary install-go" type="submit" data-r-post>Post review</button></div></form>' +
+        '<div class="install-actions"><button class="install-later" type="button" data-r-later>Not now</button>' +
+        '<button class="rsheet-never" type="button" data-r-never>Don\'t ask me again</button></div></div>' +
+        '<div class="install-actions" data-r-done hidden><button class="btn btn-primary install-go" type="button" data-r-close>Done</button></div>';
+      document.body.appendChild(sheet);
+      [].forEach.call(sheet.querySelectorAll("[data-star]"), function (b) {
+        b.addEventListener("click", function () { pick(+b.dataset.star); });
+        b.addEventListener("keydown", function (e) {   // arrow keys move along the stars, like a radio group
+          var k = e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : 0;
+          if (!k) return;
+          e.preventDefault();
+          var n = Math.min(5, Math.max(1, (rating || 0) + k)); pick(n, true); el('[data-star="' + n + '"]').focus();
+        });
+      });
+      el("#rsheet-text").addEventListener("input", function () { el("[data-r-chars]").textContent = this.value.length; el("[data-r-msg]").textContent = ""; });
+      el("[data-r-form]").addEventListener("submit", function (e) { e.preventDefault(); send(); });
+      el("[data-r-later]").addEventListener("click", function () { tell("later"); close(); });
+      el("[data-r-never]").addEventListener("click", function () { tell("never"); close(); say("Got it. We won't ask again."); });
+      el("[data-r-close]").addEventListener("click", close);
+      sheet.addEventListener("cancel", function () { if (!done) tell("later"); });   // Esc or the phone's back gesture: same as Not now
+    }
+    function pick(n, keepFocus) {
+      rating = n;
+      [].forEach.call(sheet.querySelectorAll("[data-star]"), function (b) {
+        var s = +b.dataset.star; b.classList.toggle("on", s <= n); b.setAttribute("aria-checked", s === n ? "true" : "false");
+        b.tabIndex = s === n ? 0 : -1;
+      });
+      el("[data-r-hint]").textContent = HINT[n];
+      var t = el("#rsheet-text"); t.placeholder = PLACE[n];
+      var first = el("[data-r-form]").hidden;
+      el("[data-r-form]").hidden = false;
+      if (first && !keepFocus) setTimeout(function () { t.focus(); }, 60);
+    }
+    function send() {
+      var text = el("#rsheet-text").value.trim(), msg = el("[data-r-msg]"), btn = el("[data-r-post]");
+      if (!rating) { msg.textContent = "Tap the stars to pick a rating."; return; }
+      if (text.length < 10) { msg.textContent = "Write a little more, at least 10 characters."; el("#rsheet-text").focus(); return; }
+      btn.disabled = true; btn.textContent = "Posting…";
+      post(REVIEWS_URL, { rating: rating, text: text }).then(function (res) {
+        btn.disabled = false; btn.textContent = "Post review";
+        if (res.ok) return thanks(!!(res.body && res.body.followup));
+        if (res.status === 401 || res.status === 409 || res.status === 428) {   // signed out, or the number step comes first
+          close(); say(res.status === 428 ? "Verify your mobile number first, then post your review." : "Please sign in again, then post your review.");
+          return;
+        }
+        msg.textContent = (res.body && res.body.error) || "Couldn't post your review. Please try again.";
+      }).catch(function () {
+        btn.disabled = false; btn.textContent = "Post review";
+        msg.textContent = "Couldn't post your review. Check your connection and try again.";
+      });
+    }
+    function thanks(followup) {
+      done = true;
+      el("[data-r-title]").textContent = followup ? "Thanks for telling us" : "Thank you! 🙏";
+      el("[data-r-sub]").textContent = followup ? "Our team will message you in the chat to make it right."
+        : "Your review will show on the site once our team checks it.";
+      el("[data-r-ask]").hidden = true; el("[data-r-done]").hidden = false; el("[data-r-close]").focus();
+      if (typeof revStatus !== "undefined" && revStatus) revStatus.textContent = "Thanks! Your review will show here once our team checks it.";
+    }
+    function close() { if (sheet && sheet.open) sheet.close(); }
+    function open() {
+      if (!sheet) build();
+      shown = true; done = false; rating = 0;
+      el("[data-r-title]").textContent = current.amount ? "Got your " + money(+current.amount) + " cashout? 💸" : "How did we do? ⭐";
+      el("[data-r-sub]").textContent = "Tell other players how it went. It takes 20 seconds.";
+      el("[data-r-ask]").hidden = false; el("[data-r-done]").hidden = true; el("[data-r-form]").hidden = true;
+      el("#rsheet-text").value = ""; el("[data-r-chars]").textContent = "0"; el("[data-r-msg]").textContent = "";
+      [].forEach.call(sheet.querySelectorAll("[data-star]"), function (b) { b.classList.remove("on"); b.setAttribute("aria-checked", "false"); b.tabIndex = b.dataset.star === "5" ? 0 : -1; });
+      el("[data-r-hint]").textContent = HINT[0];
+      sheet.showModal();
+      el('[data-star="5"]').focus();
+      tell("shown");
+    }
+    // Something else is on screen: a dialog, the chat, the install banner, a spin, or the page isn't visible.
+    function busy() {
+      var inst = document.querySelector(".install");
+      return !!(document.querySelector("dialog[open]") || document.hidden || (window.$chatwoot && window.$chatwoot.isOpen) ||
+        (inst && !inst.hidden) || Date.now() < (window.quietUntil || 0));
+    }
+    function whenQuiet() {
+      var tries = 0, sawDialog = false, calm = 0;
+      (function attempt() {
+        if (shown || !getIdentity()) return;
+        if (document.querySelector("dialog[open]")) sawDialog = true;
+        if (busy()) { calm = 0; if (++tries < 80) setTimeout(attempt, 3000); return; }
+        if (sawDialog && !fromPush) return;                       // another popup this visit: ask next time instead
+        if (tries && !fromPush) {                                  // a banner or the chat just closed: give them a moment
+          if (!calm) calm = Date.now();
+          if (Date.now() - calm < 20000) { setTimeout(attempt, 3000); return; }
+        }
+        open();
+      })();
+    }
+    function check(force) {
+      if (shown || !getIdentity() || (sheet && sheet.open)) return;
+      if (!force && Date.now() - checkedAt < 10 * 60e3) return;
+      checkedAt = Date.now();
+      post(ASK_URL).then(function (res) {
+        if (res.ok && res.body && res.body.ask) { current = res.body; whenQuiet(); }
+      }).catch(function () {});
+    }
+    setTimeout(function () { check(fromPush); }, fromPush ? 1500 : 7000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) setTimeout(check, 4000); });
+  })();
 
   // ===== Promotions: claims + referrals =====
   // Claims don't pay anything automatically: they open the player's chat and tag it so the
