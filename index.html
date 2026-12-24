@@ -3500,7 +3500,7 @@
       if (data.count) {
         document.querySelector("[data-rev-avg]").textContent = data.average.toFixed(1);
         document.querySelector("[data-rev-stars]").textContent = starText(Math.round(data.average));
-        document.querySelector("[data-rev-total]").textContent = "from " + data.count + " verified player" + (data.count === 1 ? "" : "s");
+        document.querySelector("[data-rev-total]").textContent = "Featured reviews";   // a selection chosen by our team, not every review
         document.querySelector("[data-rev-summary]").hidden = false;
       }
       renderReviews();
