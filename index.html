@@ -738,6 +738,27 @@
     background: rgba(255, 196, 70, .10); border: 1px solid rgba(255, 196, 70, .38); }
   .nsheet-bonus b { color: var(--gold); }
   .nsheet ol.nsheet-note li { margin: 3px 0; }
+  /* required notifications step: numbered device steps, help link, iPhone Share arrow */
+  .nsheet { max-height: calc(100dvh - 24px - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+  .nsheet.must::backdrop { background: rgba(5,6,14,.94); }
+  .nsheet-steps { list-style: none; counter-reset: nstep; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+  .nsheet-steps li { counter-increment: nstep; display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start;
+    font-size: 17px; line-height: 1.45; color: var(--text); }
+  .nsheet-steps li::before { content: counter(nstep); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--gold); color: #1a1305; font-weight: 700; font-size: 16px; line-height: 1; }
+  .nsheet-steps b, .nsheet-extra b { color: var(--text); font-weight: 700; }
+  .nsheet-ico { display: inline-block; width: 26px; height: 26px; padding: 3px; margin: 0 2px; vertical-align: -7px; border-radius: 7px;
+    background: rgba(255,255,255,.14); color: var(--text); }
+  .nsheet-extra { margin: 12px 0 0; font-size: 15px; line-height: 1.45; color: var(--muted); }
+  .nsheet-alt { width: 100%; font-size: 17px; padding: 12px; }
+  .nsheet-help { background: none; border: 0; color: var(--muted); font-size: 15px; padding: 10px 6px 4px; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 3px; }
+  .nsheet-arrow { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 10px 0 0; color: var(--gold);
+    animation: nsheetBob 1.2s ease-in-out infinite; }
+  .nsheet-arrow span { font-weight: 700; font-size: 15px; }
+  .nsheet-arrow b { font-size: 30px; line-height: 1; }
+  @keyframes nsheetBob { 50% { transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) { .nsheet-arrow { animation: none; } }
   .tabbar [data-message] { position: relative; }
   .tabbar [data-message].has-unread::after { content: ""; position: absolute; top: 5px; left: calc(50% + 6px); width: 11px; height: 11px;
     border-radius: 50%; background: #ff4d4f; box-shadow: 0 0 0 2px var(--surface-2); }
@@ -4025,25 +4046,36 @@
   })();
 
   // ===== Phone notifications =====
-  // Every signed-in player is asked to turn them on: right after signing up or in, then once a day until they do
-  // (after a deposit, sooner). It is a clear one-tap step, never a lock-out: phones decide, and iPhone only allows
-  // them in the home-screen app, so Safari gets the "Add to Home Screen" steps. Blocked ones get the steps to unblock,
-  // at most once a week. A phone that already allowed them is signed up without asking.
+  // Required (PUSH_REQUIRED on the server, the default): a signed-in player can't use the site until notifications are on,
+  // wherever their phone allows them. The step can't be closed, and it shows the steps for their own device: the phone's
+  // Allow question, how to unblock them (Android Chrome, the Android app, iPhone Settings, computers), iPhone's "Add to
+  // Home Screen" (iPhone only sends them to Home Screen apps), or "open it in your browser" inside Facebook, Instagram or
+  // TikTok. Nobody gets stuck: a phone that can't get them at all (iPhones older than iOS 16.4, old browsers) passes,
+  // "Chat with us" always works, a failure on our side lets them in for this visit, and if the server says not required
+  // (or can't be reached) it's the old one-tap ask with "Not now". A phone that already allowed them is signed up silently.
   (function () {
-    var API = CHAT_URL + "/mpp-auth", WANT = "mpp_push_want", ASKED = "mpp_push_ask";
+    var API = CHAT_URL + "/mpp-auth", WANT = "mpp_push_want", ASKED = "mpp_push_ask", BRAND = "Mega Payout";
     var ua = navigator.userAgent || "";
     var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1 && !/Android/.test(ua));
+    var isAndroid = /Android/.test(ua);
     var isPhone = /iPhone|iPod|Android/.test(ua);
     var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-    var inApp = /(FBAN|FBAV|FB_IAB|FBIOS|Instagram|MicroMessenger|Snapchat)|Line\//i.test(ua);
+    var iosNew = (function () { var m = ua.match(/(?:iPhone OS|CPU OS) (\d+)_(\d+)/); return !m || +m[1] * 100 + +m[2] >= 1604; })();
+    // An app's built-in browser (Facebook, Instagram, TikTok…): no notifications there, but Chrome or Safari can.
+    var inApp = /(FBAN|FBAV|FB_IAB|FBIOS|Instagram|MicroMessenger|Snapchat|musical_ly|BytedanceWebview|TikTok|GSA\/)|Line\//i.test(ua) ||
+      (isAndroid && /; wv\)/.test(ua)) || (isIOS && !standalone && !/Safari\//.test(ua));
     var can = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && !inApp;
-    var homeFirst = !can && isIOS && !standalone && !inApp;     // iPhone Safari: add to Home Screen first
+    var homeFirst = !can && isIOS && !standalone && !inApp && iosNew;   // iPhone in Safari or Chrome: Home Screen app first
     var device = isPhone ? "phone" : "computer";
-    var key = null, keyJob = null, bonus = 0;   // bonus: Free Play the first time a player turns them on (from the server)
+    var HOST = location.hostname.replace(/^www\./, "");
+    var key = null, keyJob = null, bonus = 0, required = false;   // bonus: Free Play the first time a player turns them on
 
     function loadKey() {
       if (!keyJob) keyJob = fetch(API + "/push/key").then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) { key = j && j.on && j.key ? j.key : ""; bonus = key ? (+j.bonus || 0) : 0; return key; })
+        .then(function (j) {
+          key = j && j.on && j.key ? j.key : ""; bonus = key ? (+j.bonus || 0) : 0; required = !!(key && j.required);
+          return key;
+        })
         .catch(function () { keyJob = null; return ""; });
       return keyJob;
     }
@@ -4066,7 +4098,12 @@
       body.identifier = id.identifier; body.identifier_hash = id.identifier_hash;
       if (id.sess_at && !body.sess_at) { body.sess_at = id.sess_at; body.sess_sig = id.sess_sig; }
       return fetch(API + "/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || "error"); return j; }); });
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            if (!r.ok) { var e = new Error((j && j.error) || "error"); e.status = r.status; throw e; }
+            return j;
+          });
+        });
     }
     function current() {
       return can ? navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); }) : Promise.resolve(null);
@@ -4133,13 +4170,16 @@
         if (!k || !getIdentity()) { row.hidden = true; return; }
         row.hidden = false;
         box.closest("label").hidden = homeFirst; how.hidden = !homeFirst;
-        if (homeFirst) return say("Get notified about replies, deposits and offers: on iPhone, add Mega Payout to your Home Screen first, then turn them on in the app.");
+        if (homeFirst) return say("Get notified about replies, deposits and offers: on iPhone, add " + BRAND + " to your Home Screen first, then turn them on in the app.");
         if (Notification.permission === "denied") {
           box.checked = false; box.disabled = true;
           return say("Notifications are blocked for this site. You can allow them in your " + (isPhone ? "phone" : "browser") + " settings.");
         }
         box.disabled = false; say("");
-        isOn().then(function (on) { box.checked = on; });
+        isOn().then(function (on) {
+          box.checked = on;
+          if (required && on) { box.disabled = true; say("Notifications stay on while you play at " + BRAND + ": replies from our team, payment updates and offers."); }
+        });
       });
     }
     if (box) box.addEventListener("change", function () {
@@ -4155,9 +4195,13 @@
     });
     if (how) how.addEventListener("click", function () { if (window.showInstall) window.showInstall(); });
 
-    // ---- the "Turn on notifications" step ----
+    // ---- the notifications step ----
     var GAP = { signin: 10 * 60e3, deposit: 4 * 3600e3, chat: 20 * 3600e3, load: 20 * 3600e3 };
-    var sheet = null, waiting = null;
+    var sheet = null, waiting = null, must = false, fails = 0, passVisit = false, chatHold = false;
+    var ICO = {
+      share: '<svg class="nsheet-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Share"><path d="M12 15V3m0 0L8 7m4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>',
+      tune: '<svg class="nsheet-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="settings"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2.5"/><circle cx="9" cy="16" r="2.5"/></svg>'
+    };
     function el(sel) { return sheet.querySelector(sel); }
     function build() {
       sheet = document.createElement("dialog");
@@ -4171,37 +4215,44 @@
         '<li><span aria-hidden="true">💬</span> Replies from our team, right away</li>' +
         '<li><span aria-hidden="true">💰</span> Your deposit is in, your cashout is sent</li>' +
         '<li><span aria-hidden="true">📣</span> New offers and free play drops</li></ul>' +
-        '<p class="nsheet-note" data-n-note></p><ol class="nsheet-note" data-n-steps hidden></ol>' +
+        '<p class="nsheet-note" data-n-note></p><ol class="nsheet-steps" data-n-how hidden></ol><p class="nsheet-extra" data-n-extra hidden></p>' +
         '<div class="install-actions"><button class="btn btn-primary install-go" type="button" data-n-go></button>' +
-        '<button class="install-later" type="button" data-n-later>Not now</button></div>';
+        '<button class="btn btn-ghost nsheet-alt" type="button" data-n-alt hidden></button>' +
+        '<button class="install-later" type="button" data-n-later>Not now</button>' +
+        '<button class="nsheet-help" type="button" data-n-help hidden>Need help? Chat with us</button></div>' +
+        '<p class="nsheet-arrow" data-n-arrow hidden aria-hidden="true"><span>Share is down here</span><b>↓</b></p>';
       document.body.appendChild(sheet);
       el("[data-n-later]").addEventListener("click", function () { sheet.close(); });
-      sheet.addEventListener("cancel", function () { store(false, ASKED, String(Date.now())); });
+      el("[data-n-help]").addEventListener("click", function () {   // stuck: our team, then the step again once the chat closes
+        chatHold = true; clearTimeout(waiting); sheet.close();
+        if (typeof openChat === "function") openChat();
+        setTimeout(function () { if (chatHold && !(window.$chatwoot && window.$chatwoot.isOpen)) { chatHold = false; ask("chat"); } }, 20000);
+      });
+      sheet.addEventListener("cancel", function (e) {
+        if (must) { e.preventDefault(); return; }   // required: Esc and the back gesture don't skip it
+        store(false, ASKED, String(Date.now()));
+      });
+      sheet.addEventListener("close", function () {   // closed any other way while it's still needed: it comes back
+        if (must && !passVisit && !chatHold) setTimeout(function () { ask("load"); }, 400);
+      });
     }
-    function fill(title, sub, note, steps, go, perks) {
-      el("[data-n-title]").textContent = title;
-      el("[data-n-sub]").textContent = sub;
-      el("[data-n-note]").textContent = note || ""; el("[data-n-note]").hidden = !note;
-      var ol = el("[data-n-steps]"); ol.innerHTML = ""; ol.hidden = !steps;
-      (steps || []).forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ol.appendChild(li); });
-      el("[data-n-perks]").hidden = !perks;
-      var nb = el("[data-n-bonus]"); nb.hidden = !(perks && bonus > 0);
+    function show(v) {
+      el("[data-n-title]").textContent = v.title;
+      el("[data-n-sub]").textContent = v.sub || "";
+      var n = el("[data-n-note]"); n.textContent = v.note || ""; n.hidden = !v.note;
+      var hw = el("[data-n-how]"); hw.innerHTML = (v.how || []).map(function (h) { return "<li><span>" + h + "</span></li>"; }).join(""); hw.hidden = !v.how;
+      var x = el("[data-n-extra]"); x.innerHTML = v.extra || ""; x.hidden = !v.extra;
+      el("[data-n-perks]").hidden = !v.perks;
+      var nb = el("[data-n-bonus]"); nb.hidden = !(v.perks && bonus > 0);
       nb.innerHTML = '<span aria-hidden="true">🎁</span> <b>' + money(bonus) + ' Free Play</b> the first time you turn them on';
-      var b = el("[data-n-go]"); b.textContent = go; b.disabled = false;
-      el("[data-n-later]").hidden = false; el("[data-n-later]").textContent = "Not now";
-    }
-    function blockedSteps() {
-      if (isIOS) return ["Open your iPhone's Settings", "Tap Notifications, then " + "Mega Payout", "Turn on Allow Notifications"];
-      if (isPhone) return ["Tap the lock or ⓘ icon next to the web address", "Tap Permissions, then Notifications", "Choose Allow"];
-      return ["Click the lock icon next to the web address", "Set Notifications to Allow", "Come back here and tap the button below"];
-    }
-    function showBlocked() {
-      fill("Notifications are blocked", "Your " + device + " is blocking our messages.",
-        "You'd miss our replies and your deposit alerts. To allow them:", blockedSteps(), "I've allowed them", false);
-      el("[data-n-go]").onclick = function () {
-        if (Notification.permission === "granted") return go();
-        toast("Still blocked. Follow the steps above, then tap the button again.");
-      };
+      var b = el("[data-n-go]"); b.textContent = v.go || ""; b.disabled = false; b.hidden = !v.go; b.onclick = v.onGo || null;
+      var a = el("[data-n-alt]"); a.textContent = v.alt || ""; a.hidden = !v.alt; a.onclick = v.onAlt || null;
+      el("[data-n-later]").hidden = must || !!v.final;
+      el("[data-n-help]").hidden = !must || !!v.final;
+      el("[data-n-arrow]").hidden = !v.arrow;
+      sheet.classList.toggle("must", must);
+      sheet.scrollTop = 0;
+      setTimeout(function () { var f = !b.hidden ? b : a; if (sheet.open && !f.hidden) f.focus(); }, 30);
     }
     function money(n) { return "$" + (Math.round(n * 100) % 100 ? n.toFixed(2) : String(Math.round(n))); }
     function landed(r) {   // the server paid the Free Play: show it in the wallet now
@@ -4209,78 +4260,179 @@
       if (got && window.walletRefresh) setTimeout(window.walletRefresh, 300);
       return got;
     }
+
+    // The screens, by device.
+    function vAsk(why) {
+      if (!must) return {
+        title: why === "deposit" ? "Want a ping when it's in?" : "Turn on notifications",
+        sub: why === "deposit" ? "We'll notify you the moment your deposit lands." : "So you never miss a message from us.",
+        note: "You can turn them off anytime in your account.", go: "Turn on notifications", onGo: go, perks: true };
+      return { title: "Turn on notifications to continue", sub: "It's how we reach you about your money.",
+        note: isIOS ? "When your iPhone asks, tap Allow." : isAndroid ? "When your phone asks, tap Allow." : "When your browser asks at the top of the window, click Allow.",
+        go: "Turn on notifications", onGo: go, perks: true };
+    }
+    function vAskAgain() {   // the phone's question was closed without Allow
+      var how = isIOS ? ["Tap <b>Turn on notifications</b> below", "When your iPhone asks, tap <b>Allow</b>"]
+        : isAndroid ? ["Tap <b>Turn on notifications</b> below", "When your phone asks, tap <b>Allow</b>",
+                       "No question came up? Tap the 🔔 bell or the " + ICO.tune + " icon next to the web address at the top, then <b>Allow</b>"]
+        : ["Click <b>Turn on notifications</b> below", "In the box at the top of your browser, click <b>Allow</b>",
+           "No box? Click the 🔔 or " + ICO.tune + " icon in the address bar and choose <b>Allow</b>"];
+      return { title: "Tap Allow to continue", sub: "Your " + device + " asked, but Allow wasn't tapped.", how: how, go: "Turn on notifications", onGo: go };
+    }
+    function vBlocked() {
+      var how, extra = "", mac = /Macintosh/.test(ua) && /Version\/[\d.]+ .*Safari/.test(ua) && !/Chrome|Chromium|Edg\//.test(ua);
+      if (isIOS) how = ["Open your iPhone's <b>Settings</b> app ⚙️", "Tap <b>Notifications</b>", "Scroll down and tap <b>" + BRAND + "</b>",
+                        "Turn on <b>Allow Notifications</b>, then come back here"];
+      else if (isAndroid && standalone) {
+        how = ["Go to your Home Screen and <b>press and hold</b> the " + BRAND + " icon", "Tap <b>App info</b> ⓘ",
+               "Tap <b>Notifications</b> and turn them on", "Come back here and tap <b>I turned them on</b>"];
+        extra = "Don't see App info? Open Chrome, go to <b>" + HOST + "</b>, tap the " + ICO.tune + " icon next to the address, then turn on <b>Notifications</b>.";
+      } else if (isAndroid) {
+        how = ["Tap the " + ICO.tune + " icon (or 🔒) to the left of <b>" + HOST + "</b> at the top of the screen",
+               "Tap <b>Permissions</b> (or <b>Site settings</b>)", "Turn on <b>Notifications</b>", "Come back here and tap <b>I turned them on</b>"];
+        extra = "Still blocked? Open your phone's <b>Settings</b> › <b>Apps</b> › <b>" + (/SamsungBrowser/.test(ua) ? "Samsung Internet" : "Chrome") +
+                "</b> › <b>Notifications</b> and turn them on.";
+      } else if (mac) how = ["In the menu bar at the top, click <b>Safari</b> › <b>Settings</b>", "Click <b>Websites</b>, then <b>Notifications</b> on the left",
+                             "Set <b>" + HOST + "</b> to <b>Allow</b>", "Come back here and click <b>I turned them on</b>"];
+      else if (/Firefox\//.test(ua)) how = ["Click the 🔒 lock icon next to the web address", "Next to <b>Send notifications</b>, click ✕ to clear <b>Blocked</b>",
+                                            "Click <b>I turned them on</b> below, then <b>Allow</b>"];
+      else how = ["Click the " + ICO.tune + " icon (or 🔒) next to the web address", "Set <b>Notifications</b> to <b>Allow</b>",
+                  "Come back here and click <b>I turned them on</b>"];
+      return { title: "Notifications are blocked", sub: "Your " + device + " is blocking our messages. Here's how to allow them:",
+               how: how, extra: extra, go: "I turned them on", onGo: recheck };
+    }
+    function recheck() {
+      var p = Notification.permission;
+      if (p !== "denied") return go();   // allowed, or set back to "Ask": the phone's question comes up now
+      toast("Still blocked. Follow the steps above, then tap the button again.");
+    }
+    function vHome() {   // iPhone in Safari or Chrome: only Home Screen apps get notifications
+      var crios = /CriOS/.test(ua), safari = !crios && !/FxiOS|EdgiOS|OPiOS/.test(ua);
+      if (!must) return { title: "Get notifications on your iPhone", sub: "iPhone only sends them to apps on your Home Screen.",
+        note: "It takes 10 seconds: add " + BRAND + " to your Home Screen, open it from there, and tap Turn on.", go: "Show me how", perks: true,
+        onGo: function () { sheet.close(); if (window.showInstall) window.showInstall(); } };
+      return { title: "Add " + BRAND + " to your Home Screen", sub: "iPhone only sends notifications to apps on your Home Screen. It takes 30 seconds.",
+        how: [safari ? "Tap the Share button " + ICO.share + " at the bottom of the screen (no Share button? Tap <b>⋯</b> first)"
+                     : crios ? "Tap the Share button " + ICO.share + " at the top right, next to the web address"
+                             : "Open your browser's menu and tap <b>Share</b> " + ICO.share,
+              "Scroll down, tap <b>Add to Home Screen</b>, then <b>Add</b>",
+              "Go to your Home Screen and open <b>" + BRAND + "</b>",
+              "Sign in with your mobile number and password, then tap <b>Turn on notifications</b>"],
+        extra: "No password yet? Tap <b>Forgot password?</b> on the sign-in screen to make one." +
+               (safari ? "" : " Don't see <b>Add to Home Screen</b>? Open <b>" + HOST + "</b> in Safari and do it there."),
+        go: "I've added it", onGo: function () { show(vHomeNext()); }, arrow: safari };
+    }
+    function vHomeNext() {
+      return { title: "Now open it from your Home Screen", sub: "Notifications only work in the " + BRAND + " app, not here in the browser.",
+        how: ["Swipe up to go to your Home Screen", "Tap the <b>" + BRAND + "</b> icon", "Sign in, then tap <b>Turn on notifications</b>"],
+        go: "Show me the steps again", onGo: function () { show(vHome()); } };
+    }
+    function vBrowser() {   // inside Facebook, Instagram, TikTok…: open the site in Chrome or Safari
+      var app = /Instagram/i.test(ua) ? "Instagram" : /FBAN|FBAV|FB_IAB|FBIOS/.test(ua) ? "Facebook" : /Snapchat/i.test(ua) ? "Snapchat" :
+                /musical_ly|BytedanceWebview|TikTok/i.test(ua) ? "TikTok" : "this app";
+      return { title: "Open " + BRAND + " in " + (isIOS ? "Safari" : "Chrome"), sub: "Notifications don't work inside " + app + ".",
+        how: isIOS ? ["Tap <b>⋯</b> or the Share button " + ICO.share, "Tap <b>Open in Safari</b> (or <b>Open in browser</b>)",
+                      "Sign in there, and we'll show you the last step"]
+                   : ["Tap <b>⋮</b> at the top right", "Tap <b>Open in Chrome</b> (or <b>Open in browser</b>)", "Sign in there and turn on notifications"],
+        extra: "Can't find it? Copy the link and paste it into " + (isIOS ? "Safari" : "Chrome") + ".",
+        go: isAndroid ? "Open in Chrome" : "Copy the link", onGo: isAndroid ? openChrome : copyLink, alt: isAndroid ? "Copy the link" : "", onAlt: copyLink };
+    }
+    function openChrome() { location.href = "intent://" + location.host + "/#Intent;scheme=https;package=com.android.chrome;end"; }
+    function copyLink() {
+      var url = location.origin + "/";
+      function done() { toast("Link copied. Open " + (isIOS ? "Safari" : "Chrome") + " and paste it into the address bar."); }
+      function manual() { window.prompt("Copy this link:", url); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, manual); else manual();
+    }
     function showDone(r) {
       var got = landed(r);
-      fill("You're all set! 🎉", got ? money(got) + " Free Play is in your wallet." : "We just sent you a test notification.",
-        got ? "We just sent you a test notification. You can turn them off anytime in your account." : "You can turn them off anytime in your account.",
-        null, "Done", false);
-      el("[data-n-later]").hidden = true;
-      el("[data-n-go]").onclick = function () { sheet.close(); };
+      show({ title: "You're all set! 🎉", sub: got ? money(got) + " Free Play is in your wallet." : "We just sent you a test notification.",
+        note: got ? "We just sent you a test notification." + (must ? "" : " You can turn them off anytime in your account.")
+                  : (must ? "" : "You can turn them off anytime in your account."),
+        go: must ? "Continue" : "Done", onGo: function () { sheet.close(); }, final: true });
       render();
     }
     function go() {
       var b = el("[data-n-go]"); b.disabled = true; b.textContent = "Turning on…";
       turnOn().then(showDone).catch(function (e) {
-        if (e && e.blocked && Notification.permission === "denied") return showBlocked();
-        if (e && e.blocked) { sheet.close(); return; }   // they closed the phone's question without choosing: ask another day
+        if (e && e.status === 428) { passVisit = true; sheet.close(); if (window.openAddPhone) window.openAddPhone(); return; }   // the number comes first
+        if (e && (e.status === 401 || e.status === 409)) { passVisit = true; sheet.close(); return; }                          // signed out meanwhile
+        if (e && e.blocked && Notification.permission === "denied") return show(vBlocked());
+        if (e && e.blocked) { if (must) return show(vAskAgain()); sheet.close(); return; }   // closed the phone's question: ask another day
         b.disabled = false; b.textContent = "Try again";
+        if (must && ++fails >= 2) {   // our side keeps failing: never their fault, so in for this visit
+          var a = el("[data-n-alt]"); a.hidden = false; a.textContent = "Continue for now";
+          a.onclick = function () { passVisit = true; sheet.close(); };
+        }
         toast("Couldn't turn on notifications. Check your connection and try again.");
       });
     }
     function open(why) {
       if (!sheet) build();
-      if (homeFirst) {
-        fill("Get notifications on your iPhone", "iPhone only sends them to apps on your Home Screen.",
-          "It takes 10 seconds: add Mega Payout to your Home Screen, open it from there, and tap Turn on.", null, "Show me how", true);
-        el("[data-n-go]").onclick = function () { sheet.close(); if (window.showInstall) window.showInstall(); };
-      } else if (Notification.permission === "denied") {
-        showBlocked();
-      } else if (why === "deposit") {
-        fill("Want a ping when it's in?", "We'll notify you the moment your deposit lands.",
-          "You can turn them off anytime in your account.", null, "Turn on notifications", true);
-        el("[data-n-go]").onclick = go;
-      } else {
-        fill("Turn on notifications", "So you never miss a message from us.",
-          "You can turn them off anytime in your account.", null, "Turn on notifications", true);
-        el("[data-n-go]").onclick = go;
+      must = required && !passVisit;
+      if (must) {   // the install banner would sit under the step: the step has its own instructions
+        var inst = document.querySelector(".install");
+        if (inst && !inst.hidden) { inst.classList.remove("is-in"); inst.hidden = true; }
       }
+      if (inApp) show(vBrowser());
+      else if (homeFirst) show(vHome());
+      else if (Notification.permission === "denied") show(vBlocked());
+      else show(vAsk(why));
       store(false, ASKED, String(Date.now()));
-      sheet.showModal();
-      el("[data-n-go]").focus();
+      if (!sheet.open) sheet.showModal();
     }
     function busy(why) {
-      var dlg = [].slice.call(document.querySelectorAll("dialog[open]")).filter(function (d) { return !(why === "signin" && d.id === "signin"); });
+      var dlg = [].slice.call(document.querySelectorAll("dialog[open]")).filter(function (d) { return d !== sheet && !(why === "signin" && d.id === "signin"); });
       var inst = document.querySelector(".install");
-      return dlg.length || document.hidden || (window.$chatwoot && window.$chatwoot.isOpen) || (inst && !inst.hidden);
+      return dlg.length || document.hidden || (window.$chatwoot && window.$chatwoot.isOpen) ||
+        (!required && inst && !inst.hidden) || (required && Date.now() < (window.quietUntil || 0));   // quietUntil: a free spin is waiting
     }
-    // Ask now if it's time and nothing else is on screen; otherwise wait a little for the player to finish.
+    // Show the step now if it's due and nothing else is on screen; otherwise wait for the player to finish what they're doing.
     function ask(why) {
       why = GAP[why] ? why : "chat";
-      if (!getIdentity() || !(can || homeFirst) || (sheet && sheet.open)) return;
+      if (!getIdentity() || passVisit || chatHold || (sheet && sheet.open)) return;
       clearTimeout(waiting);
       Promise.all([loadKey(), isOn()]).then(function (r) {
-        if (!r[0] || r[1] || !getIdentity()) return;
+        var id = getIdentity();
+        if (!r[0] || r[1] || !id || id.need_phone) return;
+        var req = required && !passVisit;
+        if (!(can || homeFirst || (req && inApp))) return;                                                 // this device can't get them
         if (can && Notification.permission === "granted" && store(true, WANT) !== "0") return sync();   // allowed already: no question
-        var last = +store(true, ASKED) || 0, gap = GAP[why];
-        if (can && Notification.permission === "denied") gap = 7 * 864e5;        // blocked: the unblock steps, weekly at most
-        else if (store(true, WANT) === "0") gap = 14 * 864e5;                       // they switched it off themselves
-        if (Date.now() - last < gap) return;
+        if (!req) {
+          var last = +store(true, ASKED) || 0, gap = GAP[why];
+          if (can && Notification.permission === "denied") gap = 7 * 864e5;        // blocked: the unblock steps, weekly at most
+          else if (store(true, WANT) === "0") gap = 14 * 864e5;                       // they switched it off themselves
+          if (Date.now() - last < gap) return;
+        }
         var tries = 0;
         (function attempt() {
-          if (!getIdentity() || (sheet && sheet.open)) return;
+          if (!getIdentity() || passVisit || chatHold || (sheet && sheet.open)) return;
           if (!busy(why)) return open(why);
-          if (++tries < (why === "load" ? 30 : 90)) waiting = setTimeout(attempt, 2000);
+          if (req || ++tries < (why === "load" ? 30 : 90)) waiting = setTimeout(attempt, 2000);
         })();
       });
     }
-    // The player just closed the chat, or the page has been open a moment: good times to ask.
+    // Good times to check: the chat just closed, the page has been open a moment, the player came back to it, and
+    // (required) every minute, so nothing that was on screen earlier lets the step slip by.
     var chatWasOpen = false;
     setInterval(function () {
       var o = !!(window.$chatwoot && window.$chatwoot.isOpen);
-      if (chatWasOpen && !o) setTimeout(function () { ask("chat"); }, 1000);
+      if (chatWasOpen && !o) { chatHold = false; setTimeout(function () { ask("chat"); }, 1000); }
       chatWasOpen = o;
     }, 1500);
     setTimeout(function () { ask("load"); }, 3500);
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden || !required) return;
+      setTimeout(function () {   // back from Settings on the unblock steps: carry on by itself if they allowed them
+        if (sheet && sheet.open && can && el("[data-n-go]").textContent === "I turned them on") {
+          if (Notification.permission === "granted") return go();
+          if (Notification.permission === "default") show(vAsk("load"));   // set back to "Ask": the phone's question needs a tap
+          return;
+        }
+        ask("load");
+      }, 800);
+    });
+    setInterval(function () { if (required) ask("load"); }, 60e3);
     // Tapping a notification while the site is open: the service worker asks us to open the chat.
     if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", function (e) {
       if (e.data && e.data.type === "open-chat" && typeof openChat === "function") openChat();
