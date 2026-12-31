@@ -5240,14 +5240,14 @@
         go.textContent = "Cash back";
       } else {
         show("amount", "Withdraw", "Cash out your wallet");
-        dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". " + timing + " Minimum " + money(lim.cashout_min || 20) + ".";
-        picks = Math.floor(wal) >= (lim.cashout_min || 20) && dayLeft >= (lim.cashout_min || 20) ? [Math.min(Math.floor(wal), lim.cashout_max || 2000, dayLeft)] : [];
+        dlg.querySelector("[data-gv-lead]").textContent = "Wallet: " + money(wal) + ". " + timing + ((lim.cashout_min || 1) > 1 ? " Minimum " + money(lim.cashout_min) + "." : "");
+        picks = Math.floor(wal) >= (lim.cashout_min || 1) && dayLeft >= (lim.cashout_min || 1) ? [Math.min(Math.floor(wal), lim.cashout_max || 2000, dayLeft)] : [];
         go.textContent = "Request withdrawal";
       }
       if (kind === "out") {
         show("amount", "Cash out " + gname(), "Cash out to Chime or PayPal");
-        dlg.querySelector("[data-gv-lead]").textContent = gname() + ": " + (g.balance == null ? "…" : money(g.balance)) + ". Close the game fully first. " + timing + " Minimum " + money(lim.cashout_min || 20) + ".";
-        picks = Math.floor(g.balance || 0) >= (lim.cashout_min || 20) && dayLeft >= (lim.cashout_min || 20) ? [Math.min(Math.floor(g.balance), lim.cashout_max || 2000, dayLeft)] : [];
+        dlg.querySelector("[data-gv-lead]").textContent = gname() + ": " + (g.balance == null ? "…" : money(g.balance)) + ". Close the game fully first. " + timing + ((lim.cashout_min || 1) > 1 ? " Minimum " + money(lim.cashout_min) + "." : "");
+        picks = Math.floor(g.balance || 0) >= (lim.cashout_min || 1) && dayLeft >= (lim.cashout_min || 1) ? [Math.min(Math.floor(g.balance), lim.cashout_max || 2000, dayLeft)] : [];
         go.textContent = "Cash out";
       }
       picks.filter(function (n, i, a) { return a.indexOf(n) === i; }).forEach(function (n, i, a) {
@@ -5257,9 +5257,9 @@
         chips.appendChild(b);
       });
       amountIn.value = "";
-      if ((kind === "withdraw" || kind === "out") && dayLeft < (lim.cashout_min || 20)) note("You've cashed out " + money(dayMax) + " in the last 24 hours. You can cash out again a little later.", "err");
-      else if (kind === "out" && Math.floor(g.balance || 0) < (lim.cashout_min || 20)) note("You need at least " + money(lim.cashout_min || 20) + " in " + gname() + " to cash out.", "err");
-      else if (kind === "withdraw" && Math.floor(wal) < (lim.cashout_min || 20)) note("Your wallet needs at least " + money(lim.cashout_min || 20) + " to withdraw.", "err");
+      if ((kind === "withdraw" || kind === "out") && dayLeft < (lim.cashout_min || 1)) note("You've cashed out " + money(dayMax) + " in the last 24 hours. You can cash out again a little later.", "err");
+      else if (kind === "out" && Math.floor(g.balance || 0) < (lim.cashout_min || 1)) note("You need at least " + money(lim.cashout_min || 1) + " in " + gname() + " to cash out.", "err");
+      else if (kind === "withdraw" && Math.floor(wal) < (lim.cashout_min || 1)) note("Your wallet needs at least " + money(lim.cashout_min || 1) + " to withdraw.", "err");
       if (kind === "load" && wal < (lim.load_min || 1)) note("Your wallet is empty. Tap Add money first.", "err");
       else if ((kind === "load" || kind === "cash" || kind === "out") && noticeText(g)) note(noticeText(g), "err");
     }
@@ -5421,7 +5421,7 @@
       });
     });
     box.querySelector("[data-wallet-withdraw]").addEventListener("click", function () {
-      var min = ((st && st.limits) || {}).cashout_min || 20;
+      var min = ((st && st.limits) || {}).cashout_min || 1;
       if (st && st.balance < min) {   // the money is in a game, not the wallet: cash out from that game
         var best = (st.games || []).filter(function (g) { return g.has_account && (g.balance || 0) >= min; })
           .sort(function (a, b) { return b.balance - a.balance; })[0];
